@@ -1,15 +1,17 @@
 import noop from 'lodash/noop';
 import WebLink from '../WebLink';
-import * as fields from '../../utils/fields';
+import * as fieldsModule from '../../utils/fields';
 import Cache from '../../utils/Cache';
 import { ERROR_CODE_FETCH_WEBLINK } from '../../constants';
+import type { APIOptions } from '../../common/types/api';
 
+const fields = fieldsModule as Record<string, unknown>;
 let webLink;
 let cache;
 
 describe('api/WebLink', () => {
     beforeEach(() => {
-        webLink = new WebLink({});
+        webLink = new WebLink({} as APIOptions);
         cache = new Cache();
     });
 
@@ -83,10 +85,7 @@ describe('api/WebLink', () => {
 
         test('should make xhr to get webLink and not call success callback when destroyed', async () => {
             fields.findMissingProperties = jest.fn().mockReturnValueOnce([]);
-            webLink.isDestroyed = jest
-                .fn()
-                .mockReturnValueOnce(false)
-                .mockReturnValueOnce(true);
+            webLink.isDestroyed = jest.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
             webLink.xhr = {
                 get: jest.fn().mockReturnValueOnce(Promise.resolve({ data: { webLink: 'new webLink' } })),
             };
