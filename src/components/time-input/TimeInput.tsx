@@ -1,7 +1,7 @@
 import * as React from 'react';
 import classnames from 'classnames';
 import debounce from 'lodash/debounce';
-import { defineMessages, injectIntl, FormattedMessage, WrappedComponentProps } from 'react-intl';
+import { defineMessages, injectIntl, FormattedMessage, IntlShape, WrappedComponentProps } from 'react-intl';
 import { TooltipPosition } from '../tooltip';
 import { parseTimeFromString } from './TimeInputUtils';
 import TextInput from '../text-input';
@@ -61,6 +61,18 @@ export interface TimeInputProps extends WrappedComponentProps {
     onError?: (error: React.ReactNode) => void;
 }
 
+/**
+ * Format a time for display. A locale with the h24 hour cycle (1 to 24) shows the
+ * hour after midnight as 24 (e.g. "24:05"), which parseTimeFromString rejects, so
+ * format that hour as 00 instead. Other hour cycles are unchanged.
+ */
+const formatDisplayTimeForLocale = (intl: IntlShape, date: Date): string => {
+    const isH24 = new Intl.DateTimeFormat(intl.locale, { hour: 'numeric' })
+        .formatToParts(new Date(2000, 0, 1, 0))
+        .some(part => part.type === 'hour' && part.value === '24');
+    return isH24 ? intl.formatTime(date, { hourCycle: 'h23' }) : intl.formatTime(date);
+};
+
 const TimeInput = ({
     className,
     errorTooltipPosition = TooltipPosition.MIDDLE_RIGHT,
@@ -74,7 +86,9 @@ const TimeInput = ({
     onChange,
     onError,
 }: TimeInputProps) => {
-    const [displayTime, setDisplayTime] = React.useState<string>(initialDate ? intl.formatTime(initialDate) : '');
+    const [displayTime, setDisplayTime] = React.useState<string>(
+        initialDate ? formatDisplayTimeForLocale(intl, initialDate) : '',
+    );
     const [error, setError] = React.useState<React.ReactElement | undefined>(undefined);
 
     /**
@@ -89,7 +103,7 @@ const TimeInput = ({
             const date = new Date();
             date.setHours(parsedHours);
             date.setMinutes(parsedMinutes);
-            const newDisplayTime = intl.formatTime(date);
+            const newDisplayTime = formatDisplayTimeForLocale(intl, date);
             setDisplayTime(newDisplayTime);
             if (onBlur) onBlur({ displayTime: newDisplayTime, hours: parsedHours, minutes: parsedMinutes });
             if (onChange) onChange({ displayTime: newDisplayTime, hours: parsedHours, minutes: parsedMinutes });

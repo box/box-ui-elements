@@ -115,4 +115,39 @@ describe('src/components/time-input/TimeInput', () => {
         expect(onBlurSpy).toHaveBeenCalledWith(FORMATTED_TIME_OBJECT);
         expect(onChangeSpy).toHaveBeenCalledWith(FORMATTED_TIME_OBJECT);
     });
+    describe('h24 hour cycle', () => {
+        // The shared react-intl mock has no formatTime, so use the real createIntl here.
+        const { createIntl } = jest.requireActual('react-intl');
+        const intlH24 = createIntl({ locale: 'en-US-u-hc-h24' });
+        const intlH12 = createIntl({ locale: 'en-US' });
+
+        beforeEach(() => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (parseTimeFromString as jest.Mock<any>).mockImplementation(
+                jest.requireActual('../TimeInputUtils').parseTimeFromString,
+            );
+        });
+
+        test('should show the hour after midnight as 00 and accept it on blur', () => {
+            const onBlurSpy = jest.fn();
+            const onErrorSpy = jest.fn();
+            const wrapper = getWrapper({
+                initialDate: new Date(2026, 0, 1, 0, 5),
+                intl: intlH24,
+                onBlur: onBlurSpy,
+                onError: onErrorSpy,
+            });
+            expect(wrapper.find('input').prop('value')).toBe('00:05');
+            act(() => {
+                wrapper.find('input').simulate('blur');
+            });
+            expect(onErrorSpy).not.toHaveBeenCalled();
+            expect(onBlurSpy).toHaveBeenCalledWith({ displayTime: '00:05', hours: 0, minutes: 5 });
+        });
+
+        test('should leave other hour cycles unchanged', () => {
+            const wrapper = getWrapper({ initialDate: new Date(2026, 0, 1, 0, 5), intl: intlH12 });
+            expect(wrapper.find('input').prop('value')).toBe('12:05 AM');
+        });
+    });
 });
