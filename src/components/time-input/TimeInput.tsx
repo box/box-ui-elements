@@ -64,13 +64,17 @@ export interface TimeInputProps extends WrappedComponentProps {
 /**
  * Format a time for display. A locale with the h24 hour cycle (1 to 24) shows the
  * hour after midnight as 24 (e.g. "24:05"), which parseTimeFromString rejects, so
- * format that hour as 00 instead. Other hour cycles are unchanged.
+ * show that hour as 00 instead. The formatted string is rewritten rather than passing
+ * hourCycle, because react-intl 2.x drops hourCycle from formatTime options.
+ * Other hour cycles are unchanged.
  */
 const formatDisplayTimeForLocale = (intl: IntlShape, date: Date): string => {
+    const formattedTime = intl.formatTime(date);
     const isH24 = new Intl.DateTimeFormat(intl.locale, { hour: 'numeric' })
         .formatToParts(new Date(2000, 0, 1, 0))
         .some(part => part.type === 'hour' && part.value === '24');
-    return isH24 ? intl.formatTime(date, { hourCycle: 'h23' }) : intl.formatTime(date);
+    // The hour is the first number in the formatted time.
+    return isH24 ? formattedTime.replace(/\d+/, hour => (hour === '24' ? '00' : hour)) : formattedTime;
 };
 
 const TimeInput = ({

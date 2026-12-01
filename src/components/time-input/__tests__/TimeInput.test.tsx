@@ -145,6 +145,33 @@ describe('src/components/time-input/TimeInput', () => {
             expect(onBlurSpy).toHaveBeenCalledWith({ displayTime: '00:05', hours: 0, minutes: 5 });
         });
 
+        test('should show 00 when formatTime ignores hourCycle (react-intl 2.x)', () => {
+            // react-intl 2.9.0 drops hourCycle from formatTime options, so an h24 locale still formats 24:05.
+            const intlIgnoringHourCycle = {
+                ...intlH24,
+                formatTime: jest.fn((date: Date) => intlH24.formatTime(date)),
+            };
+            const onBlurSpy = jest.fn();
+            const onErrorSpy = jest.fn();
+            const wrapper = getWrapper({
+                initialDate: new Date(2026, 0, 1, 0, 24),
+                intl: intlIgnoringHourCycle,
+                onBlur: onBlurSpy,
+                onError: onErrorSpy,
+            });
+            expect(wrapper.find('input').prop('value')).toBe('00:24');
+            act(() => {
+                wrapper.find('input').simulate('blur');
+            });
+            expect(onErrorSpy).not.toHaveBeenCalled();
+            expect(onBlurSpy).toHaveBeenCalledWith({ displayTime: '00:24', hours: 0, minutes: 24 });
+        });
+
+        test('should leave other hours unchanged in h24 locales', () => {
+            const wrapper = getWrapper({ initialDate: new Date(2026, 0, 1, 13, 24), intl: intlH24 });
+            expect(wrapper.find('input').prop('value')).toBe('13:24');
+        });
+
         test('should leave other hour cycles unchanged', () => {
             const wrapper = getWrapper({ initialDate: new Date(2026, 0, 1, 0, 5), intl: intlH12 });
             expect(wrapper.find('input').prop('value')).toBe('12:05 AM');
