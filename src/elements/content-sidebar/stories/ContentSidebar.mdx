@@ -4,7 +4,7 @@ import ContentSidebarStories from './ContentSidebar.stories';
 
 <Meta of={ContentSidebarStories} />
 
-### Demo ([Documentation](https://developer.box.com/docs/box-content-sidebar))
+### Demo ([Documentation](https://developer.box.com/guides/embed/ui-elements/sidebar))
 
 ```jsx
 var ContentSidebar = require('./ContentSidebar').default;
@@ -38,33 +38,33 @@ var ContentSidebar = require('./ContentSidebar').default;
 | Prop                 | Type                      | Default | Description                                                                                     |
 |----------------------|---------------------------|---------|-------------------------------------------------------------------------------------------------|
 | fileId*              | string                    |         | The id of the file to preview.                                                                  |
-| token*               | string                    |         | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
+| token*               | string                    |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
 | activitySidebarProps | ActivitySidebarProps      | `{}`    | *See below*                                                                                     |
 | detailsSidebarProps  | DetailsSidebarProps       | `{}`    | *See below*                                                                                     |
-| hasActivityFeed      | boolean                   | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
-| hasMetadata          | boolean                   | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
-| hasSkills            | boolean                   | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
-| hasVersions          | boolean                   | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
+| hasActivityFeed      | boolean                   | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
+| hasMetadata          | boolean                   | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
+| hasSkills            | boolean                   | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
+| hasVersions          | boolean                   | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
 | language             | string                    | `en-US` | *See the [Internationalization](/docs/elements-usage--docs#internationalization-i18n) section*  |
 | messages             | Map&lt;string, string&gt; |         | *See the [Internationalization](/docs/elements-usage--docs#internationalization-i18n) section*  |
 | metadataApiHost      | string                    |         | Optional regional metadata API host (e.g. `https://api-jp.box.com`) used only for metadata *instance* endpoints (file/folder `/metadata/...`). Templates, taxonomies, suggestions, options, and metadata queries always use `apiHost` regardless. **Transitional**: this prop is intended to support cases where metadata data is regionalized but the global API host is not yet regionalized end-to-end; it is expected to be retired in a future major version. When undefined or equal to `apiHost`, the resulting URLs are identical to those produced when the prop is not set, so dropping it later is a no-op. |
 | metadataSidebarProps | MetadataSidebarProps      | `{}`    | *See below*                                                                                     |
-| requestInterceptor   | function                  |         | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
-| responseInterceptor  | function                  |         | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-options).* |
+| requestInterceptor   | function                  |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
+| responseInterceptor  | function                  |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
 | skillsSidebarProps   | SkillsSidebarProps        | `{}`    | *See below*                                                                                     |
 
 #### ActivitySidebarProps
 | Prop            | Type     | Default | Description                                                                                                  |
 |-----------------|----------|---------|--------------------------------------------------------------------------------------------------------------|
-| onCommentCreate | function |         | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-activitySidebarProps).* |
-| onCommentDelete | function |         | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-activitySidebarProps).* |
+| onCommentCreate | function |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
+| onCommentDelete | function |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
 
 #### DetailsSidebarProps
 | Prop           | Type    | Default | Description                                                                                                 |
 |----------------|---------|---------|-------------------------------------------------------------------------------------------------------------|
-| hasAccessStats | boolean | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-detailssidebarprops).* |
-| hasNotices     | boolean | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-detailssidebarprops).* |
-| hasProperties  | boolean | `false` | *See the [developer docs](https://developer.box.com/docs/box-content-sidebar#section-detailssidebarprops).* |
+| hasAccessStats | boolean | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#detailssidebarprops).* |
+| hasNotices     | boolean | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#detailssidebarprops).* |
+| hasProperties  | boolean | `false` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#detailssidebarprops).* |
 
 #### MetadataSidebarProps
 | Prop                | Type            | Default | Description                                                          |

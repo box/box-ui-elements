@@ -1,4 +1,4 @@
-### Demo ([Documentation](https://developer.box.com/docs/box-content-explorer))
+### Demo ([Documentation](https://developer.box.com/guides/embed/ui-elements/explorer))
 ```jsx
 <IntlProvider locale="en">
     <ContentExplorer
@@ -52,14 +52,14 @@
 | language | string | `en-US` | *See the [Internationalization](../README.md#internationalization) section* |
 | logoUrl | string |  | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer/#Options).* |
 | messages | Map<string, string> |  | *See the [Internationalization](../README.md#internationalization) section* |
-| onCreate | [Folder](https://developer.box.com/reference#folder-object)&gt;) |  | Callback function for when a folder is created. |
-| onDelete | function(Array&lt;[File](https://developer.box.com/reference#file-object)&gt;) |  | Callback function for when item(s) are deleted. |
-| onDownload | function(Array&lt;[File](https://developer.box.com/reference#file-object)&gt;) |  | Callback function for when item(s) are downloaded. |
-| onNavigate | function([File](https://developer.box.com/reference#file-object)) |  | Callback function for when navigating into a folder. |
-| onPreview | function([File](https://developer.box.com/reference#file-object)) |  | Callback function for when an item is previewed. |
-| onRename | function([File](https://developer.box.com/reference#file-object)) |  | Callback function for when an item is renamed. |
-| onSelect | function(Array&lt;[Folder](https://developer.box.com/reference#folder-object)&#124;[File](https://developer.box.com/reference#file-object)&#124;[Web Link](https://developer.box.com/reference#web-link-object)&gt;) |  | Callback function for when item(s) are selected. |
-| onUpload | function(Array&lt;[File](https://developer.box.com/reference#file-object)&gt;) |  | Callback function for when item(s) are uploaded. |
+| onCreate | [Folder](https://developer.box.com/reference/folders-resources#folder)&gt;) |  | Callback function for when a folder is created. |
+| onDelete | function(Array&lt;[File](https://developer.box.com/reference/files-resources#file)&gt;) |  | Callback function for when item(s) are deleted. |
+| onDownload | function(Array&lt;[File](https://developer.box.com/reference/files-resources#file)&gt;) |  | Callback function for when item(s) are downloaded. |
+| onNavigate | function([File](https://developer.box.com/reference/files-resources#file)) |  | Callback function for when navigating into a folder. |
+| onPreview | function([File](https://developer.box.com/reference/files-resources#file)) |  | Callback function for when an item is previewed. |
+| onRename | function([File](https://developer.box.com/reference/files-resources#file)) |  | Callback function for when an item is renamed. |
+| onSelect | function(Array&lt;[Folder](https://developer.box.com/reference/folders-resources#folder)&#124;[File](https://developer.box.com/reference/files-resources#file)&#124;[Web Link](https://developer.box.com/reference/web-links-resources#web-link)&gt;) |  | Callback function for when item(s) are selected. |
+| onUpload | function(Array&lt;[File](https://developer.box.com/reference/files-resources#file)&gt;) |  | Callback function for when item(s) are uploaded. |
 | requestInterceptor | function | | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer/#Options).* |
 | responseInterceptor | function | | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer/#Options).* |
 | rootFolderId | string | `0` | The root folder for the content explorer. |
@@ -69,4 +69,4 @@
 | sortDirection | string | `asc` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer/#Options).* |
 
 ### Keyboard Shortcuts
-*See the [developer docs](https://developer.box.com/docs/box-content-explorer#section-keyboard-shortcuts).*
+*See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer#keyboard-shortcuts).*

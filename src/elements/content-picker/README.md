@@ -1,4 +1,4 @@
-### Demo ([Documentation](https://developer.box.com/docs/box-content-picker))
+### Demo ([Documentation](https://developer.box.com/guides/embed/ui-elements/picker))
 ```jsx
 <IntlProvider locale="en">
     <ContentPicker
@@ -29,8 +29,8 @@
 | currentFolderId | string | | The current folder shown for the content picker. This should be a sub folder to the root folder. |
 | defaultView | string | `files` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/picker/#Options).* |
 | extensions | Array&lt;string&gt; | `[]` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/picker/#Options).* |
-| initialPage | number | 1 | *See the [developer docs](https://developer.box.com/docs/box-content-explorer#section-options).* |
-| initialPageSize | number | 50 | *See the [developer docs](https://developer.box.com/docs/box-content-explorer#section-options).* |
+| initialPage | number | 1 | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer#options).* |
+| initialPageSize | number | 50 | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer#options).* |
 | isHeaderLogoVisible | boolean | true | Indicates whether or not the Logo in the Header is shown. |
 | isPaginationVisible | boolean | true | Indicates whether or not the pagination buttons in the Footer are shown. |
 | isTouch | boolean |  | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/picker/#Options).* |
@@ -52,4 +52,4 @@
 | type | string | `file, web_link` | Indicates which type of items can be picked. Should be a comma seperated combination of `file`, `folder` or `web_link`. |
 
 ### Keyboard Shortcuts
-*See the [developer docs](https://developer.box.com/docs/box-content-picker#section-keyboard-shortcuts).*
+*See the [developer docs](https://developer.box.com/guides/embed/ui-elements/picker#keyboard-shortcuts).*
