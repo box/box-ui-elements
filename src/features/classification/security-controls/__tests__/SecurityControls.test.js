@@ -455,4 +455,45 @@ describe('features/classification/security-controls/SecurityControls', () => {
             expect(autoExpirationItem.exists()).toBe(true);
         });
     });
+
+    describe('SharedLinkOtp restriction', () => {
+        test('should render shortSharedLinkOtp when OTP is applied in SHORT format', () => {
+            wrapper.setProps({ controlsFormat: SHORT, controls: { sharedLinkOtp: {} } });
+            expect(wrapper.find('SecurityControlsItem').prop('message')).toEqual(messages.shortSharedLinkOtp);
+        });
+
+        test('should hide OTP restriction in SHORT format when shouldShowOtpRestriction is false', () => {
+            wrapper.setProps({
+                controlsFormat: SHORT,
+                controls: { sharedLinkOtp: {} },
+                shouldShowOtpRestriction: false,
+            });
+            expect(wrapper.find('SecurityControlsItem').exists()).toBe(false);
+        });
+
+        test('should hide OTP restriction in FULL format when shouldShowOtpRestriction is false', () => {
+            wrapper.setProps({
+                controlsFormat: FULL,
+                controls: { sharedLinkOtp: {}, watermark: { enabled: true } },
+                shouldShowOtpRestriction: false,
+            });
+            const otpItem = wrapper.findWhere(
+                node =>
+                    node.type() === SecurityControlsItem &&
+                    node.prop('message').id === messages.sharedLinkOtpApplied.id,
+            );
+            expect(otpItem.exists()).toBe(false);
+            expect(wrapper.find('SecurityControlsItem')).toHaveLength(1);
+        });
+
+        test('should render sharedLinkOtpApplied in FULL format', () => {
+            wrapper.setProps({ controlsFormat: FULL, controls: { sharedLinkOtp: {} } });
+            const otpItem = wrapper.findWhere(
+                node =>
+                    node.type() === SecurityControlsItem &&
+                    node.prop('message').id === messages.sharedLinkOtpApplied.id,
+            );
+            expect(otpItem.exists()).toBe(true);
+        });
+    });
 });

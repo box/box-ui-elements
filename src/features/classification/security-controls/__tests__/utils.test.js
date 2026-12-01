@@ -162,6 +162,19 @@ describe('features/classification/security-controls/utils', () => {
             },
         );
 
+        test('should include shortSharedLinkOtp alongside other restrictions when OTP is applied', () => {
+            accessPolicy = { download: {}, sharedLinkOtp: {} };
+            expect(getShortSecurityControlsMessage(accessPolicy)).toEqual([
+                { message: messages.shortDownload },
+                { message: messages.shortSharedLinkOtp },
+            ]);
+        });
+
+        test('should not include shortSharedLinkOtp when OTP is not applied', () => {
+            accessPolicy = { download: {} };
+            expect(getShortSecurityControlsMessage(accessPolicy)).toEqual([{ message: messages.shortDownload }]);
+        });
+
         test('should not return tooltipMessage', () => {
             accessPolicy = { sharedLink: {}, download: {}, externalCollab: {}, app: {} };
             expect(getShortSecurityControlsMessage(accessPolicy)[0].tooltipMessage).toBeUndefined();
@@ -187,6 +200,13 @@ describe('features/classification/security-controls/utils', () => {
             expect(getFullSecurityControlsMessages(accessPolicy)).toEqual([
                 { message: messages.sharingCollabAndCompanyOnly },
             ]);
+        });
+
+        test('should include correct message when shared link OTP is applied', () => {
+            accessPolicy = {
+                sharedLinkOtp: {},
+            };
+            expect(getFullSecurityControlsMessages(accessPolicy)).toEqual([{ message: messages.sharedLinkOtpApplied }]);
         });
 
         test('should include correct message when watermark is applied', () => {

@@ -35,6 +35,16 @@ export const RedesignedWithControls = () => (
     />
 );
 
+export const RedesignedWithSharedLinkOtp = () => (
+    <Classification
+        {...baseProps}
+        controls={{ ...controls, sharedLinkOtp: {} }}
+        controlsFormat={SECURITY_CONTROLS_FORMAT.SHORT_WITH_BTN}
+        isRedesignEnabled
+        itemName="welcome.pdf"
+    />
+);
+
 const aiClassificationReason = {
     answer: 'This document contains internal policies, onboarding procedures, and employee training materials that are restricted to Box employees and contractors only.',
     modifiedAt: '2025-01-15T10:30:00Z',

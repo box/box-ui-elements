@@ -48,6 +48,7 @@ type Props = {
     name?: string,
     onClick?: (event: SyntheticEvent<HTMLButtonElement>) => void,
     shouldDisplayAppsAsIntegrations?: boolean,
+    shouldShowOtpRestriction?: boolean,
     shouldUseAppliedByLabels?: boolean,
 };
 
@@ -70,6 +71,7 @@ const Classification = ({
     name,
     onClick,
     shouldDisplayAppsAsIntegrations = false,
+    shouldShowOtpRestriction,
     shouldUseAppliedByLabels = false,
 }: Props) => {
     const isClassified = !!name;
@@ -208,6 +210,7 @@ const Classification = ({
                     maxAppCount={maxAppCount}
                     shouldRenderLabel
                     shouldDisplayAppsAsIntegrations={shouldDisplayAppsAsIntegrations}
+                    shouldShowOtpRestriction={shouldShowOtpRestriction}
                 />
             )}
             {isControlsIndicatorEnabled && <LoadingIndicator />}
