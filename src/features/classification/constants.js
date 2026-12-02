@@ -20,6 +20,7 @@ const ACCESS_POLICY_RESTRICTION: {
     FTP: 'ftp',
     SHARED_LINK: 'sharedLink',
     SHARED_LINK_AUTO_EXPIRATION: 'sharedLinkAutoExpiration',
+    SHARED_LINK_OTP: 'sharedLinkOtp',
     WATERMARK: 'watermark',
 } = {
     APP: 'app',
@@ -30,6 +31,7 @@ const ACCESS_POLICY_RESTRICTION: {
     FTP: 'ftp',
     SHARED_LINK: 'sharedLink',
     SHARED_LINK_AUTO_EXPIRATION: 'sharedLinkAutoExpiration',
+    SHARED_LINK_OTP: 'sharedLinkOtp',
     WATERMARK: 'watermark',
 };
 

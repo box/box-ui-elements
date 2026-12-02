@@ -455,4 +455,115 @@ describe('features/classification/security-controls/SecurityControls', () => {
             expect(autoExpirationItem.exists()).toBe(true);
         });
     });
+
+    describe('SharedLinkOtp restriction', () => {
+        const modalProps = {
+            controlsFormat: SHORT_WITH_BTN,
+            classificationName: 'internal only',
+            definition: 'classification definition',
+            itemName: 'welcome.pdf',
+        };
+
+        const findOtpItem = () =>
+            wrapper.findWhere(
+                node =>
+                    node.type() === SecurityControlsItem &&
+                    node.prop('message').id === messages.sharedLinkOtpApplied.id,
+            );
+
+        const hasOtpModalItem = () =>
+            wrapper
+                .find('SecurityControlsModal')
+                .prop('modalItems')
+                .some(item => item.message.id === messages.sharedLinkOtpApplied.id);
+
+        test('should render shortSharedLinkOtp when OTP is applied in SHORT format and shouldShowOtpRestriction is true', () => {
+            wrapper.setProps({
+                controlsFormat: SHORT,
+                controls: { sharedLinkOtp: {} },
+                shouldShowOtpRestriction: true,
+            });
+            expect(wrapper.find('SecurityControlsItem').prop('message')).toEqual(messages.shortSharedLinkOtp);
+        });
+
+        test('should render sharedLinkOtpApplied in FULL format when shouldShowOtpRestriction is true', () => {
+            wrapper.setProps({
+                controlsFormat: FULL,
+                controls: { sharedLinkOtp: {} },
+                shouldShowOtpRestriction: true,
+            });
+            expect(findOtpItem().exists()).toBe(true);
+        });
+
+        test('should render OTP after Auto-Expiration and before Watermarking in FULL format', () => {
+            wrapper.setProps({
+                controlsFormat: FULL,
+                controls: { sharedLinkOtp: {}, watermark: { enabled: true }, sharedLinkAutoExpiration: true },
+                shouldShowOtpRestriction: true,
+            });
+            expect(wrapper.find(SecurityControlsItem).map(item => item.prop('message').id)).toEqual([
+                messages.sharedLinkAutoExpirationApplied.id,
+                messages.sharedLinkOtpApplied.id,
+                messages.watermarkingApplied.id,
+            ]);
+        });
+
+        test('should include OTP restriction in the modal items when shouldShowOtpRestriction is true', () => {
+            wrapper.setProps({
+                ...modalProps,
+                controls: { download: {}, sharedLinkOtp: {} },
+                shouldShowOtpRestriction: true,
+            });
+            expect(hasOtpModalItem()).toBe(true);
+        });
+
+        test('should hide OTP restriction in SHORT format by default', () => {
+            wrapper.setProps({ controlsFormat: SHORT, controls: { sharedLinkOtp: {} } });
+            expect(wrapper.isEmptyRender()).toBe(true);
+        });
+
+        test('should hide OTP restriction in SHORT format when shouldShowOtpRestriction is false', () => {
+            wrapper.setProps({
+                controlsFormat: SHORT,
+                controls: { sharedLinkOtp: {} },
+                shouldShowOtpRestriction: false,
+            });
+            expect(wrapper.isEmptyRender()).toBe(true);
+        });
+
+        test('should hide OTP restriction in FULL format by default and keep other controls', () => {
+            wrapper.setProps({
+                controlsFormat: FULL,
+                controls: { sharedLinkOtp: {}, watermark: { enabled: true } },
+            });
+            expect(findOtpItem().exists()).toBe(false);
+            expect(wrapper.find('SecurityControlsItem')).toHaveLength(1);
+        });
+
+        test('should hide OTP restriction in FULL format when shouldShowOtpRestriction is false', () => {
+            wrapper.setProps({
+                controlsFormat: FULL,
+                controls: { sharedLinkOtp: {}, watermark: { enabled: true } },
+                shouldShowOtpRestriction: false,
+            });
+            expect(findOtpItem().exists()).toBe(false);
+            expect(wrapper.find('SecurityControlsItem')).toHaveLength(1);
+        });
+
+        test('should hide OTP restriction in the modal items by default', () => {
+            wrapper.setProps({ ...modalProps, controls: { download: {}, sharedLinkOtp: {} } });
+            expect(wrapper.find('SecurityControlsModal').prop('modalItems')).toBeDefined();
+            expect(hasOtpModalItem()).toBe(false);
+        });
+
+        test('should hide OTP restriction in the modal items when shouldShowOtpRestriction is false', () => {
+            wrapper.setProps({
+                ...modalProps,
+                controls: { download: {}, sharedLinkOtp: {} },
+                shouldShowOtpRestriction: false,
+            });
+            expect(wrapper.find('SecurityControlsModal').prop('modalItems')).toBeDefined();
+            expect(hasOtpModalItem()).toBe(false);
+        });
+    });
 });
