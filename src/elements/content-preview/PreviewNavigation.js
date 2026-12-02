@@ -14,14 +14,14 @@ import PlainButton from '../../components/plain-button/PlainButton';
 import messages from '../common/messages';
 import type { BoxItem } from '../../common/types/core';
 import { SIDEBAR_VIEW_METADATA } from '../../constants';
-import type { InternalSidebarNavigation, InternalSidebarNavigationHandler } from '../common/types/SidebarNavigation';
+import type { SidebarNavigation, SidebarNavigationHandler } from '../common/types/SidebarNavigation';
 
 type Props = {
     collection: Array<string | BoxItem>,
     currentIndex: number,
     intl: IntlShape,
-    internalSidebarNavigation?: InternalSidebarNavigation,
-    internalSidebarNavigationHandler?: InternalSidebarNavigationHandler,
+    internalSidebarNavigation?: SidebarNavigation,
+    internalSidebarNavigationHandler?: SidebarNavigationHandler,
     onNavigateLeft: Function,
     onNavigateRight: Function,
     routerDisabled?: boolean,
@@ -107,10 +107,16 @@ const PreviewNavigationWithoutRouter = ({
 
     const handleInternalNavigation = () => {
         if (internalSidebarNavigationHandler && internalSidebarNavigation && internalSidebarNavigation.sidebar) {
-            const { sidebar, ...rest } = internalSidebarNavigation;
+            // open is kept in the location state by the router version, it is not a deeplink
+            const { open, sidebar, ...rest } = internalSidebarNavigation;
             const hasDeeplink = Object.keys(rest).length > 0;
 
-            if (hasDeeplink && sidebar === SIDEBAR_VIEW_METADATA) {
+            // Same as the router version, the navigation is only changed when there is a deeplink
+            if (!hasDeeplink) {
+                return;
+            }
+
+            if (sidebar === SIDEBAR_VIEW_METADATA) {
                 internalSidebarNavigationHandler(internalSidebarNavigation);
             } else {
                 internalSidebarNavigationHandler({ sidebar });

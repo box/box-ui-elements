@@ -18,11 +18,11 @@ import throttle from 'lodash/throttle';
 import uniqueid from 'lodash/uniqueId';
 import { createPortal } from 'react-dom';
 import Measure from 'react-measure';
-import { withRouter } from 'react-router-dom';
 import type { ContextRouter } from 'react-router-dom';
 import { decode } from '../../utils/keys';
 import makeResponsive from '../common/makeResponsive';
 import { withNavRouter } from '../common/nav-router';
+import { withRouterIfEnabled } from '../common/routing';
 import Internationalize from '../common/Internationalize';
 import AsyncLoad from '../common/async-load';
 // $FlowFixMe TypeScript file
@@ -75,6 +75,7 @@ import type { StringMap, Token, BoxItem, BoxItemVersion } from '../../common/typ
 import type { VersionChangeCallback } from '../content-sidebar/versions';
 import type { FeatureConfig } from '../common/feature-checking';
 import type { WithAnnotationsProps, WithAnnotatorContextProps } from '../common/annotator-context';
+import type { SidebarNavigation, SidebarNavigationHandler } from '../common/types/SidebarNavigation';
 // $FlowFixMe TypeScript file
 import type { Theme } from '../common/theming';
 import type APICache from '../../utils/Cache';
@@ -183,6 +184,10 @@ type Props = {
     sharedLinkPassword?: string,
     showAnnotations?: boolean,
     showAnnotationsControls?: boolean,
+    /** Navigation of the sidebar when the router is disabled, replaces the history and initialEntries props */
+    sidebarNavigation?: SidebarNavigation,
+    /** Called on every navigation of the sidebar when the router is disabled */
+    sidebarNavigationHandler?: SidebarNavigationHandler,
     staticHost: string,
     staticPath: string,
     theme?: Theme,
@@ -230,12 +235,15 @@ type State = {
     currentFileId?: string,
     error?: ErrorType,
     file?: BoxItem,
+    // Navigation of the sidebar when the router is disabled, replaces the MemoryRouter
+    internalSidebarNavigation?: SidebarNavigation,
     isLoading: boolean,
     isLoadingDeferred?: boolean,
     isMetadataEditing: boolean,
     isReloadNotificationVisible: boolean,
     isThumbnailSidebarOpen: boolean,
     prevFileIdProp?: string, // the previous value of the "fileId" prop. Needed to implement getDerivedStateFromProps
+    prevSidebarNavigationProp?: SidebarNavigation, // the previous value of the "sidebarNavigation" prop
     selectedVersion?: BoxItemVersion,
     startAt?: StartAt,
 };
@@ -289,6 +297,9 @@ const LoadableSidebar = AsyncLoad({
 });
 
 const EMPTY_COLLECTION = [];
+
+// Flow types an empty object literal as inexact, so it can't be assigned to the exact navigation type
+const EMPTY_NAVIGATION: SidebarNavigation = Object.freeze({});
 
 class ContentPreview extends React.PureComponent<Props, State> {
     id: string;
@@ -404,6 +415,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
             responseInterceptor,
             sharedLink,
             sharedLinkPassword,
+            sidebarNavigation,
             token,
         } = props;
 
@@ -426,8 +438,12 @@ class ContentPreview extends React.PureComponent<Props, State> {
             ...this.initialState,
             ...(loadingIndicatorDelayMs ? { isLoadingDeferred: true } : {}),
             currentFileId: fileId,
+            // Like the MemoryRouter starting at "/", the sidebar opens its default panel and ignores defaultView
+            internalSidebarNavigation: sidebarNavigation || EMPTY_NAVIGATION,
             // eslint-disable-next-line react/no-unused-state
             prevFileIdProp: fileId,
+            // eslint-disable-next-line react/no-unused-state
+            prevSidebarNavigationProp: sidebarNavigation,
         };
         const { logger } = props;
         logger.onReadyMetric({
@@ -570,16 +586,26 @@ class ContentPreview extends React.PureComponent<Props, State> {
     }
 
     static getDerivedStateFromProps(props: Props, state: State) {
-        const { fileId } = props;
+        const { fileId, sidebarNavigation } = props;
+        let derivedState = null;
 
         if (fileId !== state.prevFileIdProp) {
-            return {
+            derivedState = {
                 currentFileId: fileId,
                 prevFileIdProp: fileId,
             };
         }
 
-        return null;
+        // Host navigated the sidebar, derived in the same render as the file so the sidebar gets both together
+        if (sidebarNavigation && !isEqual(sidebarNavigation, state.prevSidebarNavigationProp)) {
+            derivedState = {
+                ...derivedState,
+                internalSidebarNavigation: sidebarNavigation,
+                prevSidebarNavigationProp: sidebarNavigation,
+            };
+        }
+
+        return derivedState;
     }
 
     /**
@@ -1768,6 +1794,22 @@ class ContentPreview extends React.PureComponent<Props, State> {
     };
 
     /**
+     * Navigates the sidebar when the router is disabled, the counterpart of history.push and history.replace
+     *
+     * @param navigation - The new navigation of the sidebar
+     * @param replace - Whether the host should replace the current navigation instead of adding a new one
+     */
+    internalSidebarNavigationHandler: SidebarNavigationHandler = (navigation, replace) => {
+        const { sidebarNavigationHandler } = this.props;
+
+        this.setState({ internalSidebarNavigation: navigation });
+
+        if (sidebarNavigationHandler) {
+            sidebarNavigationHandler(navigation, replace);
+        }
+    };
+
+    /**
      * Fetches a thumbnail for the page given
      *
      * @return {Promise|null} - promise resolves with the image HTMLElement or null if generation is in progress
@@ -1799,6 +1841,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
             contentAnswersProps,
             contentOpenWithProps,
             contentSidebarProps,
+            features,
             hasHeader,
             hasProviders,
             hideSidebar,
@@ -1823,15 +1866,21 @@ class ContentPreview extends React.PureComponent<Props, State> {
             currentFileId,
             error,
             file,
+            internalSidebarNavigation,
             isLoading,
             isLoadingDeferred,
             isReloadNotificationVisible,
             isThumbnailSidebarOpen,
         }: State = this.state;
 
+        const isRouterDisabled = isFeatureEnabled(features, 'routerDisabled.value');
         const hostOnEditingStateChange = contentSidebarProps.metadataSidebarProps?.onEditingStateChange;
         const mergedContentSidebarProps = {
             ...contentSidebarProps,
+            // Without the router of ContentPreview, the sidebar can't use the router either
+            ...(isRouterDisabled
+                ? { features: { ...contentSidebarProps.features, routerDisabled: { value: true } } }
+                : {}),
             metadataSidebarProps: {
                 ...contentSidebarProps.metadataSidebarProps,
                 onEditingStateChange: (isEditing: boolean) => {
@@ -1940,8 +1989,11 @@ class ContentPreview extends React.PureComponent<Props, State> {
                                             <PreviewNavigation
                                                 collection={collection}
                                                 currentIndex={this.getFileIndex()}
+                                                internalSidebarNavigation={internalSidebarNavigation}
+                                                internalSidebarNavigationHandler={this.internalSidebarNavigationHandler}
                                                 onNavigateLeft={this.navigateLeft}
                                                 onNavigateRight={this.navigateRight}
+                                                routerDisabled={isRouterDisabled}
                                             />
                                         )}
                                     </div>
@@ -1964,6 +2016,8 @@ class ContentPreview extends React.PureComponent<Props, State> {
                                             resin={resin}
                                             sharedLink={sharedLink}
                                             sharedLinkPassword={sharedLinkPassword}
+                                            sidebarNavigation={internalSidebarNavigation}
+                                            sidebarNavigationHandler={this.internalSidebarNavigationHandler}
                                             requestInterceptor={requestInterceptor}
                                             responseInterceptor={responseInterceptor}
                                             onAnnotationSelect={this.handleAnnotationSelect}
@@ -1997,7 +2051,7 @@ const ConnectedContentPreview = flow([
     makeResponsive,
     withAnnotatorContext,
     withAnnotations,
-    withRouter,
+    withRouterIfEnabled,
     withNavRouter,
     withFeatureConsumer,
     withFeatureProvider,
