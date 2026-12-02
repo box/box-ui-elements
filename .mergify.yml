@@ -7,9 +7,9 @@ pull_request_rules:
       - -draft
       - base = master
       - label != do-not-merge
-      - status-success = license/cla
-      - status-success = lint_pull_request
-      - status-success = lint_test_build
+      - check-success = license/cla
+      - check-success = lint_pull_request
+      - check-success = lint_test_build
     actions:
       queue:
 
@@ -19,7 +19,7 @@ queue_rules:
       - author = boxmoji
       - title ~= ^fix\(i18n\):\supdate translations$
       - files ~= ^i18n/
-      - status-success = lint_test_build
+      - check-success = lint_test_build
     merge_method: squash
 
   - name: Automatic dependabot merge
@@ -27,14 +27,14 @@ queue_rules:
       - author = dependabot[bot]
       - title ~= ^chore\(deps(-dev)?\):\sbump\s
       - files ~= ^(package\.json|yarn\.lock)$
-      - status-success = lint_test_build
+      - check-success = lint_test_build
     merge_method: squash
 
   - name: Automatic strict merge
     queue_conditions:
       - title ~= ^(build|ci|chore|docs|feat|fix|perf|refactor|revert|style|test)(\([^)]+\))?:\s.+$
       - label = ready-to-merge
-      - status-success = lint_test_build
+      - check-success = lint_test_build
       - github-review-decision = APPROVED
       - "#approved-reviews-by >= 2"
       - "#changes-requested-reviews-by = 0"
@@ -45,7 +45,7 @@ queue_rules:
       - author = @box/ui-elements
       - title ~= ^(build|ci|chore|docs|feat|fix|perf|refactor|revert|style|test)(\([^)]+\))?:\s.+$
       - label = ready-to-merge
-      - status-success = lint_test_build
+      - check-success = lint_test_build
       - github-review-decision = APPROVED
       - "#changes-requested-reviews-by = 0"
     merge_method: squash
