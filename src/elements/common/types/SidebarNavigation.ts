@@ -23,7 +23,7 @@ type VersionSidebarView = {
 
 export type MetadataSidebarView = {
     sidebar: ViewType.METADATA | ViewType.METADATA_REDESIGN;
-    filteredTemplateIds: string[];
+    filteredTemplateIds?: string[];
 };
 
 export type ActivityAnnotationsSidebarView = {
@@ -38,17 +38,21 @@ type ActivityCommentsSidebarView = {
     activeFeedEntryId: string;
 };
 
-export type SidebarNavigation =
+export type SidebarNavigation = (
     | {
-          sidebar?: ViewType;
+          // string allows the ids of custom sidebar panels
+          sidebar?: ViewType | string;
       }
     | VersionSidebarView
     | MetadataSidebarView
     | ActivityCommentsSidebarView
-    | ActivityAnnotationsSidebarView;
-
-export type InternalSidebarNavigation = SidebarNavigation & {
+    | ActivityAnnotationsSidebarView
+) & {
     open?: boolean;
+};
+
+// silent marks navigations not initiated by the user, it is removed before the host is notified
+export type InternalSidebarNavigation = SidebarNavigation & {
     silent?: boolean;
 };
 

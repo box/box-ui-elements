@@ -1,3 +1,4 @@
+import type { APIOptions } from '../../common/types/api';
 import type { BoxItem } from '../../common/types/core';
 import FolderAPI from '../../api/Folder';
 import FileAPI from '../../api/File';
@@ -18,9 +19,9 @@ const newList: BoxItem[] = [
 ];
 
 const cache = new Cache();
-const file = new FileAPI({ cache });
-const folder = new FolderAPI({ cache });
-const weblink = new WebLinkAPI({ cache });
+const file = new FileAPI({ cache } as APIOptions);
+const folder = new FolderAPI({ cache } as APIOptions);
+const weblink = new WebLinkAPI({ cache } as APIOptions);
 
 const getThrownError = (callback: () => unknown): Error => {
     try {
