@@ -1,7 +1,8 @@
 import cloneDeep from 'lodash/cloneDeep';
+import noop from 'lodash/noop';
 import Cache from '../../utils/Cache';
-import * as fields from '../../utils/fields';
-import * as utils from '../../utils/function';
+import * as fieldsModule from '../../utils/fields';
+import * as utilsModule from '../../utils/function';
 import File from '../File';
 import TokenService from '../../utils/TokenService';
 import { X_REP_HINTS, ERROR_CODE_FETCH_FILE, ERROR_CODE_GET_DOWNLOAD_URL, FIELD_EXTENSION } from '../../constants';
@@ -10,6 +11,8 @@ jest.mock('../../utils/file', () => ({
     getTypedFileId: jest.fn().mockReturnValue('file_id'),
 }));
 
+const fields = fieldsModule as Record<string, unknown>;
+const utils = utilsModule as Record<string, unknown>;
 const TOKEN = 'token';
 let file;
 let cache;
@@ -199,32 +202,32 @@ describe('api/File', () => {
 
         test('should return null if item has no representations field', () => {
             item.representations = undefined;
-            return file.getThumbnailUrl(item).then(thumbnailUrl => expect(thumbnailUrl).toBe(null));
+            return file.getThumbnailUrl(item).then((thumbnailUrl: string | null) => expect(thumbnailUrl).toBeNull());
         });
 
         test('should return null if item has no entries', () => {
             item.representations.entries = [];
-            return file.getThumbnailUrl(item).then(thumbnailUrl => expect(thumbnailUrl).toBe(null));
+            return file.getThumbnailUrl(item).then((thumbnailUrl: string | null) => expect(thumbnailUrl).toBeNull());
         });
 
         test('should return null if TokenService returns null', () => {
             TokenService.getReadToken = jest.fn().mockReturnValueOnce(null);
-            return file.getThumbnailUrl(item).then(thumbnailUrl => expect(thumbnailUrl).toBe(null));
+            return file.getThumbnailUrl(item).then((thumbnailUrl: string | null) => expect(thumbnailUrl).toBeNull());
         });
 
         test('should return null if response status is not success', () => {
             item.representations.entries[0].status.state = 'failure';
-            return file.getThumbnailUrl(item).then(thumbnailUrl => expect(thumbnailUrl).toBe(null));
+            return file.getThumbnailUrl(item).then((thumbnailUrl: string | null) => expect(thumbnailUrl).toBeNull());
         });
 
         test('should return null if no representation in reponse', () => {
             item.representations.entries[0].representation = undefined;
-            return file.getThumbnailUrl(item).then(thumbnailUrl => expect(thumbnailUrl).toBe(null));
+            return file.getThumbnailUrl(item).then((thumbnailUrl: string | null) => expect(thumbnailUrl).toBeNull());
         });
 
         test('should return null if no template in response', () => {
             item.representations.entries[0].content.url_template = undefined;
-            return file.getThumbnailUrl(item).then(thumbnailUrl => expect(thumbnailUrl).toBe(null));
+            return file.getThumbnailUrl(item).then((thumbnailUrl: string | null) => expect(thumbnailUrl).toBeNull());
         });
     });
 
@@ -609,11 +612,7 @@ describe('api/File', () => {
         });
         test('should do nothing if destroyed', () => {
             file.isDestroyed = jest.fn().mockReturnValue(true);
-            file.getFileExtension(
-                'id',
-                () => {},
-                () => {},
-            );
+            file.getFileExtension('id', noop, noop);
             expect(file.getFile).not.toBeCalled();
         });
 
