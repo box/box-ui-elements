@@ -41,7 +41,6 @@ import { resolveScopeOrNamespace } from '../../api/metadataNamespaceUtils';
 import {
     ORIGIN_METADATA_SIDEBAR_REDESIGN,
     SIDEBAR_VIEW_METADATA,
-    ERROR_CODE_CREATE_METADATA_TEMPLATE,
     ERROR_CODE_FETCH_METADATA_TEMPLATES,
     ERROR_CODE_METADATA_STRUCTURED_TEXT_REP,
     METADATA_SCOPE_MODE_SCOPED,
@@ -51,6 +50,7 @@ import { mark } from '../../utils/performance';
 import useSidebarMetadataFetcher, { STATUS } from './hooks/useSidebarMetadataFetcher';
 
 import { type WithLoggerProps } from '../../common/types/logging';
+import { type MetadataApiVersion } from '../../common/types/api';
 
 import messages from '../common/messages';
 import './MetadataSidebarRedesign.scss';
@@ -59,8 +59,8 @@ import MetadataTemplateDropdown from './MetadataTemplateDropdown';
 import { convertTemplateToTemplateInstance } from './utils/convertTemplateToTemplateInstance';
 import { isExtensionSupportedForMetadataSuggestions } from './utils/isExtensionSupportedForMetadataSuggestions';
 import {
+    deriveMetadataTemplateKey,
     isSameMetadataTemplate,
-    resolveCreateMetadataTemplateKey,
     type MetadataTemplateIdentity,
 } from './utils/metadataTemplateIdentity';
 import {
@@ -98,6 +98,11 @@ export interface ExternalProps {
      * When omitted (and opt-in is on), the sidebar stays in SCOPED.
      */
     metadataNamespaceMode?: MetadataScopeMode | null;
+    /**
+     * Host-provided Box API version sent in the `box-version` header on metadata-api calls.
+     * When omitted, no `box-version` header is sent.
+     */
+    metadataApiVersion?: MetadataApiVersion;
     /**
      * Host-provided enterprise id (numeric, numeric string, or `enterprise_<id>` FQN).
      * Required for MIGRATION/FINAL template management. Hosts own this value.
@@ -159,6 +164,7 @@ function MetadataSidebarRedesign({
     createSessionRequest,
     getStructuredTextRep,
     metadataNamespaceMode: hostMetadataNamespaceMode,
+    metadataApiVersion,
     enterpriseId: hostEnterpriseId,
     onEditingStateChange,
     registerOpenWarningModalCallback,
@@ -223,6 +229,7 @@ function MetadataSidebarRedesign({
             enterpriseFqn: enterpriseId,
             isLoading: isNamespaceContextLoading,
             metadataNamespaceMode,
+            ...(metadataApiVersion ? { metadataApiVersion } : {}),
         },
         shouldFetchDetailedMetadata,
     );
@@ -248,6 +255,7 @@ function MetadataSidebarRedesign({
         file,
         isTemplateManagementEnabled ? enterpriseId : undefined,
         templates ?? [],
+        metadataApiVersion,
     );
     // The browser reads this only when it mounts, so the dropdown is keyed on
     // the resolved value and remounts once the root namespace grant arrives.
@@ -255,6 +263,7 @@ function MetadataSidebarRedesign({
         api,
         file,
         isTemplateManagementEnabled ? enterpriseId : undefined,
+        metadataApiVersion,
     );
 
     const { handleUnsavedChangesModalOpen, pendingNavLocation, setPendingNavLocation, unblockRouterHistory } =
@@ -323,10 +332,19 @@ function MetadataSidebarRedesign({
         }
     };
 
-    // Mode is a constructor option. Each getMetadataAPI() builds a new client.
+    // Mode and API version are constructor options. Each getMetadataAPI() builds a new client.
     const metadataAPI = useCallback(
-        () => api.getMetadataAPI(false, metadataNamespaceMode ? { metadataNamespaceMode } : undefined),
-        [api, metadataNamespaceMode],
+        () =>
+            api.getMetadataAPI(
+                false,
+                metadataNamespaceMode || metadataApiVersion
+                    ? {
+                          ...(metadataNamespaceMode ? { metadataNamespaceMode } : {}),
+                          ...(metadataApiVersion ? { metadataApiVersion } : {}),
+                      }
+                    : undefined,
+            ),
+        [api, metadataApiVersion, metadataNamespaceMode],
     );
 
     // The sidebar only loads templates at the enterprise root, so a template the browser
@@ -369,17 +387,22 @@ function MetadataSidebarRedesign({
 
     const handleCreateTemplate = useCallback(
         async (body: MetadataTemplateCreateBody) => {
-            const templateKey = resolveCreateMetadataTemplateKey(body);
-            if (!templateKey) {
-                const error = new Error(formatMessage(messages.sidebarMetadataTemplateKeyInvalid));
-                onError(error, ERROR_CODE_CREATE_METADATA_TEMPLATE, { showNotification: true });
-                throw error;
+            // The editor has no key input and submits ''. Derive a key from the
+            // display name when it contains ASCII letters or digits. Otherwise omit
+            // the field so the API generates one — an empty string is rejected.
+            const { templateKey: submittedKey, ...bodyWithoutTemplateKey } = body;
+            let requestBody: MetadataTemplateCreateBody | Omit<MetadataTemplateCreateBody, 'templateKey'> = body;
+            if (!submittedKey?.trim()) {
+                const derivedKey = deriveMetadataTemplateKey(body.displayName);
+                requestBody = derivedKey
+                    ? { ...bodyWithoutTemplateKey, templateKey: derivedKey }
+                    : bodyWithoutTemplateKey;
             }
 
             await new Promise<void>((resolve, reject) => {
                 metadataAPI().createMetadataTemplate(
                     file,
-                    { ...body, templateKey },
+                    requestBody,
                     () => {
                         refetchMetadata();
                         resolve();
@@ -391,7 +414,7 @@ function MetadataSidebarRedesign({
                 );
             });
         },
-        [file, formatMessage, metadataAPI, onError, refetchMetadata],
+        [file, metadataAPI, onError, refetchMetadata],
     );
 
     const fetchTaxonomyByKey = useCallback(

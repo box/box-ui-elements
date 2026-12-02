@@ -15,6 +15,7 @@ import {
     threadedComments as mockThreadedComments,
     threadedCommentsFormatted as mockThreadedCommentsFormatted,
 } from '../fixtures';
+import type { APIOptions } from '../../common/types/api';
 
 const mockFormattedReply = cloneDeep(mockThreadedCommentsFormatted[1]);
 jest.mock('../utils', () => ({ formatComment: jest.fn(() => mockFormattedReply) }));
@@ -23,7 +24,7 @@ describe('api/Annotations', () => {
     let annotations;
 
     beforeEach(() => {
-        annotations = new Annotations({});
+        annotations = new Annotations({} as APIOptions);
         annotations.delete = jest.fn();
         annotations.get = jest.fn();
         annotations.markerGet = jest.fn();
