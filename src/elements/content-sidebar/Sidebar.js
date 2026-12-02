@@ -139,6 +139,9 @@ const ACTIVITY_DEEP_LINK_PATHS = [
     `/${SIDEBAR_VIEW_ACTIVITY}/:activeFeedEntryType(comments|tasks)/:activeFeedEntryId?`,
 ];
 
+// Flow types an empty object literal as inexact, so it can't be assigned to the exact navigation type
+const EMPTY_NAVIGATION: SidebarNavigation = Object.freeze({});
+
 class SidebarRouter extends React.Component<Props, State> {
     static defaultProps = {
         annotatorState: {},
@@ -591,7 +594,7 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
     constructor(props: Props) {
         super(props);
 
-        const internalSidebarNavigation: InternalSidebarNavigation = (props.sidebarNavigation: any) || {};
+        const internalSidebarNavigation: InternalSidebarNavigation = props.sidebarNavigation || EMPTY_NAVIGATION;
         const persistedWidth = this.store.getItem(SIDEBAR_WIDTH_KEY);
         this.state = {
             internalSidebarNavigation,
@@ -662,8 +665,8 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
             !!sidebarNavigation &&
             !isEqual(sidebarNavigation, prevSidebarNavigation) &&
             !isEqual(sidebarNavigation, internalSidebarNavigation);
-        if (hasHostNavigated) {
-            this.setNavigation((sidebarNavigation: any));
+        if (hasHostNavigated && sidebarNavigation) {
+            this.setNavigation(sidebarNavigation);
         }
 
         // User navigated to a different file without ever navigating the sidebar, unless the host navigated with it
@@ -729,9 +732,9 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
         }
     }
 
-    withoutSilent(navigation: InternalSidebarNavigation): InternalSidebarNavigation {
+    withoutSilent(navigation: InternalSidebarNavigation): SidebarNavigation {
         const { silent, ...nextNavigation } = navigation;
-        return (nextNavigation: any);
+        return nextNavigation;
     }
 
     /**

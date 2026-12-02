@@ -23,19 +23,29 @@ export const FeedEntryType = Object.freeze({
 export type ViewTypeValues = $Values<typeof ViewType>;
 export type FeedEntryTypeValues = $Values<typeof FeedEntryType>;
 
-export type SidebarNavigation = {
+// Exact, so that a SidebarNavigation is also an InternalSidebarNavigation
+export type SidebarNavigation = {|
     activeFeedEntryType?: FeedEntryTypeValues,
     activeFeedEntryId?: string,
     fileVersionId?: string,
     filteredTemplateIds?: string[],
+    open?: boolean,
+    // string allows the ids of custom sidebar panels
     sidebar?: ViewTypeValues | string,
     versionId?: string,
-};
+|};
 
-export type InternalSidebarNavigation = SidebarNavigation & {
+// silent marks navigations not initiated by the user, it is removed before the host is notified
+export type InternalSidebarNavigation = {|
+    activeFeedEntryType?: FeedEntryTypeValues,
+    activeFeedEntryId?: string,
+    fileVersionId?: string,
+    filteredTemplateIds?: string[],
     open?: boolean,
-    silent?: boolean,
-};
+    sidebar?: ViewTypeValues | string,
+    versionId?: string,
+    +silent?: boolean,
+|};
 
 export type SidebarNavigationHandler = (sidebar: SidebarNavigation, replace?: boolean) => void;
 
