@@ -2,13 +2,14 @@ import Cache from '../../utils/Cache';
 import { FOLDER_FIELDS_TO_FETCH } from '../../utils/fields';
 import Recents from '../Recents';
 import { X_REP_HINT_HEADER_DIMENSIONS_DEFAULT } from '../../constants';
+import type { APIOptions } from '../../common/types/api';
 
 describe('api/Recents', () => {
     let recents;
     let cache;
     const errorCode = 'foo';
     beforeEach(() => {
-        recents = new Recents({});
+        recents = new Recents({} as APIOptions);
         recents.errorCode = errorCode;
         cache = new Cache();
     });
@@ -284,7 +285,7 @@ describe('api/Recents', () => {
             recents.key = 'key';
             recents.getCache = jest.fn().mockReturnValueOnce(cache);
             recents.successCallback = jest.fn();
-            expect(recents.finish.bind(recents)).toThrow(Error, /Bad box item/);
+            expect(recents.finish.bind(recents)).toThrow(Error);
             expect(recents.successCallback).not.toHaveBeenCalled();
         });
 
@@ -294,7 +295,7 @@ describe('api/Recents', () => {
             recents.key = 'key';
             recents.getCache = jest.fn().mockReturnValueOnce(cache);
             recents.successCallback = jest.fn();
-            expect(recents.finish.bind(recents)).toThrow(Error, /Bad box item/);
+            expect(recents.finish.bind(recents)).toThrow(Error);
             expect(recents.successCallback).not.toHaveBeenCalled();
         });
     });

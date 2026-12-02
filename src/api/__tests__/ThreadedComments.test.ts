@@ -11,6 +11,7 @@ import {
 } from '../../constants';
 import { formatComment } from '../utils';
 import { threadedComments as mockThreadedComments } from '../fixtures';
+import type { APIOptions } from '../../common/types/api';
 
 jest.mock('../utils', () => ({ formatComment: jest.fn() }));
 
@@ -18,7 +19,7 @@ describe('api/ThreadedComments', () => {
     let threadedComments;
 
     beforeEach(() => {
-        threadedComments = new ThreadedComments({});
+        threadedComments = new ThreadedComments({} as APIOptions);
         threadedComments.delete = jest.fn();
         threadedComments.get = jest.fn();
         threadedComments.markerGet = jest.fn();
