@@ -141,6 +141,16 @@ describe('elements/content-preview/ContentPreview with routerDisabled', () => {
             expect(wrapper.state('internalSidebarNavigation')).toEqual(metadataNavigation);
         });
 
+        test('should follow the sidebarNavigation prop again after the host removed it', () => {
+            const wrapper = getWrapper({ sidebarNavigation: commentNavigation });
+
+            wrapper.instance().internalSidebarNavigationHandler(metadataNavigation);
+            wrapper.setProps({ sidebarNavigation: undefined });
+            wrapper.setProps({ sidebarNavigation: commentNavigation });
+
+            expect(wrapper.state('internalSidebarNavigation')).toEqual(commentNavigation);
+        });
+
         test('should render the file and the navigation of the host together', () => {
             const renderedStates = [];
             const { render: renderContentPreview } = ContentPreview.prototype;

@@ -596,11 +596,12 @@ class ContentPreview extends React.PureComponent<Props, State> {
             };
         }
 
-        // Host navigated the sidebar, derived in the same render as the file so the sidebar gets both together
-        if (sidebarNavigation && !isEqual(sidebarNavigation, state.prevSidebarNavigationProp)) {
+        // Host navigated the sidebar, derived in the same render as the file so the sidebar gets both together.
+        // Removing the prop keeps the navigation, but is recorded so that the next value of the prop is applied
+        if (!isEqual(sidebarNavigation, state.prevSidebarNavigationProp)) {
             derivedState = {
                 ...derivedState,
-                internalSidebarNavigation: sidebarNavigation,
+                ...(sidebarNavigation ? { internalSidebarNavigation: sidebarNavigation } : {}),
                 prevSidebarNavigationProp: sidebarNavigation,
             };
         }
