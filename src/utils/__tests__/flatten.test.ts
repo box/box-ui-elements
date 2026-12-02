@@ -20,7 +20,7 @@ const newList: BoxItem[] = [
 
 const cache = new Cache();
 const file = new FileAPI({ cache } as APIOptions);
-const folder = new FolderAPI({ cache });
+const folder = new FolderAPI({ cache } as APIOptions);
 const weblink = new WebLinkAPI({ cache } as APIOptions);
 
 const getThrownError = (callback: () => unknown): Error => {

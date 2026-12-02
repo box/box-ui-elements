@@ -2,6 +2,7 @@ import Cache from '../../utils/Cache';
 import Folder from '../Folder';
 import { FOLDER_FIELDS_TO_FETCH } from '../../utils/fields';
 import { X_REP_HINT_HEADER_DIMENSIONS_DEFAULT } from '../../constants';
+import type { APIOptions } from '../../common/types/api';
 
 let folder;
 let cache;
@@ -13,7 +14,7 @@ let folderResults;
 
 describe('api/Folder', () => {
     beforeEach(() => {
-        folder = new Folder({});
+        folder = new Folder({} as APIOptions);
         cache = new Cache();
     });
 
@@ -281,7 +282,7 @@ describe('api/Folder', () => {
 
         test('should throw bad item error when item collection is missing', () => {
             folder.finish = jest.fn();
-            expect(folder.folderSuccessHandler.bind(folder, {})).toThrow(Error, /Bad box item/);
+            expect(folder.folderSuccessHandler.bind(folder, {})).toThrow(Error);
             expect(folder.finish).not.toHaveBeenCalled();
         });
 
@@ -291,7 +292,7 @@ describe('api/Folder', () => {
                 folder.folderSuccessHandler.bind(folder, {
                     item_collection: { total_count: 1, offset: 0, limit: 100 },
                 }),
-            ).toThrow(Error, /Bad box item/);
+            ).toThrow(Error);
             expect(folder.finish).not.toHaveBeenCalled();
         });
 
@@ -301,7 +302,7 @@ describe('api/Folder', () => {
                 folder.folderSuccessHandler.bind(folder, {
                     item_collection: { entries: [], offset: 0, limit: 100 },
                 }),
-            ).toThrow(Error, /Bad box item/);
+            ).toThrow(Error);
             expect(folder.finish).not.toHaveBeenCalled();
         });
 
@@ -315,7 +316,7 @@ describe('api/Folder', () => {
                         limit: 100,
                     },
                 }),
-            ).toThrow(Error, /Bad box item/);
+            ).toThrow(Error);
             expect(folder.finish).not.toHaveBeenCalled();
         });
 
@@ -329,7 +330,7 @@ describe('api/Folder', () => {
                         offset: 100,
                     },
                 }),
-            ).toThrow(Error, /Bad box item/);
+            ).toThrow(Error);
             expect(folder.finish).not.toHaveBeenCalled();
         });
     });
@@ -471,7 +472,7 @@ describe('api/Folder', () => {
             folder.sortDirection = 'ASC';
             folder.getCache = jest.fn().mockReturnValueOnce(cache);
             folder.successCallback = jest.fn();
-            expect(folder.finish.bind(folder)).toThrow(Error, /Bad box item/);
+            expect(folder.finish.bind(folder)).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
 
@@ -483,7 +484,7 @@ describe('api/Folder', () => {
             folder.sortDirection = 'ASC';
             folder.getCache = jest.fn().mockReturnValueOnce(cache);
             folder.successCallback = jest.fn();
-            expect(folder.finish.bind(folder)).toThrow(Error, /Bad box item/);
+            expect(folder.finish.bind(folder)).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
 
@@ -498,7 +499,7 @@ describe('api/Folder', () => {
             folder.sortDirection = 'ASC';
             folder.getCache = jest.fn().mockReturnValueOnce(cache);
             folder.successCallback = jest.fn();
-            expect(folder.finish.bind(folder)).toThrow(Error, /Bad box item/);
+            expect(folder.finish.bind(folder)).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
 
@@ -513,7 +514,7 @@ describe('api/Folder', () => {
             folder.sortDirection = 'ASC';
             folder.getCache = jest.fn().mockReturnValueOnce(cache);
             folder.successCallback = jest.fn();
-            expect(folder.finish.bind(folder)).toThrow(Error, /Bad box item/);
+            expect(folder.finish.bind(folder)).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
     });
@@ -657,7 +658,7 @@ describe('api/Folder', () => {
             cache.set('key', {
                 id: 'id',
             });
-            expect(folder.createSuccessHandler.bind(folder, { id: 'foo' })).toThrow(Error, /Bad box item/);
+            expect(folder.createSuccessHandler.bind(folder, { id: 'foo' })).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
 
@@ -672,7 +673,7 @@ describe('api/Folder', () => {
                     total_count: 2,
                 },
             });
-            expect(folder.createSuccessHandler.bind(folder, { id: 'foo' })).toThrow(Error, /Bad box item/);
+            expect(folder.createSuccessHandler.bind(folder, { id: 'foo' })).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
 
@@ -692,7 +693,7 @@ describe('api/Folder', () => {
                     id: 'foo',
                     item_collection: { entries: [] },
                 }),
-            ).toThrow(Error, /Bad box item/);
+            ).toThrow(Error);
             expect(folder.successCallback).not.toHaveBeenCalled();
         });
     });
