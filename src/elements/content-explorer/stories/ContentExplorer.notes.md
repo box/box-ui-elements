@@ -1,6 +1,6 @@
 `import ContentExplorer from 'box-ui-elements/es/elements/content-explorer';`
 
-The Box Content Explorer UI Element allows developers to embed a folder view of content stored on Box in their desktop or mobile web application. The library fetches information about a specified folder through the Box API and then renders the content in a folder view, similar to the main Box web application. Users can then navigate through the folder hierarchy and perform file operations like rename, delete, and share. For more documentation see the [developer docs](https://developer.box.com/docs/box-content-explorer).
+The Box Content Explorer UI Element allows developers to embed a folder view of content stored on Box in their desktop or mobile web application. The library fetches information about a specified folder through the Box API and then renders the content in a folder view, similar to the main Box web application. Users can then navigate through the folder hierarchy and perform file operations like rename, delete, and share. For more documentation see the [developer docs](https://developer.box.com/guides/embed/ui-elements/explorer).
 
 ### Screenshot
 
