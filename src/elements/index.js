@@ -8,3 +8,5 @@ export { default as ContentUploader, ContentUploaderPopup } from './content-uplo
 export { default as ContentOpenWith } from './content-open-with';
 export { default as ContentSidebar } from './content-sidebar';
 export { default as ContentSharing } from './content-sharing';
+export { FeedEntryType, ViewType } from './common/types/SidebarNavigation';
+export type { SidebarNavigation, SidebarNavigationHandler } from './common/types/SidebarNavigation';
