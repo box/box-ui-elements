@@ -16,6 +16,8 @@ import './SecurityControls.scss';
 
 const { FULL, SHORT, SHORT_WITH_BTN } = SECURITY_CONTROLS_FORMAT;
 
+const OTP_MESSAGES = [messages.shortSharedLinkOtp, messages.sharedLinkOtpApplied];
+
 type Props = {
     classificationColor?: string,
     classificationName?: string,
@@ -71,22 +73,24 @@ class SecurityControls extends React.Component<Props, State> {
             shouldShowOtpRestriction,
         } = this.props;
 
-        // The OTP restriction is hidden unless the consumer opts in
-        const visibleControls = shouldShowOtpRestriction ? controls : { ...controls, sharedLinkOtp: undefined };
+        // The OTP restriction is hidden unless the consumer opts in. Filter the messages rather than
+        // copying `controls`: consumers may pass an Immutable Record, which loses its values when spread.
+        const withoutHiddenItems = list =>
+            shouldShowOtpRestriction ? list : list.filter(({ message }) => !OTP_MESSAGES.includes(message));
 
         let items = [];
         let modalItems;
 
         if (controlsFormat === FULL) {
-            items = getFullSecurityControlsMessages(visibleControls, maxAppCount, shouldDisplayAppsAsIntegrations);
+            items = withoutHiddenItems(
+                getFullSecurityControlsMessages(controls, maxAppCount, shouldDisplayAppsAsIntegrations),
+            );
         } else {
-            items = getShortSecurityControlsMessage(visibleControls, shouldDisplayAppsAsIntegrations);
+            items = withoutHiddenItems(getShortSecurityControlsMessage(controls, shouldDisplayAppsAsIntegrations));
 
             if (items.length && controlsFormat === SHORT_WITH_BTN) {
-                modalItems = getFullSecurityControlsMessages(
-                    visibleControls,
-                    maxAppCount,
-                    shouldDisplayAppsAsIntegrations,
+                modalItems = withoutHiddenItems(
+                    getFullSecurityControlsMessages(controls, maxAppCount, shouldDisplayAppsAsIntegrations),
                 );
             }
         }

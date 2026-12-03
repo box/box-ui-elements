@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Record } from 'immutable';
 
 import SecurityControlsItem from '../SecurityControlsItem';
 import SecurityControls from '../SecurityControls';
@@ -564,6 +565,33 @@ describe('features/classification/security-controls/SecurityControls', () => {
             });
             expect(wrapper.find('SecurityControlsModal').prop('modalItems')).toBeDefined();
             expect(hasOtpModalItem()).toBe(false);
+        });
+    });
+
+    describe('Immutable Record controls', () => {
+        const ControlsRecord = Record({
+            download: undefined,
+            sharedLink: undefined,
+            sharedLinkOtp: undefined,
+            watermark: undefined,
+        });
+
+        test('should render restrictions from an Immutable Record in SHORT format', () => {
+            wrapper.setProps({
+                controlsFormat: SHORT,
+                controls: new ControlsRecord({ download: {}, sharedLink: { accessLevel: 'collabOnly' } }),
+            });
+            expect(wrapper.find('SecurityControlsItem').prop('message')).toEqual(messages.shortSharingDownload);
+        });
+
+        test('should hide OTP restriction and keep other controls from an Immutable Record in FULL format', () => {
+            wrapper.setProps({
+                controlsFormat: FULL,
+                controls: new ControlsRecord({ sharedLinkOtp: {}, watermark: { enabled: true } }),
+            });
+            expect(wrapper.find(SecurityControlsItem).map(item => item.prop('message').id)).toEqual([
+                messages.watermarkingApplied.id,
+            ]);
         });
     });
 });
