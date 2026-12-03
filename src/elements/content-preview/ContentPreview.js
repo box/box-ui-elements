@@ -495,6 +495,15 @@ class ContentPreview extends React.PureComponent<Props, State> {
      */
     clearCache(): void {
         this.api.destroy(true);
+        this.resetPrefetchFileAPI();
+    }
+
+    /**
+     * Cancels in-flight prefetches and starts a new prefetch File API on the current cache
+     *
+     * @return {void}
+     */
+    resetPrefetchFileAPI(): void {
         this.prefetchFileAPI.destroy();
         this.prefetchFileAPI = new FileAPI(this.api.options);
     }
@@ -610,6 +619,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
 
         if (hasFileIdChanged) {
             this.destroyPreview();
+            this.resetPrefetchFileAPI();
             this.loadingWasDeferred = false;
             this.setState({
                 isLoading: true,
@@ -875,8 +885,12 @@ class ContentPreview extends React.PureComponent<Props, State> {
      */
     async prefetch(files: Array<string | BoxItem>): Promise<void> {
         const { token }: Props = this.props;
+        const { currentFileId } = this.state;
         const typedIds: string[] = files.map(file => getTypedFileId(this.getFileId(file)));
         await TokenService.cacheTokens(typedIds, token);
+        if (this.state.currentFileId !== currentFileId) {
+            return;
+        }
         files.forEach(file => {
             const fileId = this.getFileId(file);
             this.prefetchFileAPI.getFile(fileId, noop, noop, this.getFetchFileOptions({ refreshCache: false }));

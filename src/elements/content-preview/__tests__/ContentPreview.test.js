@@ -1536,7 +1536,7 @@ describe('elements/content-preview/ContentPreview', () => {
         beforeEach(() => {
             props.token = jest.fn();
             instance = getWrapper(props).instance();
-            instance.prefetchFileAPI = { getFile: jest.fn() };
+            instance.prefetchFileAPI = { destroy: jest.fn(), getFile: jest.fn() };
             TokenService.default.cacheTokens = jest.fn().mockReturnValueOnce(Promise.resolve());
         });
 
@@ -1561,6 +1561,19 @@ describe('elements/content-preview/ContentPreview', () => {
             await instance.prefetch(['1', '2', '3']);
 
             expect(currentFileAPI.isDestroyed()).toBe(false);
+        });
+
+        test('should skip prefetching if the file changed while tokens were fetched', async () => {
+            instance.fetchFile = jest.fn();
+            instance.resetPrefetchFileAPI = jest.fn();
+            TokenService.default.cacheTokens = jest.fn().mockImplementationOnce(() => {
+                instance.setState({ currentFileId: '1' });
+                return Promise.resolve();
+            });
+
+            await instance.prefetch(['1', '2', '3']);
+
+            expect(instance.prefetchFileAPI.getFile).not.toHaveBeenCalled();
         });
 
         test('should not reset the fetch time of the current file', async () => {
@@ -1629,6 +1642,24 @@ describe('elements/content-preview/ContentPreview', () => {
             });
             expect(instance.destroyPreview).toBeCalledTimes(1);
             expect(instance.fetchFile).toBeCalledTimes(1);
+        });
+
+        test('should cancel in-flight prefetches if fileId changed', () => {
+            const prevPrefetchFileAPI = instance.prefetchFileAPI;
+
+            wrapper.setProps({ fileId: 'bar' });
+
+            expect(prevPrefetchFileAPI.isDestroyed()).toBe(true);
+            expect(instance.prefetchFileAPI.isDestroyed()).toBe(false);
+        });
+
+        test('should not cancel in-flight prefetches if fileId has not changed', () => {
+            const prevPrefetchFileAPI = instance.prefetchFileAPI;
+
+            wrapper.setProps({ foo: 'bar' });
+
+            expect(instance.prefetchFileAPI).toBe(prevPrefetchFileAPI);
+            expect(prevPrefetchFileAPI.isDestroyed()).toBe(false);
         });
 
         test('should update the loading state if fileId changes', () => {
