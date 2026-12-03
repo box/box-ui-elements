@@ -123,7 +123,7 @@
         "@babel/preset-flow": "^7.24.7",
         "@babel/preset-react": "^7.24.7",
         "@babel/preset-typescript": "^7.24.7",
-        "@box/activity-feed": "^3.1.36",
+        "@box/activity-feed": "^3.3.0",
         "@box/blueprint-web": "^18.9.1",
         "@box/blueprint-web-assets": "^5.18.0",
         "@box/box-ai-agent-selector": "^2.3.35",
@@ -293,7 +293,7 @@
         "yup": "^1.6.1"
     },
     "peerDependencies": {
-        "@box/activity-feed": "^3.1.36",
+        "@box/activity-feed": "^3.3.0",
         "@box/blueprint-web": "^18.9.1",
         "@box/blueprint-web-assets": "^5.18.0",
         "@box/box-ai-agent-selector": "^2.3.35",
