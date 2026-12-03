@@ -10,6 +10,7 @@ const controls = {
     boxSignRequest: { enabled: true },
     download: { desktop: { restrictManagedUsers: 'ownersCoOwners' } },
     sharedLink: { accessLevel: 'collabOnly' },
+    sharedLinkOtp: {},
 };
 
 const baseProps = {
@@ -19,6 +20,7 @@ const baseProps = {
     name: 'BOX-ONLY',
     modifiedAt: '2025-01-15T10:30:00Z',
     modifiedBy: 'Robert Robertson',
+    shouldShowOtpRestriction: true,
 };
 
 export const Legacy = () => <Classification {...baseProps} />;
