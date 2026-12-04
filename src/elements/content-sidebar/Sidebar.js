@@ -153,21 +153,13 @@ const SIDEBAR_PATH_VERSIONS = '/:sidebar(activity|details)/versions/:versionId?'
 // Flow types an empty object literal as inexact, so it can't be assigned to the exact navigation type
 const EMPTY_NAVIGATION: SidebarNavigation = Object.freeze({});
 
-const renderLoading = (hasNav: boolean, isOpen: boolean, view: ?string): React.Node => {
-    if (!hasNav) {
-        return (
-            <div className="bcs-loading">
-                <LoadingIndicator />
-            </div>
-        );
-    }
-
+const renderLoading = (isOpen: boolean, view: ?string): React.Node => {
     if (!isOpen) {
         return null;
     }
 
-    // Panels without title text (Box AI, custom panels, Version History) get no header at all. Neither does
-    // the activity feed, whose own header doesn't line up with the SidebarContent one.
+    // Panels without title text (Box AI or other custom panels) get no header at all. Neither does the Activity
+    // or Version History panels, whose own header styles do not line up with the SidebarContent one.
     const titleView = view === SIDEBAR_VIEW_METADATA_REDESIGN ? SIDEBAR_VIEW_METADATA : view;
     const title = titleView && titleView !== SIDEBAR_VIEW_ACTIVITY ? SidebarUtils.getTitleForView(titleView) : null;
 
@@ -574,7 +566,7 @@ class SidebarRouter extends React.Component<Props, State> {
                         />
                     )}
                     {isLoading ? (
-                        renderLoading(hasNav, isOpen, this.getLoadingView())
+                        renderLoading(isOpen, this.getLoadingView())
                     ) : (
                         <SidebarPanels
                             activitySidebarProps={activitySidebarProps}
@@ -1132,7 +1124,7 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
                         />
                     )}
                     {isLoading ? (
-                        renderLoading(hasNav, isOpen, this.getLoadingView())
+                        renderLoading(isOpen, this.getLoadingView())
                     ) : (
                         <SidebarPanels
                             activitySidebarProps={activitySidebarProps}

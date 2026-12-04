@@ -35,18 +35,9 @@ $sidebarDefaultErrorIncreasedWidth: $sidebarContentIncreasedWidth - 16px;
         }
     }
 
-    .bcs-loading {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        width: 10px;
-        margin: 0 auto;
-        font-size: 0;
-        white-space: nowrap;
-    }
-
     .bcs-content-loading {
         display: flex;
+        flex: 1 1 auto; // Fills a resized sidebar like the [role='tabpanel'] panels do
         align-items: center;
         justify-content: center;
     }
@@ -55,21 +46,9 @@ $sidebarDefaultErrorIncreasedWidth: $sidebarContentIncreasedWidth - 16px;
         min-width: $sidebarDefaultErrorWidth;
     }
 
-    &.bcs-is-open {
-        .bcs-loading {
-            width: $sidebarWidth;
-        }
-    }
-
     &.bcs-is-wider {
         .be-default-error {
             min-width: $sidebarDefaultErrorIncreasedWidth;
-        }
-
-        &.bcs-is-open {
-            .bcs-loading {
-                width: $sidebarIncreasedWidth;
-            }
         }
     }
 }

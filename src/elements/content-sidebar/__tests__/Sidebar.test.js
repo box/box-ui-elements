@@ -427,12 +427,12 @@ describe('elements/content-sidebar/Sidebar', () => {
             });
 
             test('should keep SidebarNav and show the panel title from the path in place of SidebarPanels', () => {
-                const { container } = renderOpenSidebar({ isLoading: true, location: { pathname: '/details' } });
+                renderOpenSidebar({ isLoading: true, location: { pathname: '/details' } });
 
                 expect(SidebarNav).toHaveBeenCalled();
                 expect(mockSidebarPanels).not.toHaveBeenCalled();
                 expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
-                expect(container.querySelector('.bcs-loading')).not.toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content-loading')).not.toBeInTheDocument();
             });
 
             test('should show only the loading indicator, without a header, for the activity feed', () => {
@@ -472,20 +472,29 @@ describe('elements/content-sidebar/Sidebar', () => {
                 expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
             });
 
-            test('should keep SidebarNav without a loading indicator when the sidebar is closed', () => {
-                const { container } = render(getSidebar({ hasNav: true, isDefaultOpen: false, isLoading: true }));
+            test.each([true, false])(
+                'should render no loading indicator when the sidebar is closed and hasNav is %s',
+                hasNav => {
+                    render(getSidebar({ hasNav, isDefaultOpen: false, isLoading: true }));
 
-                expect(SidebarNav).toHaveBeenCalled();
-                expect(mockSidebarPanels).not.toHaveBeenCalled();
-                expect(container.querySelector('.bcs-loading')).not.toBeInTheDocument();
-                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
-            });
+                    expect(mockSidebarPanels).not.toHaveBeenCalled();
+                    expect(screen.queryByTestId('bcs-content-loading')).not.toBeInTheDocument();
+                    expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+                },
+            );
 
-            test('should show the loading indicator when hasNav is false and the sidebar is closed', () => {
-                const { container } = render(getSidebar({ hasNav: false, isDefaultOpen: false, isLoading: true }));
+            test('should show the panel title without SidebarNav when hasNav is false', () => {
+                renderOpenSidebar({ hasNav: false, isLoading: true, location: { pathname: '/details' } });
 
                 expect(SidebarNav).not.toHaveBeenCalled();
-                expect(container.querySelector('.bcs-loading')).toBeInTheDocument();
+                expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+            });
+
+            test('should show only the loading indicator without SidebarNav when hasNav is false', () => {
+                renderOpenSidebar({ hasNav: false, isLoading: true, location: { pathname: '/activity' } });
+
+                expect(SidebarNav).not.toHaveBeenCalled();
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
             });
         });
 
