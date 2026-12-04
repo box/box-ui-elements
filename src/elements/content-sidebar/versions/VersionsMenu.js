@@ -29,8 +29,9 @@ type VersionGroups = Array<{ groupHeading: string, groupVersions: Array<BoxItemV
 const getHeading = ({ intl, version }: { intl: any, version: BoxItemVersion }): string => {
     const { created_at: createdAt } = version;
     const currentDate = new Date();
-    const currentDay = currentDate.getDay();
-    const currentSunday = currentDate.getDate() - currentDay;
+    // Weeks start on Monday, so the Sunday that ends the previous week is 7 days back when today is Sunday
+    const daysSinceMonday = (currentDate.getDay() + 6) % 7;
+    const currentSunday = currentDate.getDate() - daysSinceMonday - 1;
     const createdAtDate = util.convertToDate(createdAt);
     let heading;
 
