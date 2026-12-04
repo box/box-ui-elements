@@ -885,15 +885,15 @@ class ContentPreview extends React.PureComponent<Props, State> {
      */
     async prefetch(files: Array<string | BoxItem>): Promise<void> {
         const { token }: Props = this.props;
-        const { currentFileId } = this.state;
+        const { prefetchFileAPI } = this;
         const typedIds: string[] = files.map(file => getTypedFileId(this.getFileId(file)));
         await TokenService.cacheTokens(typedIds, token);
-        if (this.state.currentFileId !== currentFileId) {
+        if (prefetchFileAPI !== this.prefetchFileAPI || prefetchFileAPI.isDestroyed()) {
             return;
         }
         files.forEach(file => {
             const fileId = this.getFileId(file);
-            this.prefetchFileAPI.getFile(fileId, noop, noop, this.getFetchFileOptions({ refreshCache: false }));
+            prefetchFileAPI.getFile(fileId, noop, noop, this.getFetchFileOptions({ refreshCache: false }));
         });
     }
 
