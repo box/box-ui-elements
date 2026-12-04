@@ -10,7 +10,6 @@ import type { LoggerProps } from '../../common/types/logging';
 
 type CustomPreviewOnError = (error: Error | ErrorType | ElementsXhrError) => void;
 type CustomPreviewOnLoad = (data: Object) => void;
-// Latest sidebar annotation click. seq increments on every click, so a repeat click is a new value.
 export type AnnotationSelection = { annotation: Annotation, seq: number };
 
 /**
@@ -40,9 +39,7 @@ export type ContentPreviewChildProps = {
     onError: CustomPreviewOnError,
     onLoad: CustomPreviewOnLoad,
     annotationSelection?: ?AnnotationSelection,
-    // Registers an annotator instance with the sidebar. A no-op on a compared pane.
     onAnnotator: Function,
-    // Removes the registered annotator's sidebar listeners without resetting sidebar state.
     onAnnotatorUnregister: Function,
     // Id from getVersionToPreview(). Undefined means the current file version.
     fileVersionId?: ?string,

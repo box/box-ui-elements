@@ -1715,8 +1715,6 @@ class ContentPreview extends React.PureComponent<Props, State> {
             return;
         }
 
-        // Custom previews have no BCP viewer to scroll; hand them the click instead.
-        // Selected by renderCustomPreview, as in loadPreview() and render().
         if (this.props.renderCustomPreview) {
             this.annotationSelectionSeq += 1;
             this.setState({ annotationSelection: { annotation, seq: this.annotationSelectionSeq } });
