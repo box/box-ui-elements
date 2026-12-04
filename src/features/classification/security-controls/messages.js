@@ -48,6 +48,12 @@ const messages = defineMessages({
             'Short summary displayed for items when Shared Link Auto-Expiration restriction is applied to them.',
         id: 'boxui.securityControls.shortSharedLinkAutoExpiration',
     },
+    shortSharedLinkOtp: {
+        defaultMessage: 'Shared Link One-Time Passcode restriction applies',
+        description:
+            'Short summary displayed for items when the Shared Link One-Time Passcode restriction is applied to them.',
+        id: 'boxui.securityControls.shortSharedLinkOtp',
+    },
     // Short summary messages - 2 restrictions
     shortSharingDownload: {
         defaultMessage: 'Sharing and download restrictions apply',
@@ -478,6 +484,11 @@ const messages = defineMessages({
         description:
             'Bullet point that summarizes Shared Link Auto-Expiration enabled restriction applied to classification',
         id: 'boxui.securityControls.sharedLinkAutoExpirationApplied',
+    },
+    sharedLinkOtpApplied: {
+        defaultMessage: 'Shared Link One-Time Passcode applied.',
+        description: 'Bullet point that summarizes Shared Link One-Time Passcode restriction applied to classification',
+        id: 'boxui.securityControls.sharedLinkOtpApplied',
     },
     // Web Download Restrictions
     webDownloadOwners: {
