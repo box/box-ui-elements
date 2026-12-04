@@ -218,6 +218,44 @@ describe('elements/content-preview/PreviewNavigation', () => {
             expect(onNavigateLeftMock).not.toHaveBeenCalled();
         });
 
+        test('should reset the deeplink and drop open, like the router version drops the location state', async () => {
+            const user = userEvent();
+
+            renderComponentWithoutRouter({
+                internalSidebarNavigation: {
+                    sidebar: ViewType.ACTIVITY,
+                    activeFeedEntryType: FeedEntryType.COMMENTS,
+                    activeFeedEntryId: '123',
+                    open: true,
+                },
+            });
+
+            await user.click(screen.getByRole('button', { name: 'Next File' }));
+
+            expect(mockNavigationHandler).toHaveBeenCalledTimes(1);
+            expect(mockNavigationHandler).toHaveBeenCalledWith({ sidebar: ViewType.ACTIVITY });
+            expect(onNavigateRightMock).toHaveBeenCalledTimes(1);
+        });
+
+        test.each`
+            description                   | internalSidebarNavigation
+            ${'a sidebar'}                | ${{ sidebar: ViewType.ACTIVITY }}
+            ${'a sidebar toggled open'}   | ${{ sidebar: ViewType.ACTIVITY, open: true }}
+            ${'a sidebar toggled closed'} | ${{ sidebar: ViewType.DETAILS, open: false }}
+        `(
+            'should not call navigation handler without a deeplink, for $description',
+            async ({ internalSidebarNavigation }) => {
+                const user = userEvent();
+
+                renderComponentWithoutRouter({ internalSidebarNavigation });
+
+                await user.click(screen.getByRole('button', { name: 'Previous File' }));
+
+                expect(mockNavigationHandler).not.toHaveBeenCalled();
+                expect(onNavigateLeftMock).toHaveBeenCalledTimes(1);
+            },
+        );
+
         test('should call navigation handler with metadata deeplinks when left navigation button is clicked', async () => {
             const mockInternalSidebarNavigation = {
                 sidebar: ViewType.METADATA,
