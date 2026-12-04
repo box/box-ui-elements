@@ -24,6 +24,7 @@ import {
     MagicWand as MagicWandIconFilled,
 } from '@box/blueprint-web-assets/icons/MediumFilled';
 import { Size6, Size5, IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
+import { useActivityEditorFocus } from '@box/activity-feed';
 import { usePromptFocus } from '@box/box-ai-content-answers';
 import AdditionalTabs from './additional-tabs';
 import DocGenIcon from '../../icon/fill/DocGenIcon';
@@ -179,6 +180,7 @@ const SidebarNav = ({
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
 
     const { focusPrompt } = usePromptFocus('.be.bcs');
+    const { cancelActivityEditorFocus, focusActivityEditor } = useActivityEditorFocus(`#${elementId}`);
 
     const handleSidebarNavButtonClick = (sidebarview: string) => {
         onPanelChange(sidebarview, false);
@@ -186,6 +188,12 @@ const SidebarNav = ({
         // If the Box AI sidebar is enabled, focus the Box AI sidebar prompt
         if (sidebarview === SIDEBAR_VIEW_BOXAI) {
             focusPrompt();
+        }
+
+        if (sidebarview === SIDEBAR_VIEW_ACTIVITY) {
+            focusActivityEditor();
+        } else {
+            cancelActivityEditorFocus();
         }
     };
     const boxAiPanel = customSidebarPanels.find(panel => panel.id === SIDEBAR_VIEW_BOXAI);

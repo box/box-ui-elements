@@ -1067,10 +1067,10 @@
   resolved "https://registry.yarnpkg.com/@bcoe/v8-coverage/-/v8-coverage-0.2.3.tgz#75a2e8b51cb758a7553d6804a5932d7aace75c39"
   integrity sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==
 
-"@box/activity-feed@^3.1.36":
-  version "3.1.36"
-  resolved "https://registry.yarnpkg.com/@box/activity-feed/-/activity-feed-3.1.36.tgz#7a23134f807633cff888e926062f097ba539090d"
-  integrity sha512-7k/EN1C1MJT8F22bENrx37Byxr8RKQc4psfJU5gSdftkdLvL6GzrEWNp2NL2Y2hdENrgVaCmpQ4nC9PKb4dycA==
+"@box/activity-feed@^3.3.0":
+  version "3.3.0"
+  resolved "https://registry.yarnpkg.com/@box/activity-feed/-/activity-feed-3.3.0.tgz#d9c152a810c092b5a443b9561aeada4df760c3bc"
+  integrity sha512-4egoPp71K/pyDo9sz22HcpOauVE0wg4ZNbFOc8mx8isZPhXzyP1q4BwhkoMsDu824wHjb4sUfDzIQZO1iv+8QA==
 
 "@box/blueprint-web-assets@^5.13.9", "@box/blueprint-web-assets@^5.18.0":
   version "5.18.1"
