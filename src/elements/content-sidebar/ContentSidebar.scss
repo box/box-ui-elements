@@ -45,6 +45,12 @@ $sidebarDefaultErrorIncreasedWidth: $sidebarContentIncreasedWidth - 16px;
         white-space: nowrap;
     }
 
+    .bcs-content-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
     .be-default-error {
         min-width: $sidebarDefaultErrorWidth;
     }

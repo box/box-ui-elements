@@ -21,7 +21,13 @@ import type { MetadataEditor } from '../../common/types/metadata';
 import LoadingIndicator from '../../components/loading-indicator/LoadingIndicator';
 import { VIEW_SIZE_TYPE } from '../../components/media-query/constants';
 import withMediaQuery from '../../components/media-query/withMediaQuery';
-import { SIDEBAR_VIEW_ACTIVITY, SIDEBAR_VIEW_BOXAI, SIDEBAR_VIEW_DOCGEN } from '../../constants';
+import {
+    SIDEBAR_VIEW_ACTIVITY,
+    SIDEBAR_VIEW_BOXAI,
+    SIDEBAR_VIEW_DOCGEN,
+    SIDEBAR_VIEW_METADATA,
+    SIDEBAR_VIEW_METADATA_REDESIGN,
+} from '../../constants';
 import LocalStore from '../../utils/LocalStore';
 import { withCurrentUser } from '../common/current-user';
 import { isFeatureEnabled, withFeatureConsumer } from '../common/feature-checking';
@@ -50,6 +56,7 @@ import type { DocGenSidebarProps } from './DocGenSidebar/DocGenSidebar';
 import type { AdditionalSidebarTab, CustomSidebarPanel } from './flowTypes';
 import type { MetadataSidebarProps } from './MetadataSidebar';
 import type { SignSidebarProps } from './SidebarNavSign';
+import SidebarLoading from './SidebarLoading';
 import SidebarNav from './SidebarNav';
 import SidebarPanels from './SidebarPanels';
 import SidebarResizeHandle from './SidebarResizeHandle';
@@ -139,8 +146,41 @@ const ACTIVITY_DEEP_LINK_PATHS = [
     `/${SIDEBAR_VIEW_ACTIVITY}/:activeFeedEntryType(comments|tasks)/:activeFeedEntryId?`,
 ];
 
+// Mirror the Versions Route path declared by SidebarPanels.
+// Keep in sync with `src/elements/content-sidebar/SidebarPanels.js`.
+const SIDEBAR_PATH_VERSIONS = '/:sidebar(activity|details)/versions/:versionId?';
+
 // Flow types an empty object literal as inexact, so it can't be assigned to the exact navigation type
 const EMPTY_NAVIGATION: SidebarNavigation = Object.freeze({});
+
+const renderLoading = (hasNav: boolean, isOpen: boolean, view: ?string): React.Node => {
+    if (!hasNav) {
+        return (
+            <div className="bcs-loading">
+                <LoadingIndicator />
+            </div>
+        );
+    }
+
+    if (!isOpen) {
+        return null;
+    }
+
+    // Panels without title text (Box AI, custom panels, Version History) get no header at all. Neither does
+    // the activity feed, whose own header doesn't line up with the SidebarContent one.
+    const titleView = view === SIDEBAR_VIEW_METADATA_REDESIGN ? SIDEBAR_VIEW_METADATA : view;
+    const title = titleView && titleView !== SIDEBAR_VIEW_ACTIVITY ? SidebarUtils.getTitleForView(titleView) : null;
+
+    if (!title) {
+        return (
+            <div className="bcs-content bcs-content-loading" data-testid="bcs-content-loading">
+                <LoadingIndicator />
+            </div>
+        );
+    }
+
+    return <SidebarLoading title={title} />;
+};
 
 class SidebarRouter extends React.Component<Props, State> {
     static defaultProps = {
@@ -152,6 +192,8 @@ class SidebarRouter extends React.Component<Props, State> {
     };
 
     id: string = uniqueid('bcs_');
+
+    lastPanel: ?string = null;
 
     props: Props;
 
@@ -391,8 +433,23 @@ class SidebarRouter extends React.Component<Props, State> {
         return this.store.getItem(SIDEBAR_SELECTED_PANEL_KEY) || undefined;
     }
 
+    /**
+     * The panel shown while the file loads, used for its title. Version History loads without a title.
+     * The path is reset to "/" on file change unless the user navigated the sidebar, hence the last panel.
+     */
+    getLoadingView(): ?string {
+        const { location } = this.props;
+
+        if (matchPath(location.pathname, SIDEBAR_PATH_VERSIONS)) {
+            return null;
+        }
+
+        return this.getUrlPrefix(location.pathname) || this.lastPanel;
+    }
+
     handlePanelChange = (name: string, isInitialState: boolean) => {
         const { features, onPanelChange = noop } = this.props;
+        this.lastPanel = name;
         // We don't need to preserve panel if it's the initial state
         if (isFeatureEnabled(features, 'panelSelectionPreservation') && !isInitialState) {
             this.store.setItem(SIDEBAR_SELECTED_PANEL_KEY, name);
@@ -498,65 +555,61 @@ class SidebarRouter extends React.Component<Props, State> {
                     location={location}
                     routerDisabled={routerDisabled}
                 >
+                    {hasNav && (
+                        <SidebarNav
+                            additionalTabs={additionalTabs}
+                            customSidebarPanels={customSidebarPanels}
+                            elementId={this.id}
+                            fileId={fileId}
+                            hasActivity={hasActivity}
+                            hasAdditionalTabs={hasAdditionalTabs}
+                            hasNativeBoxAISidebar={hasNativeBoxAISidebar}
+                            hasDetails={hasDetails}
+                            hasMetadata={hasMetadata}
+                            hasSkills={hasSkills}
+                            hasDocGen={docGenSidebarProps.isDocGenTemplate}
+                            isOpen={isOpen}
+                            onPanelChange={this.handlePanelChange}
+                            signSidebarProps={signSidebarProps}
+                        />
+                    )}
                     {isLoading ? (
-                        <div className="bcs-loading">
-                            <LoadingIndicator />
-                        </div>
+                        renderLoading(hasNav, isOpen, this.getLoadingView())
                     ) : (
-                        <>
-                            {hasNav && (
-                                <SidebarNav
-                                    additionalTabs={additionalTabs}
-                                    customSidebarPanels={customSidebarPanels}
-                                    elementId={this.id}
-                                    fileId={fileId}
-                                    hasActivity={hasActivity}
-                                    hasAdditionalTabs={hasAdditionalTabs}
-                                    hasNativeBoxAISidebar={hasNativeBoxAISidebar}
-                                    hasDetails={hasDetails}
-                                    hasMetadata={hasMetadata}
-                                    hasSkills={hasSkills}
-                                    hasDocGen={docGenSidebarProps.isDocGenTemplate}
-                                    isOpen={isOpen}
-                                    onPanelChange={this.handlePanelChange}
-                                    signSidebarProps={signSidebarProps}
-                                />
-                            )}
-                            <SidebarPanels
-                                activitySidebarProps={activitySidebarProps}
-                                boxAISidebarProps={boxAISidebarProps}
-                                currentUser={currentUser}
-                                currentUserError={currentUserError}
-                                shouldFetchSidebarData={shouldFetchSidebarData}
-                                customSidebarPanels={customSidebarPanels}
-                                elementId={this.id}
-                                defaultPanel={defaultPanel}
-                                detailsSidebarProps={detailsSidebarProps}
-                                docGenSidebarProps={docGenSidebarProps}
-                                file={file}
-                                fileId={fileId}
-                                getPreview={getPreview}
-                                getViewer={getViewer}
-                                hasActivity={hasActivity}
-                                hasNativeBoxAISidebar={hasNativeBoxAISidebar}
-                                hasDetails={hasDetails}
-                                hasDocGen={docGenSidebarProps.isDocGenTemplate}
-                                hasMetadata={hasMetadata}
-                                hasSkills={hasSkills}
-                                hasVersions={hasVersions}
-                                isOpen={isOpen}
-                                key={file.id}
-                                metadataSidebarProps={metadataSidebarProps}
-                                onAnnotationSelect={onAnnotationSelect}
-                                getComparedPreview={getComparedPreview}
-                                onCommentVersionSelect={onCommentVersionSelect}
-                                onPanelChange={this.handlePanelChange}
-                                onVersionChange={onVersionChange}
-                                onVersionHistoryClick={onVersionHistoryClick}
-                                ref={this.sidebarPanels}
-                                versionsSidebarProps={versionsSidebarProps}
-                            />
-                        </>
+                        <SidebarPanels
+                            activitySidebarProps={activitySidebarProps}
+                            boxAISidebarProps={boxAISidebarProps}
+                            currentUser={currentUser}
+                            currentUserError={currentUserError}
+                            shouldFetchSidebarData={shouldFetchSidebarData}
+                            customSidebarPanels={customSidebarPanels}
+                            elementId={this.id}
+                            defaultPanel={defaultPanel}
+                            detailsSidebarProps={detailsSidebarProps}
+                            docGenSidebarProps={docGenSidebarProps}
+                            file={file}
+                            fileId={fileId}
+                            getPreview={getPreview}
+                            getViewer={getViewer}
+                            hasActivity={hasActivity}
+                            hasNativeBoxAISidebar={hasNativeBoxAISidebar}
+                            hasDetails={hasDetails}
+                            hasDocGen={docGenSidebarProps.isDocGenTemplate}
+                            hasMetadata={hasMetadata}
+                            hasSkills={hasSkills}
+                            hasVersions={hasVersions}
+                            isOpen={isOpen}
+                            key={file.id}
+                            metadataSidebarProps={metadataSidebarProps}
+                            onAnnotationSelect={onAnnotationSelect}
+                            getComparedPreview={getComparedPreview}
+                            onCommentVersionSelect={onCommentVersionSelect}
+                            onPanelChange={this.handlePanelChange}
+                            onVersionChange={onVersionChange}
+                            onVersionHistoryClick={onVersionHistoryClick}
+                            ref={this.sidebarPanels}
+                            versionsSidebarProps={versionsSidebarProps}
+                        />
                     )}
                 </CommentRangeDragCreateProvider>
             </aside>
@@ -577,6 +630,8 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
     id: string = uniqueid('bcs_');
 
     isMetadataEditing: boolean = false;
+
+    lastPanel: ?string = null;
 
     openMetadataWarningModal: ?(isOpen: boolean) => void = null;
 
@@ -935,8 +990,20 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
         return this.store.getItem(SIDEBAR_SELECTED_PANEL_KEY) || undefined;
     }
 
+    // Mirrors getLoadingView of the router version
+    getLoadingView(): ?string {
+        const { activeFeedEntryType, sidebar } = this.state.internalSidebarNavigation;
+
+        if (activeFeedEntryType === FeedEntryType.VERSIONS) {
+            return null;
+        }
+
+        return sidebar || this.lastPanel;
+    }
+
     handlePanelChange = (name: string, isInitialState: boolean) => {
         const { features, onPanelChange = noop } = this.props;
+        this.lastPanel = name;
         // We don't need to preserve panel if it's the initial state
         if (isFeatureEnabled(features, 'panelSelectionPreservation') && !isInitialState) {
             this.store.setItem(SIDEBAR_SELECTED_PANEL_KEY, name);
@@ -1043,71 +1110,67 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
                     internalSidebarNavigationHandler={this.internalSidebarNavigationHandler}
                     routerDisabled
                 >
+                    {hasNav && (
+                        <SidebarNav
+                            additionalTabs={additionalTabs}
+                            customSidebarPanels={customSidebarPanels}
+                            elementId={this.id}
+                            fileId={fileId}
+                            hasActivity={hasActivity}
+                            hasAdditionalTabs={hasAdditionalTabs}
+                            hasNativeBoxAISidebar={hasNativeBoxAISidebar}
+                            hasDetails={hasDetails}
+                            hasMetadata={hasMetadata}
+                            hasSkills={hasSkills}
+                            hasDocGen={docGenSidebarProps.isDocGenTemplate}
+                            internalSidebarNavigation={internalSidebarNavigation}
+                            internalSidebarNavigationHandler={this.internalSidebarNavigationHandler}
+                            isOpen={isOpen}
+                            onPanelChange={this.handlePanelChange}
+                            routerDisabled
+                            signSidebarProps={signSidebarProps}
+                        />
+                    )}
                     {isLoading ? (
-                        <div className="bcs-loading">
-                            <LoadingIndicator />
-                        </div>
+                        renderLoading(hasNav, isOpen, this.getLoadingView())
                     ) : (
-                        <>
-                            {hasNav && (
-                                <SidebarNav
-                                    additionalTabs={additionalTabs}
-                                    customSidebarPanels={customSidebarPanels}
-                                    elementId={this.id}
-                                    fileId={fileId}
-                                    hasActivity={hasActivity}
-                                    hasAdditionalTabs={hasAdditionalTabs}
-                                    hasNativeBoxAISidebar={hasNativeBoxAISidebar}
-                                    hasDetails={hasDetails}
-                                    hasMetadata={hasMetadata}
-                                    hasSkills={hasSkills}
-                                    hasDocGen={docGenSidebarProps.isDocGenTemplate}
-                                    internalSidebarNavigation={internalSidebarNavigation}
-                                    internalSidebarNavigationHandler={this.internalSidebarNavigationHandler}
-                                    isOpen={isOpen}
-                                    onPanelChange={this.handlePanelChange}
-                                    routerDisabled
-                                    signSidebarProps={signSidebarProps}
-                                />
-                            )}
-                            <SidebarPanels
-                                activitySidebarProps={activitySidebarProps}
-                                boxAISidebarProps={boxAISidebarProps}
-                                currentUser={currentUser}
-                                currentUserError={currentUserError}
-                                shouldFetchSidebarData={shouldFetchSidebarData}
-                                customSidebarPanels={customSidebarPanels}
-                                elementId={this.id}
-                                defaultPanel={defaultPanel}
-                                detailsSidebarProps={detailsSidebarProps}
-                                docGenSidebarProps={docGenSidebarProps}
-                                file={file}
-                                fileId={fileId}
-                                getPreview={getPreview}
-                                getViewer={getViewer}
-                                hasActivity={hasActivity}
-                                hasNativeBoxAISidebar={hasNativeBoxAISidebar}
-                                hasDetails={hasDetails}
-                                hasDocGen={docGenSidebarProps.isDocGenTemplate}
-                                hasMetadata={hasMetadata}
-                                hasSkills={hasSkills}
-                                hasVersions={hasVersions}
-                                internalSidebarNavigation={internalSidebarNavigation}
-                                internalSidebarNavigationHandler={this.internalSidebarNavigationHandler}
-                                isOpen={isOpen}
-                                key={file.id}
-                                metadataSidebarProps={guardedMetadataSidebarProps}
-                                onAnnotationSelect={onAnnotationSelect}
-                                getComparedPreview={getComparedPreview}
-                                onCommentVersionSelect={onCommentVersionSelect}
-                                onPanelChange={this.handlePanelChange}
-                                onVersionChange={onVersionChange}
-                                onVersionHistoryClick={onVersionHistoryClick}
-                                ref={this.sidebarPanels}
-                                routerDisabled
-                                versionsSidebarProps={versionsSidebarProps}
-                            />
-                        </>
+                        <SidebarPanels
+                            activitySidebarProps={activitySidebarProps}
+                            boxAISidebarProps={boxAISidebarProps}
+                            currentUser={currentUser}
+                            currentUserError={currentUserError}
+                            shouldFetchSidebarData={shouldFetchSidebarData}
+                            customSidebarPanels={customSidebarPanels}
+                            elementId={this.id}
+                            defaultPanel={defaultPanel}
+                            detailsSidebarProps={detailsSidebarProps}
+                            docGenSidebarProps={docGenSidebarProps}
+                            file={file}
+                            fileId={fileId}
+                            getPreview={getPreview}
+                            getViewer={getViewer}
+                            hasActivity={hasActivity}
+                            hasNativeBoxAISidebar={hasNativeBoxAISidebar}
+                            hasDetails={hasDetails}
+                            hasDocGen={docGenSidebarProps.isDocGenTemplate}
+                            hasMetadata={hasMetadata}
+                            hasSkills={hasSkills}
+                            hasVersions={hasVersions}
+                            internalSidebarNavigation={internalSidebarNavigation}
+                            internalSidebarNavigationHandler={this.internalSidebarNavigationHandler}
+                            isOpen={isOpen}
+                            key={file.id}
+                            metadataSidebarProps={guardedMetadataSidebarProps}
+                            onAnnotationSelect={onAnnotationSelect}
+                            getComparedPreview={getComparedPreview}
+                            onCommentVersionSelect={onCommentVersionSelect}
+                            onPanelChange={this.handlePanelChange}
+                            onVersionChange={onVersionChange}
+                            onVersionHistoryClick={onVersionHistoryClick}
+                            ref={this.sidebarPanels}
+                            routerDisabled
+                            versionsSidebarProps={versionsSidebarProps}
+                        />
                     )}
                 </CommentRangeDragCreateProvider>
             </aside>

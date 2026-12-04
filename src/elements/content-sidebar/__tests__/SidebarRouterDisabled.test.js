@@ -70,6 +70,67 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
     });
 
     describe('render', () => {
+        describe('loading', () => {
+            beforeEach(() => {
+                mockSidebarNav.mockClear();
+                mockSidebarPanels.mockClear();
+            });
+
+            test('should keep SidebarNav and show the panel title from the navigation in place of SidebarPanels', () => {
+                render(getSidebar({ isLoading: true, sidebarNavigation: { sidebar: 'details' } }));
+
+                expect(mockSidebarNav).toHaveBeenCalled();
+                expect(mockSidebarPanels).not.toHaveBeenCalled();
+                expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+            });
+
+            test('should show the Metadata title for the redesigned metadata panel', () => {
+                render(getSidebar({ isLoading: true, sidebarNavigation: { sidebar: 'metadata_redesign' } }));
+
+                expect(screen.getByRole('heading', { name: 'Metadata' })).toBeInTheDocument();
+            });
+
+            test('should show the title of the last panel when the navigation was reset on file change', () => {
+                const { rerender } = render(getSidebar());
+                act(() => {
+                    getSidebarPanelsProps().onPanelChange('metadata', true);
+                });
+
+                rerender(getSidebar({ isLoading: true }));
+
+                expect(screen.getByRole('heading', { name: 'Metadata' })).toBeInTheDocument();
+            });
+
+            test('should show only the loading indicator, without a header, for the activity feed', () => {
+                render(getSidebar({ isLoading: true, sidebarNavigation: { sidebar: 'activity' } }));
+
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+
+            test.each(['boxai', 'custom-panel'])(
+                'should show only the loading indicator, without a header, for panel %s that has no title text',
+                sidebar => {
+                    render(getSidebar({ isLoading: true, sidebarNavigation: { sidebar } }));
+
+                    expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                    expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+                },
+            );
+
+            test('should show only the loading indicator, without a header, in Version History', () => {
+                render(
+                    getSidebar({
+                        isLoading: true,
+                        sidebarNavigation: { activeFeedEntryType: 'versions', sidebar: 'details', versionId: '1' },
+                    }),
+                );
+
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+        });
+
         test('should pass the internal navigation to SidebarNav and SidebarPanels', () => {
             const sidebarNavigation = { sidebar: 'activity', activeFeedEntryType: 'comments', activeFeedEntryId: '1' };
             render(getSidebar({ sidebarNavigation }));

@@ -415,6 +415,80 @@ describe('elements/content-sidebar/Sidebar', () => {
             expect(SidebarNav).not.toHaveBeenCalled();
         });
 
+        describe('loading', () => {
+            const renderOpenSidebar = props => {
+                LocalStore.mockImplementationOnce(() => ({ getItem: jest.fn(() => null), setItem: jest.fn() }));
+                return render(getSidebar({ hasNav: true, isDefaultOpen: true, ...props }));
+            };
+
+            beforeEach(() => {
+                SidebarNav.mockClear();
+                mockSidebarPanels.mockClear();
+            });
+
+            test('should keep SidebarNav and show the panel title from the path in place of SidebarPanels', () => {
+                const { container } = renderOpenSidebar({ isLoading: true, location: { pathname: '/details' } });
+
+                expect(SidebarNav).toHaveBeenCalled();
+                expect(mockSidebarPanels).not.toHaveBeenCalled();
+                expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+                expect(container.querySelector('.bcs-loading')).not.toBeInTheDocument();
+            });
+
+            test('should show only the loading indicator, without a header, for the activity feed', () => {
+                renderOpenSidebar({ isLoading: true, location: { pathname: '/activity' } });
+
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+
+            test('should show the title of the last panel when the path was reset on file change', () => {
+                const { rerender } = renderOpenSidebar({ location: { pathname: '/' } });
+                act(() => {
+                    getSidebarPanelsProps().onPanelChange('metadata', true);
+                });
+
+                rerender(
+                    getSidebar({ hasNav: true, isDefaultOpen: true, isLoading: true, location: { pathname: '/' } }),
+                );
+
+                expect(screen.getByRole('heading', { name: 'Metadata' })).toBeInTheDocument();
+            });
+
+            test.each(['/boxai', '/custom-panel'])(
+                'should show only the loading indicator, without a header, on panel path %s that has no title text',
+                pathname => {
+                    renderOpenSidebar({ isLoading: true, location: { pathname } });
+
+                    expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                    expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+                },
+            );
+
+            test('should show only the loading indicator, without a header, on a Version History path', () => {
+                renderOpenSidebar({ isLoading: true, location: { pathname: '/details/versions/123' } });
+
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+
+            test('should keep SidebarNav without a loading indicator when the sidebar is closed', () => {
+                const { container } = render(getSidebar({ hasNav: true, isDefaultOpen: false, isLoading: true }));
+
+                expect(SidebarNav).toHaveBeenCalled();
+                expect(mockSidebarPanels).not.toHaveBeenCalled();
+                expect(container.querySelector('.bcs-loading')).not.toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+
+            test('should show the loading indicator when hasNav is false and the sidebar is closed', () => {
+                const { container } = render(getSidebar({ hasNav: false, isDefaultOpen: false, isLoading: true }));
+
+                expect(SidebarNav).not.toHaveBeenCalled();
+                expect(container.querySelector('.bcs-loading')).toBeInTheDocument();
+            });
+        });
+
         describe('SidebarPanels', () => {
             const mockGetItem = jest.fn();
 
