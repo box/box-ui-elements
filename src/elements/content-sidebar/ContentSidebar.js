@@ -319,9 +319,17 @@ class ContentSidebar extends React.Component<Props, State> {
         const canHaveMetadataSidebar = !isFeatureEnabled && SidebarUtils.canHaveMetadataSidebar(this.props);
 
         if (canHaveMetadataSidebar) {
-            this.api
-                .getMetadataAPI(false)
-                .getMetadata(((file: any): BoxItem), this.fetchMetadataSuccessCallback, noop, isFeatureEnabled);
+            this.api.getMetadataAPI(false).getMetadata(
+                ((file: any): BoxItem),
+                (metadata: { editors: Array<MetadataEditor> }) => {
+                    // Ignore late responses for a file that is no longer displayed
+                    if (this.state.file?.id === file?.id) {
+                        this.fetchMetadataSuccessCallback(metadata);
+                    }
+                },
+                noop,
+                isFeatureEnabled,
+            );
         }
     }
 
@@ -336,10 +344,13 @@ class ContentSidebar extends React.Component<Props, State> {
     fetchFileSuccessCallback = (file: BoxItem): void => {
         const { onFetchFileSuccess }: Props = this.props;
         !!onFetchFileSuccess && onFetchFileSuccess();
+        const { file: currentFile }: State = this.state;
         this.setState(
             {
                 file,
                 isLoading: false,
+                // Drop editors from the previous file so they don't gate the new file's tab
+                ...(file.id !== currentFile?.id ? { metadataEditors: undefined } : {}),
             },
             this.fetchMetadata,
         );
