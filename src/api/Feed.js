@@ -558,10 +558,24 @@ class Feed extends Base {
     setCachedItems(id: string, items: FeedItems) {
         const cache = this.getCache();
         const cacheKey = this.getCacheKey(id);
-        cache.set(cacheKey, {
-            errors: this.errors,
-            items,
+        // Keep presentation identity after saving and on subsequent server refreshes.
+        // API IDs remain untouched for mutations and deep links.
+        const previousItems = cache.get(cacheKey)?.items ?? [];
+        const clientIds = new Map();
+        previousItems.forEach(item => {
+            if (item.clientId) clientIds.set(item.id, item.clientId);
+            (item.replies ?? []).forEach(reply => {
+                if (reply.clientId) clientIds.set(reply.id, reply.clientId);
+            });
         });
+        const preserveClientId = item =>
+            !item.clientId && clientIds.has(item.id) ? { ...item, clientId: clientIds.get(item.id) } : item;
+        const nextItems = items.map(item => {
+            const preserved = preserveClientId(item);
+            return item.replies ? { ...preserved, replies: item.replies.map(preserveClientId) } : preserved;
+        });
+        cache.set(cacheKey, { errors: this.errors, items: nextItems });
+        return nextItems;
     }
 
     /**
@@ -680,11 +694,11 @@ class Feed extends Base {
 
         const handleFeedItems = (feedItems: FeedItems) => {
             if (!this.isDestroyed()) {
-                this.setCachedItems(id, feedItems);
+                const cachedFeedItems = this.setCachedItems(id, feedItems) ?? feedItems;
                 if (this.errors.length) {
-                    errorCallback(feedItems, this.errors);
+                    errorCallback(cachedFeedItems, this.errors);
                 } else {
-                    successCallback(feedItems);
+                    successCallback(cachedFeedItems);
                 }
             }
         };
@@ -1754,6 +1768,7 @@ class Feed extends Base {
             modified_at: date,
             isPending: true,
             ...itemBase,
+            clientId: itemBase.id,
         };
         const cachedItems = this.getCachedItems(this.file.id);
         const feedItems = cachedItems ? cachedItems.items : [];
@@ -1786,6 +1801,7 @@ class Feed extends Base {
             modified_at: date,
             isPending: true,
             ...commentBase,
+            clientId: commentBase.id,
         };
 
         const cachedItems = this.getCachedItems(this.file.id);

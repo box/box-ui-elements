@@ -408,11 +408,19 @@ describe('api/Feed', () => {
         const cacheKey = 'baz';
         beforeEach(() => {
             cache = {
-                get: jest.fn().mockRejectedValue(feedItems),
+                get: jest.fn().mockReturnValue({ items: feedItems }),
                 set: jest.fn(),
             };
             feed.getCache = jest.fn().mockReturnValue(cache);
             feed.getCacheKey = jest.fn().mockReturnValue(cacheKey);
+        });
+
+        test('retains local row identities after pending replies and comments are saved and refreshed', () => {
+            const fileId = 'file';
+            const saved = { id: 'saved', clientId: 'pending', replies: [{ id: 'reply', clientId: 'pending-reply' }] };
+            cache.get.mockReturnValue({ items: [saved] });
+            feed.setCachedItems(fileId, [{ id: 'saved', replies: [{ id: 'reply' }] }]);
+            expect(cache.set).toHaveBeenCalledWith(cacheKey, expect.objectContaining({ items: [saved] }));
         });
 
         test('should set the cached items', () => {
