@@ -113,6 +113,8 @@ const CommentRangeDragCreateProvider = ({
         return pending;
     }, []);
 
+    const hasPendingDragCreate = React.useCallback((): boolean => pendingRef.current !== null, []);
+
     const publishPendingDragCreate = React.useCallback((range: PendingCommentRange) => {
         pendingRef.current = range;
         setVersion(current => current + 1);
@@ -127,8 +129,8 @@ const CommentRangeDragCreateProvider = ({
     }, []);
 
     const contextValue = React.useMemo(
-        () => ({ consumePendingDragCreate, version }),
-        [consumePendingDragCreate, version],
+        () => ({ consumePendingDragCreate, hasPendingDragCreate, version }),
+        [consumePendingDragCreate, hasPendingDragCreate, version],
     );
 
     React.useEffect(() => {

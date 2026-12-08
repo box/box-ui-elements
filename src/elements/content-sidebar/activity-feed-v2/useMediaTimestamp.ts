@@ -83,6 +83,7 @@ export type PendingCommentRange = { endMs?: number; startMs: number };
 
 export type CommentRangeDragCreateContextValue = {
     consumePendingDragCreate: () => PendingCommentRange | null;
+    hasPendingDragCreate: () => boolean;
     version: number;
 };
 
@@ -223,8 +224,9 @@ export const useMediaTimestamp = (
     }, []);
 
     // Consume the range only after the size settles, so a dismiss during the resize still drops it.
+    // A dismiss bumps the context version, which cancels this run and starts one that finds nothing pending.
     React.useEffect(() => {
-        if (!isRangeEnabled || !dragCreateContext) {
+        if (!isRangeEnabled || !dragCreateContext?.hasPendingDragCreate()) {
             return undefined;
         }
 

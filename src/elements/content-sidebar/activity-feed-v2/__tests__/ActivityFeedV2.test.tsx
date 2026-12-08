@@ -1762,6 +1762,62 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 cleanup();
             }
         });
+
+        test('should not focus the editor when Activity opens without a pending drag create', () => {
+            const { cleanup } = mountVideoElement();
+            const { getViewer } = createRangeViewer();
+            const focus = jest.spyOn(HTMLElement.prototype, 'focus');
+            try {
+                letPreviewSizeSettle(() => {
+                    render(
+                        <CommentRangeDragCreateProvider enabled getViewer={getViewer}>
+                            <ActivityFeedV2
+                                currentUser={mockCurrentUser}
+                                feedItems={[] as ActivityFeedV2Props['feedItems']}
+                                file={videoFile}
+                                getViewer={getViewer}
+                                isTimestampedCommentsEnabled
+                            />
+                        </CommentRangeDragCreateProvider>,
+                    );
+                });
+
+                expect(focus).not.toHaveBeenCalled();
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
+            } finally {
+                focus.mockRestore();
+                cleanup();
+            }
+        });
+
+        test('should not focus the editor when the viewer dismisses a drag create before it is applied', () => {
+            const { cleanup } = mountVideoElement();
+            const { dismissDraft, dragCreate, getViewer } = createRangeViewer();
+            try {
+                render(
+                    <CommentRangeDragCreateProvider enabled getViewer={getViewer}>
+                        <ActivityFeedV2
+                            currentUser={mockCurrentUser}
+                            feedItems={[] as ActivityFeedV2Props['feedItems']}
+                            file={videoFile}
+                            getViewer={getViewer}
+                            isTimestampedCommentsEnabled
+                        />
+                    </CommentRangeDragCreateProvider>,
+                );
+                const focus = jest.spyOn(screen.getByTestId('activity-feed-composer'), 'focus');
+
+                letPreviewSizeSettle(() => {
+                    dragCreate({ endMs: 5000, startMs: 1000 });
+                    dismissDraft();
+                });
+
+                expect(focus).not.toHaveBeenCalled();
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
+            } finally {
+                cleanup();
+            }
+        });
     });
 
     describe('filter controls', () => {
