@@ -10,6 +10,7 @@ const STORYBOOK_INDEX = path.join(REPO_ROOT, 'storybook/index.json');
 const MIGRATED_STORY_FILES = [
     './src/elements/content-explorer/stories/tests/ContentExplorer-visual.stories.js',
     './src/elements/content-explorer/stories/tests/DeleteConfirmationDialog-visual.stories.js',
+    './src/elements/content-sidebar/stories/tests/ContentSidebarNavigation-visual.stories.tsx',
 ];
 const CHROMATIC_OPT_IN = /disableSnapshot:\s*false/;
 
