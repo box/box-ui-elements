@@ -28,6 +28,7 @@ const {
     SHARED_LINK,
     WATERMARK,
     SHARED_LINK_AUTO_EXPIRATION,
+    SHARED_LINK_OTP,
 } = ACCESS_POLICY_RESTRICTION;
 const { DEFAULT, WITH_APP_LIST, WITH_OVERFLOWN_APP_LIST } = APP_RESTRICTION_MESSAGE_TYPE;
 const { DESKTOP, MOBILE, WEB } = DOWNLOAD_CONTROL;
@@ -81,6 +82,7 @@ const getShortSecurityControlsMessage = (
         sharedLink,
         watermark,
         sharedLinkAutoExpiration,
+        sharedLinkOtp,
     } = controls;
     const appRestriction = app || appPreview;
 
@@ -216,6 +218,10 @@ const getShortSecurityControlsMessage = (
         items.push({ message: messages.shortSharedLinkAutoExpiration });
     }
 
+    if (sharedLinkOtp) {
+        items.push({ message: messages.shortSharedLinkOtp });
+    }
+
     if (watermark) {
         items.push({ message: messages.shortWatermarking });
     }
@@ -257,6 +263,16 @@ const getSharedLinkAutoExpirationMessages = (controls: Controls): Array<MessageI
 
     if (getProp(controls, `${SHARED_LINK_AUTO_EXPIRATION}`, false)) {
         items.push({ message: messages.sharedLinkAutoExpirationApplied });
+    }
+
+    return items;
+};
+
+const getSharedLinkOtpMessages = (controls: Controls): Array<MessageItem> => {
+    const items = [];
+
+    if (getProp(controls, `${SHARED_LINK_OTP}`, false)) {
+        items.push({ message: messages.sharedLinkOtpApplied });
     }
 
     return items;
@@ -401,6 +417,7 @@ const getFullSecurityControlsMessages = (
         ...getSharedLinkMessages(controls),
         ...getExternalCollabMessages(controls),
         ...getSharedLinkAutoExpirationMessages(controls),
+        ...getSharedLinkOtpMessages(controls),
         ...getDownloadMessages(controls),
         ...getAppDownloadMessages(controls, maxAppCount, shouldDisplayAppsAsIntegrations),
         ...getAppPreviewMessages(controls, maxAppCount, shouldDisplayAppsAsIntegrations),

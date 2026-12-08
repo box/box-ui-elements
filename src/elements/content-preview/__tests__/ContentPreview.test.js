@@ -1531,23 +1531,91 @@ describe('elements/content-preview/ContentPreview', () => {
     });
 
     describe('prefetch()', () => {
+        let instance;
+        let token;
+
+        beforeEach(() => {
+            token = jest.fn();
+            instance = getWrapper({ fileId: 'foo', token }).instance();
+            instance.prefetchFileAPI = { destroy: jest.fn(), getFile: jest.fn(), isDestroyed: jest.fn(() => false) };
+            TokenService.default.cacheTokens = jest.fn().mockReturnValueOnce(Promise.resolve());
+        });
+
         test('should prefetch files', async () => {
-            props.token = jest.fn();
-            const wrapper = getWrapper(props);
-            const instance = wrapper.instance();
             const options = {
+                fields: PREVIEW_FIELDS_TO_FETCH,
                 refreshCache: false,
             };
 
-            instance.fetchFile = jest.fn();
-            TokenService.default.cacheTokens = jest.fn().mockReturnValueOnce(Promise.resolve());
             await instance.prefetch(['1', '2', '3']);
 
-            expect(TokenService.default.cacheTokens).toHaveBeenCalledWith(['file_1', 'file_2', 'file_3'], props.token);
-            expect(instance.fetchFile).toHaveBeenCalledTimes(3);
-            expect(instance.fetchFile).toHaveBeenNthCalledWith(1, '1', noop, noop, options);
-            expect(instance.fetchFile).toHaveBeenNthCalledWith(2, '2', noop, noop, options);
-            expect(instance.fetchFile).toHaveBeenNthCalledWith(3, '3', noop, noop, options);
+            expect(TokenService.default.cacheTokens).toHaveBeenCalledWith(['file_1', 'file_2', 'file_3'], token);
+            expect(instance.prefetchFileAPI.getFile).toHaveBeenCalledTimes(3);
+            expect(instance.prefetchFileAPI.getFile).toHaveBeenNthCalledWith(1, '1', noop, noop, options);
+            expect(instance.prefetchFileAPI.getFile).toHaveBeenNthCalledWith(2, '2', noop, noop, options);
+            expect(instance.prefetchFileAPI.getFile).toHaveBeenNthCalledWith(3, '3', noop, noop, options);
+        });
+
+        test('should not destroy the File API fetching the current file', async () => {
+            const currentFileAPI = instance.api.getFileAPI();
+
+            await instance.prefetch(['1', '2', '3']);
+
+            expect(currentFileAPI.isDestroyed()).toBe(false);
+        });
+
+        test.each`
+            scenario                                   | navigate
+            ${'the file changed'}                      | ${() => ['other']}
+            ${'the user navigated away and came back'} | ${originalFileId => ['other', originalFileId]}
+        `('should skip prefetching if $scenario while tokens were fetched', async ({ navigate }) => {
+            const prevPrefetchFileAPI = instance.prefetchFileAPI;
+            let replacementGetFile;
+            instance.fetchFile = jest.fn();
+            TokenService.default.cacheTokens = jest.fn().mockImplementationOnce(() => {
+                navigate(instance.state.currentFileId).forEach(currentFileId => instance.setState({ currentFileId }));
+                replacementGetFile = jest.spyOn(instance.prefetchFileAPI, 'getFile').mockImplementation(noop);
+                return Promise.resolve();
+            });
+
+            await instance.prefetch(['1', '2', '3']);
+
+            expect(prevPrefetchFileAPI.getFile).not.toHaveBeenCalled();
+            expect(replacementGetFile).not.toHaveBeenCalled();
+        });
+
+        test('should skip prefetching if the prefetch File API was destroyed while tokens were fetched', async () => {
+            TokenService.default.cacheTokens = jest.fn().mockImplementationOnce(() => {
+                instance.prefetchFileAPI.isDestroyed.mockReturnValue(true);
+                return Promise.resolve();
+            });
+
+            await instance.prefetch(['1', '2', '3']);
+
+            expect(instance.prefetchFileAPI.getFile).not.toHaveBeenCalled();
+        });
+
+        test('should not reset the fetch time of the current file', async () => {
+            instance.fetchFileStartTime = 50;
+            instance.fetchFileEndTime = 75;
+
+            await instance.prefetch(['1', '2', '3']);
+
+            expect(instance.fetchFileStartTime).toBe(50);
+            expect(instance.fetchFileEndTime).toBe(75);
+        });
+    });
+
+    describe('clearCache()', () => {
+        test('should replace the prefetch File API so it uses the new cache', () => {
+            const instance = getWrapper(props).instance();
+            const prevPrefetchFileAPI = instance.prefetchFileAPI;
+
+            instance.clearCache();
+
+            expect(prevPrefetchFileAPI.isDestroyed()).toBe(true);
+            expect(instance.prefetchFileAPI).not.toBe(prevPrefetchFileAPI);
+            expect(instance.prefetchFileAPI.getCache()).toBe(instance.api.getCache());
         });
     });
 
@@ -1593,6 +1661,24 @@ describe('elements/content-preview/ContentPreview', () => {
             });
             expect(instance.destroyPreview).toBeCalledTimes(1);
             expect(instance.fetchFile).toBeCalledTimes(1);
+        });
+
+        test('should cancel in-flight prefetches if fileId changed', () => {
+            const prevPrefetchFileAPI = instance.prefetchFileAPI;
+
+            wrapper.setProps({ fileId: 'bar' });
+
+            expect(prevPrefetchFileAPI.isDestroyed()).toBe(true);
+            expect(instance.prefetchFileAPI.isDestroyed()).toBe(false);
+        });
+
+        test('should not cancel in-flight prefetches if fileId has not changed', () => {
+            const prevPrefetchFileAPI = instance.prefetchFileAPI;
+
+            wrapper.setProps({ foo: 'bar' });
+
+            expect(instance.prefetchFileAPI).toBe(prevPrefetchFileAPI);
+            expect(prevPrefetchFileAPI.isDestroyed()).toBe(false);
         });
 
         test('should update the loading state if fileId changes', () => {
@@ -1985,12 +2071,16 @@ describe('elements/content-preview/ContentPreview', () => {
             instance.api = {
                 destroy: jest.fn(),
             };
+            instance.prefetchFileAPI = {
+                destroy: jest.fn(),
+            };
             instance.destroyPreview = jest.fn();
         });
 
         test('shoud destroy the API and preview', () => {
             instance.componentWillUnmount();
             expect(instance.api.destroy).toHaveBeenCalledWith(false);
+            expect(instance.prefetchFileAPI.destroy).toHaveBeenCalled();
             expect(instance.destroyPreview).toHaveBeenCalled();
         });
     });

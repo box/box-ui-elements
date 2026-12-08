@@ -169,6 +169,44 @@ describe('features/classification/Classification', () => {
         expect(sharingRestriction).toBeVisible();
     });
 
+    test('should render Shared Link OTP restriction when shouldShowOtpRestriction is true', () => {
+        renderComponent({
+            controls: {
+                sharedLinkOtp: {},
+            },
+            shouldShowOtpRestriction: true,
+        });
+
+        const otpRestriction = screen.getByText(securityControlsMessages.shortSharedLinkOtp.defaultMessage);
+
+        expect(otpRestriction).toBeVisible();
+    });
+
+    test('should not render Shared Link OTP restriction by default', () => {
+        renderComponent({
+            controls: {
+                sharedLinkOtp: {},
+            },
+        });
+
+        const otpRestriction = screen.queryByText(securityControlsMessages.shortSharedLinkOtp.defaultMessage);
+
+        expect(otpRestriction).not.toBeInTheDocument();
+    });
+
+    test('should not render Shared Link OTP restriction when shouldShowOtpRestriction is false', () => {
+        renderComponent({
+            controls: {
+                sharedLinkOtp: {},
+            },
+            shouldShowOtpRestriction: false,
+        });
+
+        const otpRestriction = screen.queryByText(securityControlsMessages.shortSharedLinkOtp.defaultMessage);
+
+        expect(otpRestriction).not.toBeInTheDocument();
+    });
+
     test('should not render security controls for tooltip message style', () => {
         renderComponent({
             messageStyle: 'tooltip',

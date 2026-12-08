@@ -27,6 +27,7 @@ type Props = {
     maxAppCount?: number,
     shouldRenderLabel?: boolean,
     shouldDisplayAppsAsIntegrations?: boolean,
+    shouldShowOtpRestriction?: boolean,
 };
 
 type State = {
@@ -44,6 +45,7 @@ class SecurityControls extends React.Component<Props, State> {
         maxAppCount: DEFAULT_MAX_APP_COUNT,
         shouldRenderLabel: false,
         shouldDisplayAppsAsIntegrations: false,
+        shouldShowOtpRestriction: false,
     };
 
     state = {
@@ -66,18 +68,26 @@ class SecurityControls extends React.Component<Props, State> {
             maxAppCount,
             shouldRenderLabel,
             shouldDisplayAppsAsIntegrations,
+            shouldShowOtpRestriction,
         } = this.props;
+
+        // The OTP restriction is hidden unless the consumer opts in
+        const visibleControls = shouldShowOtpRestriction ? controls : { ...controls, sharedLinkOtp: undefined };
 
         let items = [];
         let modalItems;
 
         if (controlsFormat === FULL) {
-            items = getFullSecurityControlsMessages(controls, maxAppCount, shouldDisplayAppsAsIntegrations);
+            items = getFullSecurityControlsMessages(visibleControls, maxAppCount, shouldDisplayAppsAsIntegrations);
         } else {
-            items = getShortSecurityControlsMessage(controls, shouldDisplayAppsAsIntegrations);
+            items = getShortSecurityControlsMessage(visibleControls, shouldDisplayAppsAsIntegrations);
 
             if (items.length && controlsFormat === SHORT_WITH_BTN) {
-                modalItems = getFullSecurityControlsMessages(controls, maxAppCount, shouldDisplayAppsAsIntegrations);
+                modalItems = getFullSecurityControlsMessages(
+                    visibleControls,
+                    maxAppCount,
+                    shouldDisplayAppsAsIntegrations,
+                );
             }
         }
 

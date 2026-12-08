@@ -17,4 +17,5 @@ export type {
     ExternalCollabRestriction,
     SharedLinkRestrictions,
     SharedLinkAutoExpirationRestriction,
+    SharedLinkOtpRestriction,
 } from './flowTypes';

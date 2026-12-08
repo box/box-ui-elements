@@ -46,6 +46,7 @@ import { withBlueprintAnimations } from '../common/withBlueprintAnimations';
 import { EVENT_JS_READY } from '../common/logger/constants';
 import ReloadNotification from './ReloadNotification';
 import API from '../../api';
+import FileAPI from '../../api/File';
 import APIContext from '../common/api-context';
 import PreviewHeader from './preview-header';
 import PreviewMask from './PreviewMask';
@@ -316,6 +317,9 @@ class ContentPreview extends React.PureComponent<Props, State> {
 
     api: API;
 
+    // Separate from `api` because `api.getFileAPI()` destroys the File API that is fetching the current file.
+    prefetchFileAPI: FileAPI;
+
     // Defines a generic type for ContentSidebar, since an import would interfere with code splitting
     contentSidebar: { current: null | { refresh: Function } } = React.createRef();
 
@@ -434,6 +438,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
             token,
             version: CLIENT_VERSION,
         });
+        this.prefetchFileAPI = new FileAPI(this.api.options);
         this.state = {
             ...this.initialState,
             ...(loadingIndicatorDelayMs ? { isLoadingDeferred: true } : {}),
@@ -459,6 +464,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
     componentWillUnmount(): void {
         // Don't destroy the cache while unmounting
         this.api.destroy(false);
+        this.prefetchFileAPI.destroy();
         this.destroyPreview();
     }
 
@@ -505,6 +511,17 @@ class ContentPreview extends React.PureComponent<Props, State> {
      */
     clearCache(): void {
         this.api.destroy(true);
+        this.resetPrefetchFileAPI();
+    }
+
+    /**
+     * Cancels in-flight prefetches and starts a new prefetch File API on the current cache
+     *
+     * @return {void}
+     */
+    resetPrefetchFileAPI(): void {
+        this.prefetchFileAPI.destroy();
+        this.prefetchFileAPI = new FileAPI(this.api.options);
     }
 
     /**
@@ -629,6 +646,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
 
         if (hasFileIdChanged) {
             this.destroyPreview();
+            this.resetPrefetchFileAPI();
             this.loadingWasDeferred = false;
             this.setState({
                 isLoading: true,
@@ -894,13 +912,15 @@ class ContentPreview extends React.PureComponent<Props, State> {
      */
     async prefetch(files: Array<string | BoxItem>): Promise<void> {
         const { token }: Props = this.props;
+        const { prefetchFileAPI } = this;
         const typedIds: string[] = files.map(file => getTypedFileId(this.getFileId(file)));
         await TokenService.cacheTokens(typedIds, token);
+        if (prefetchFileAPI !== this.prefetchFileAPI || prefetchFileAPI.isDestroyed()) {
+            return;
+        }
         files.forEach(file => {
             const fileId = this.getFileId(file);
-            this.fetchFile(fileId, noop, noop, {
-                refreshCache: false,
-            });
+            prefetchFileAPI.getFile(fileId, noop, noop, this.getFetchFileOptions({ refreshCache: false }));
         });
     }
 
@@ -1336,21 +1356,31 @@ class ContentPreview extends React.PureComponent<Props, State> {
         this.fetchFileStartTime = performance.now();
         this.fetchFileEndTime = null;
 
-        const { features }: Props = this.props;
-        const repHints = isFeatureEnabled(features, 'audioPlayerV2.enabled') ? X_REP_HINT_WAVEFORM : '';
-
         this.api
             .getFileAPI()
             .getFile(
                 id,
                 successCallback || this.fetchFileSuccessCallback,
                 errorCallback || this.fetchFileErrorCallback,
-                {
-                    ...fetchOptions,
-                    fields: PREVIEW_FIELDS_TO_FETCH,
-                    ...(repHints ? { repHints } : {}),
-                },
+                this.getFetchFileOptions(fetchOptions),
             );
+    }
+
+    /**
+     * Adds the preview fields and rep hints to file fetch options
+     *
+     * @param {Object} fetchOptions - Fetch options
+     * @return {Object} fetch options for getFile
+     */
+    getFetchFileOptions(fetchOptions: RequestOptions = {}): RequestOptions {
+        const { features }: Props = this.props;
+        const repHints = isFeatureEnabled(features, 'audioPlayerV2.enabled') ? X_REP_HINT_WAVEFORM : '';
+
+        return {
+            ...fetchOptions,
+            fields: PREVIEW_FIELDS_TO_FETCH,
+            ...(repHints ? { repHints } : {}),
+        };
     }
 
     /**

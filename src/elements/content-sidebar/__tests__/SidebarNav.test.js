@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { MemoryRouter } from 'react-router-dom';
+import { useActivityEditorFocus } from '@box/activity-feed';
 import { usePromptFocus } from '@box/box-ai-content-answers';
 
 import FeatureProvider from '../../common/feature-checking/FeatureProvider';
@@ -7,15 +8,22 @@ import SidebarNav from '../SidebarNav';
 
 import { render, screen, userEvent, waitFor } from '../../../test-utils/testing-library';
 
+jest.mock('@box/activity-feed', () => ({ useActivityEditorFocus: jest.fn() }));
 jest.mock('@box/box-ai-content-answers');
 
 describe('elements/content-sidebar/SidebarNav', () => {
+    const cancelActivityEditorFocusMock = jest.fn();
+    const focusActivityEditorMock = jest.fn();
     const focusBoxAISidebarPromptMock = jest.fn();
 
     beforeEach(() => {
         jest.clearAllMocks();
         usePromptFocus.mockReturnValue({
             focusPrompt: focusBoxAISidebarPromptMock,
+        });
+        useActivityEditorFocus.mockReturnValue({
+            cancelActivityEditorFocus: cancelActivityEditorFocusMock,
+            focusActivityEditor: focusActivityEditorMock,
         });
     });
 
@@ -141,6 +149,35 @@ describe('elements/content-sidebar/SidebarNav', () => {
 
         expect(focusBoxAISidebarPromptMock).toHaveBeenCalledTimes(1);
         expect(focusBoxAISidebarPromptMock).toHaveBeenCalledWith();
+    });
+
+    test('should focus the activity editor when the Activity tab is clicked', async () => {
+        const user = userEvent();
+
+        renderSidebarNav({ props: { elementId: 'bcs_1', hasActivity: true } });
+
+        await user.click(screen.getByTestId('sidebaractivity'));
+
+        expect(useActivityEditorFocus).toHaveBeenCalledWith('#bcs_1');
+        expect(focusActivityEditorMock).toHaveBeenCalledTimes(1);
+        expect(cancelActivityEditorFocusMock).not.toHaveBeenCalled();
+    });
+
+    test('should not focus the activity editor on render', () => {
+        renderSidebarNav({ path: '/activity', props: { hasActivity: true, isOpen: true } });
+
+        expect(focusActivityEditorMock).not.toHaveBeenCalled();
+    });
+
+    test('should cancel a pending activity editor focus when another tab is clicked', async () => {
+        const user = userEvent();
+
+        renderSidebarNav({ props: { hasActivity: true, hasDetails: true } });
+
+        await user.click(screen.getByTestId('sidebardetails'));
+
+        expect(focusActivityEditorMock).not.toHaveBeenCalled();
+        expect(cancelActivityEditorFocusMock).toHaveBeenCalledTimes(1);
     });
 
     test('should have multiple tabs', () => {

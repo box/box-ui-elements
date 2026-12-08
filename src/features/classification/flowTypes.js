@@ -76,6 +76,8 @@ type WatermarkControl = {
 
 type SharedLinkAutoExpirationRestriction = {};
 
+type SharedLinkOtpRestriction = {};
+
 type Controls = {
     app?: ApplicationRestriction,
     appPreview?: AppPreviewRestriction,
@@ -84,6 +86,7 @@ type Controls = {
     externalCollab?: ExternalCollabRestriction,
     sharedLink?: SharedLinkRestrictions,
     sharedLinkAutoExpiration?: SharedLinkAutoExpirationRestriction,
+    sharedLinkOtp?: SharedLinkOtpRestriction,
     watermark?: WatermarkControl,
 };
 
@@ -105,4 +108,5 @@ export type {
     MessageItem,
     SharedLinkRestrictions,
     SharedLinkAutoExpirationRestriction,
+    SharedLinkOtpRestriction,
 };
