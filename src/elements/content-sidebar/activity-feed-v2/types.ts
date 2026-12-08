@@ -133,7 +133,6 @@ export type ActivityFeedV2Props = {
     isDisabled?: boolean;
     isRichTextEnabled?: boolean;
     isTimestampedCommentsEnabled?: boolean;
-    isVideoPlayerV2Enabled?: boolean;
     onAnnotationCopyLink?: (params: { annotationId: string; fileVersionId: string }) => void;
     onAnnotationDelete?: (params: { id: string; permissions: AnnotationPermission }) => void;
     onAnnotationEdit?: (params: { id: string; permissions: AnnotationPermission; text: string }) => void;

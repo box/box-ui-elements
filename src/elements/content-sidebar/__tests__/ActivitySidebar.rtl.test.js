@@ -440,26 +440,6 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
                 expect.anything(),
             );
         });
-
-        test('should pass isVideoPlayerV2Enabled to ActivityFeedV2 when videoPlayerV2 is enabled', () => {
-            renderActivitySidebar({
-                features: {
-                    videoPlayerV2: { enabled: true },
-                },
-            });
-            expect(ActivityFeedV2).toHaveBeenCalledWith(
-                expect.objectContaining({ isVideoPlayerV2Enabled: true }),
-                expect.anything(),
-            );
-        });
-
-        test('should pass isVideoPlayerV2Enabled false to ActivityFeedV2 when videoPlayerV2 is not set', () => {
-            renderActivitySidebar();
-            expect(ActivityFeedV2).toHaveBeenCalledWith(
-                expect.objectContaining({ isVideoPlayerV2Enabled: false }),
-                expect.anything(),
-            );
-        });
     });
 
     describe('handleCommentVersionSelect()', () => {

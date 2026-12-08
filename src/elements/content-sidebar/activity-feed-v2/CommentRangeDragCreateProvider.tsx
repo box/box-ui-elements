@@ -27,7 +27,7 @@ type LocationLike = {
 
 export type CommentRangeDragCreateProviderProps = {
     children: React.ReactNode;
-    /** False when v2 audio/video player is off or the host has no Activity feed. Listening is then a no-op. */
+    /** False unless the file is video, or audio with audio player v2, and the host has an Activity feed. Listening is then a no-op. */
     enabled: boolean;
     fileId?: string;
     getPreview?: () => PreviewHandle | null;

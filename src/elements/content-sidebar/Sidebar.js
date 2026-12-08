@@ -512,9 +512,8 @@ class SidebarRouter extends React.Component<Props, State> {
             Boolean(activitySidebarProps?.routerDisabled) || isFeatureEnabled(features, 'routerDisabled.value');
         const isAudioPlayerV2 =
             FILE_EXTENSIONS.audio.includes(file?.extension) && isFeatureEnabled(features, 'audioPlayerV2.enabled');
-        const isVideoPlayerV2 =
-            FILE_EXTENSIONS.video.includes(file?.extension) && isFeatureEnabled(features, 'videoPlayerV2.enabled');
-        const commentRangeDragCreateEnabled = Boolean(hasActivityFeed) && (isAudioPlayerV2 || isVideoPlayerV2);
+        const isVideo = FILE_EXTENSIONS.video.includes(file?.extension);
+        const commentRangeDragCreateEnabled = Boolean(hasActivityFeed) && (isAudioPlayerV2 || isVideo);
 
         const styleClassName = classNames('be bcs', className, {
             'bcs-is-open': isOpen,
@@ -1062,9 +1061,8 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
 
         const isAudioPlayerV2 =
             FILE_EXTENSIONS.audio.includes(file?.extension) && isFeatureEnabled(features, 'audioPlayerV2.enabled');
-        const isVideoPlayerV2 =
-            FILE_EXTENSIONS.video.includes(file?.extension) && isFeatureEnabled(features, 'videoPlayerV2.enabled');
-        const commentRangeDragCreateEnabled = Boolean(hasActivityFeed) && (isAudioPlayerV2 || isVideoPlayerV2);
+        const isVideo = FILE_EXTENSIONS.video.includes(file?.extension);
+        const commentRangeDragCreateEnabled = Boolean(hasActivityFeed) && (isAudioPlayerV2 || isVideo);
 
         const styleClassName = classNames('be bcs', className, {
             'bcs-is-open': isOpen,

@@ -33,7 +33,6 @@ exports[`elements/content-sidebar/ActivitySidebar render() should render the act
     isDisabled={false}
     isRichTextEnabled={false}
     isTimestampedCommentsEnabled={false}
-    isVideoPlayerV2Enabled={false}
     onAnnotationDelete={[Function]}
     onAnnotationEdit={[Function]}
     onAnnotationSelect={[Function]}

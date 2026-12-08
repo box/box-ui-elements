@@ -1065,7 +1065,10 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 });
                 expect(onCommentCreate).toHaveBeenCalledWith('#[timestamp:8055,versionId:99] great frame', false);
                 expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
-                expect(rangeEmits()).toEqual([]);
+                expect(rangeEmits()).toEqual([
+                    ['comment_range_draft', { endMs: null, startMs: 8055 }],
+                    ['comment_range_draft_clear', undefined],
+                ]);
             } finally {
                 cleanup();
             }
@@ -1318,7 +1321,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
         };
 
         const audioFile = { extension: 'mp3', file_version: { id: '99' }, permissions: { can_comment: true } };
-        const videoFile = { extension: 'mp4', file_version: { id: '99' }, permissions: { can_comment: true } };
 
         test('should ask the viewer for handles when the audio toggle is pressed', async () => {
             const { cleanup, media } = mountAudio();
@@ -1340,31 +1342,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 });
 
                 expect(rangeEmits()).toEqual([['comment_range_draft', { endMs: null, startMs: 8055 }]]);
-            } finally {
-                cleanup();
-            }
-        });
-
-        test('should never ask for handles on a video file when video player v2 is off', async () => {
-            const { cleanup, media } = mountAudio();
-            const { getViewer, rangeEmits } = createRangeViewer();
-            try {
-                render(
-                    <ActivityFeedV2
-                        currentUser={mockCurrentUser}
-                        feedItems={[] as ActivityFeedV2Props['feedItems']}
-                        file={videoFile}
-                        getViewer={getViewer}
-                        isAudioPlayerV2Enabled
-                        isTimestampedCommentsEnabled
-                    />,
-                );
-                Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
-                await act(async () => {
-                    lastEditorProps.videoTimestamp?.onPressedChange(true);
-                });
-
-                expect(rangeEmits()).toEqual([]);
             } finally {
                 cleanup();
             }
@@ -1617,35 +1594,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 cleanup();
             }
         });
-
-        test('should ignore a viewer drag create on a video file when video player v2 is off', async () => {
-            const { cleanup } = mountAudio();
-            const { dragCreate, getViewer } = createRangeViewer();
-            try {
-                render(
-                    <CommentRangeDragCreateProvider enabled getViewer={getViewer}>
-                        <ActivityFeedV2
-                            currentUser={mockCurrentUser}
-                            feedItems={[] as ActivityFeedV2Props['feedItems']}
-                            file={videoFile}
-                            getViewer={getViewer}
-                            isAudioPlayerV2Enabled
-                            isTimestampedCommentsEnabled
-                        />
-                    </CommentRangeDragCreateProvider>,
-                );
-                const focus = jest.spyOn(screen.getByTestId('activity-feed-composer'), 'focus');
-
-                await act(async () => {
-                    dragCreate({ endMs: 5000, startMs: 1000 });
-                });
-
-                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
-                expect(focus).not.toHaveBeenCalled();
-            } finally {
-                cleanup();
-            }
-        });
     });
 
     describe('video comment ranges', () => {
@@ -1674,7 +1622,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                         file={videoFile}
                         getViewer={getViewer}
                         isTimestampedCommentsEnabled
-                        isVideoPlayerV2Enabled
                     />,
                 );
                 Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
@@ -1696,7 +1643,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                         currentUser={mockCurrentUser}
                         feedItems={[] as ActivityFeedV2Props['feedItems']}
                         file={videoFile}
-                        isVideoPlayerV2Enabled
                     />,
                 );
                 expect(lastEditorProps.videoTimestamp).toBeUndefined();
@@ -1718,7 +1664,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                         file={videoFile}
                         getViewer={getViewer}
                         isTimestampedCommentsEnabled
-                        isVideoPlayerV2Enabled
                         onCommentCreate={onCommentCreate}
                     />,
                 );
@@ -1757,7 +1702,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                         file={videoFile}
                         getViewer={getViewer}
                         isTimestampedCommentsEnabled
-                        isVideoPlayerV2Enabled
                     />,
                 );
                 Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
@@ -1791,7 +1735,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                             file={videoFile}
                             getViewer={getViewer}
                             isTimestampedCommentsEnabled
-                            isVideoPlayerV2Enabled
                             onCommentCreate={onCommentCreate}
                         />
                     </CommentRangeDragCreateProvider>,

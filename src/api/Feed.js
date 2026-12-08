@@ -650,7 +650,7 @@ class Feed extends Base {
         const taskActivityType = shouldShowTasks ? [FILE_ACTIVITY_TYPE_TASK] : [];
         const versionsActivityType = shouldShowVersions ? [FILE_ACTIVITY_TYPE_VERSION] : [];
         // comment: older clients. enhanced_comment: point timestamps.
-        // enhanced_comment_timespan: audio player v2 or video player v2
+        // enhanced_comment_timespan: audio player v2 or video
         let commentFileActivityType = FILE_ACTIVITY_TYPE_COMMENT;
         if (shouldUseEnhancedActivities) {
             commentFileActivityType = shouldUseEnhancedTimespanComments

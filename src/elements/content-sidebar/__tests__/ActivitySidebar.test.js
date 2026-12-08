@@ -824,10 +824,10 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             );
         });
 
-        test('should not request timespan comments for a non-audio file when audioPlayerV2 is enabled', () => {
-            const videoFile = { ...file, extension: 'mp4' };
+        test('should not request timespan comments for a non-media file when audioPlayerV2 is enabled', () => {
+            const documentFile = { ...file, extension: 'pdf' };
             wrapper = getWrapper({
-                file: videoFile,
+                file: documentFile,
                 features: {
                     audioPlayerV2: { enabled: true },
                 },
@@ -836,7 +836,7 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             instance.fetchFeedItems();
 
             expect(feedAPI.feedItems).toHaveBeenCalledWith(
-                videoFile,
+                documentFile,
                 false,
                 instance.fetchFeedItemsSuccessCallback,
                 instance.fetchFeedItemsErrorCallback,
@@ -848,14 +848,9 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             );
         });
 
-        test('should request timespan comments for a video file when videoPlayerV2 is enabled', () => {
+        test('should request timespan comments for a video file', () => {
             const videoFile = { ...file, extension: 'mp4' };
-            wrapper = getWrapper({
-                file: videoFile,
-                features: {
-                    videoPlayerV2: { enabled: true },
-                },
-            });
+            wrapper = getWrapper({ file: videoFile });
             instance = wrapper.instance();
             instance.fetchFeedItems();
 
@@ -872,14 +867,9 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             );
         });
 
-        test('should not request timespan comments for an audio file when only videoPlayerV2 is enabled', () => {
+        test('should not request timespan comments for an audio file when audioPlayerV2 is off', () => {
             const audioFile = { ...file, extension: 'mp3' };
-            wrapper = getWrapper({
-                file: audioFile,
-                features: {
-                    videoPlayerV2: { enabled: true },
-                },
-            });
+            wrapper = getWrapper({ file: audioFile });
             instance = wrapper.instance();
             instance.fetchFeedItems();
 

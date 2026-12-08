@@ -90,7 +90,7 @@ export type CommentRangeDragCreateContextValue = {
 export const CommentRangeDragCreateContext = React.createContext<CommentRangeDragCreateContextValue | null>(null);
 
 export interface UseMediaTimestampOptions {
-    /** True when the viewer can draw range handles: audio player v2 or video player v2. */
+    /** True when the viewer can draw range handles: audio player v2 or video. */
     allowRanges?: boolean;
     getViewer?: () => ViewerHandle | null;
 }

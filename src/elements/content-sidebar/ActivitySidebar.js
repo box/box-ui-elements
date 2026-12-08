@@ -730,7 +730,6 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
         } = this.props;
         const isAudioPlayerV2Enabled = isFeatureEnabled(features, 'audioPlayerV2.enabled');
         const isAudioFile = Boolean(file.extension && FILE_EXTENSIONS.audio.includes(file.extension));
-        const isVideoPlayerV2Enabled = isFeatureEnabled(features, 'videoPlayerV2.enabled');
         const isVideoFile = Boolean(file.extension && FILE_EXTENSIONS.video.includes(file.extension));
         const shouldFetchReplies =
             shouldRefreshCache && activeFeedEntryId && activeFeedEntryType === FEED_ITEM_TYPE_COMMENT;
@@ -752,8 +751,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
                 shouldShowTasks,
                 shouldShowVersions,
                 shouldUseEnhancedActivities: true,
-                shouldUseEnhancedTimespanComments:
-                    (isAudioPlayerV2Enabled && isAudioFile) || (isVideoPlayerV2Enabled && isVideoFile),
+                shouldUseEnhancedTimespanComments: (isAudioPlayerV2Enabled && isAudioFile) || isVideoFile,
                 shouldUseUAA,
                 shouldEnableRichText,
             },
@@ -1332,7 +1330,6 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
         const timestampedCommentsConfig = getFeatureConfig(features, 'activityFeed.timestampedComments');
         const isTimestampedCommentsEnabled = timestampedCommentsConfig?.enabled === true;
         const isAudioPlayerV2Enabled = isFeatureEnabled(features, 'audioPlayerV2.enabled');
-        const isVideoPlayerV2Enabled = isFeatureEnabled(features, 'videoPlayerV2.enabled');
 
         return (
             <div
@@ -1360,7 +1357,6 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
                     isDisabled={isDisabled}
                     isRichTextEnabled={this.getIsRichTextEnabled()}
                     isTimestampedCommentsEnabled={isTimestampedCommentsEnabled}
-                    isVideoPlayerV2Enabled={isVideoPlayerV2Enabled}
                     onAnnotationCopyLink={onAnnotationCopyLink}
                     onAnnotationDelete={this.handleAnnotationDelete}
                     onAnnotationEdit={this.handleAnnotationEdit}

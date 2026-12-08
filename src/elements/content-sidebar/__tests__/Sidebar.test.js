@@ -985,7 +985,7 @@ describe('elements/content-sidebar/Sidebar', () => {
             expect(history.push).not.toHaveBeenCalled();
         });
 
-        test('should not listen when the file is not audio', () => {
+        test('should not listen when the file is not audio or video', () => {
             const history = { push: jest.fn(), replace: jest.fn() };
             const { hasListener, viewer } = createViewer();
 
@@ -1004,74 +1004,25 @@ describe('elements/content-sidebar/Sidebar', () => {
             expect(history.push).not.toHaveBeenCalled();
         });
 
-        describe('video', () => {
-            const videoFile = { ...file, extension: 'mp4' };
-            const videoDragCreateFeatures = {
-                videoPlayerV2: { enabled: true },
-            };
+        test('should open activity when the viewer emits a drag create on a video file', () => {
+            const history = { push: jest.fn(), replace: jest.fn() };
+            const { emit, viewer } = createViewer();
 
-            test('should open activity when the viewer emits a drag create', () => {
-                const history = { push: jest.fn(), replace: jest.fn() };
-                const { emit, viewer } = createViewer();
+            render(
+                getSidebar({
+                    file: { ...file, extension: 'mp4' },
+                    getViewer: () => viewer,
+                    hasActivityFeed: true,
+                    history,
+                    location: { pathname: '/details' },
+                }),
+            );
 
-                render(
-                    getSidebar({
-                        features: videoDragCreateFeatures,
-                        file: videoFile,
-                        getViewer: () => viewer,
-                        hasActivityFeed: true,
-                        history,
-                        location: { pathname: '/details' },
-                    }),
-                );
-
-                act(() => {
-                    emit('comment_range_compose', { endMs: 20, startMs: 10 });
-                });
-
-                expect(history.push).toHaveBeenCalledWith({ pathname: '/activity', state: { open: true } });
+            act(() => {
+                emit('comment_range_compose', { endMs: 20, startMs: 10 });
             });
 
-            test.each`
-                description                     | features
-                ${'video player v2 is off'}     | ${{}}
-                ${'only audio player v2 is on'} | ${dragCreateFeatures}
-            `('should not listen when $description', ({ features }) => {
-                const history = { push: jest.fn(), replace: jest.fn() };
-                const { hasListener, viewer } = createViewer();
-
-                render(
-                    getSidebar({
-                        features,
-                        file: videoFile,
-                        getViewer: () => viewer,
-                        hasActivityFeed: true,
-                        history,
-                        location: { pathname: '/details' },
-                    }),
-                );
-
-                expect(hasListener('comment_range_compose')).toBe(false);
-                expect(history.push).not.toHaveBeenCalled();
-            });
-
-            test('should not listen on an audio file when only video player v2 is on', () => {
-                const history = { push: jest.fn(), replace: jest.fn() };
-                const { hasListener, viewer } = createViewer();
-
-                render(
-                    getSidebar({
-                        features: videoDragCreateFeatures,
-                        file: audioFile,
-                        getViewer: () => viewer,
-                        hasActivityFeed: true,
-                        history,
-                        location: { pathname: '/details' },
-                    }),
-                );
-
-                expect(hasListener('comment_range_compose')).toBe(false);
-            });
+            expect(history.push).toHaveBeenCalledWith({ pathname: '/activity', state: { open: true } });
         });
     });
 });
