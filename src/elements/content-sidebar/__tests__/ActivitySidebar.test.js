@@ -847,6 +847,54 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
                 }),
             );
         });
+
+        test('should request timespan comments for a video file when videoPlayerV2 is enabled', () => {
+            const videoFile = { ...file, extension: 'mp4' };
+            wrapper = getWrapper({
+                file: videoFile,
+                features: {
+                    videoPlayerV2: { enabled: true },
+                },
+            });
+            instance = wrapper.instance();
+            instance.fetchFeedItems();
+
+            expect(feedAPI.feedItems).toHaveBeenCalledWith(
+                videoFile,
+                false,
+                instance.fetchFeedItemsSuccessCallback,
+                instance.fetchFeedItemsErrorCallback,
+                instance.errorCallback,
+                expect.objectContaining({
+                    shouldUseEnhancedActivities: true,
+                    shouldUseEnhancedTimespanComments: true,
+                }),
+            );
+        });
+
+        test('should not request timespan comments for an audio file when only videoPlayerV2 is enabled', () => {
+            const audioFile = { ...file, extension: 'mp3' };
+            wrapper = getWrapper({
+                file: audioFile,
+                features: {
+                    videoPlayerV2: { enabled: true },
+                },
+            });
+            instance = wrapper.instance();
+            instance.fetchFeedItems();
+
+            expect(feedAPI.feedItems).toHaveBeenCalledWith(
+                audioFile,
+                false,
+                instance.fetchFeedItemsSuccessCallback,
+                instance.fetchFeedItemsErrorCallback,
+                instance.errorCallback,
+                expect.objectContaining({
+                    shouldUseEnhancedActivities: true,
+                    shouldUseEnhancedTimespanComments: false,
+                }),
+            );
+        });
     });
 
     describe('fetchFeedItemsSuccessCallback()', () => {

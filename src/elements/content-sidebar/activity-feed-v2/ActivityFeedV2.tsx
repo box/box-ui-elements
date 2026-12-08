@@ -83,6 +83,7 @@ const ActivityFeedV2 = ({
     isDisabled = false,
     isRichTextEnabled = false,
     isTimestampedCommentsEnabled = false,
+    isVideoPlayerV2Enabled = false,
     onAnnotationCopyLink,
     onAnnotationDelete,
     onAnnotationEdit,
@@ -395,6 +396,7 @@ const ActivityFeedV2 = ({
     const isAudio = file?.extension ? FILE_EXTENSIONS.audio.includes(file.extension) : false;
     const fileVersionId = file?.file_version?.id;
     const isAudioPlayerV2 = isAudio && isAudioPlayerV2Enabled;
+    const isVideoPlayerV2 = isVideo && isVideoPlayerV2Enabled;
     const allowVideoTimestamps = isVideo && isTimestampedCommentsEnabled && Boolean(fileVersionId);
     const allowAudioTimestamps = isAudioPlayerV2 && isTimestampedCommentsEnabled && Boolean(fileVersionId);
     const allowMediaTimestamps = allowVideoTimestamps || allowAudioTimestamps;
@@ -408,8 +410,8 @@ const ActivityFeedV2 = ({
         timestampEndMs,
         timestampMs,
     } = useMediaTimestamp(allowMediaTimestamps, timeFormat, fps, {
+        allowRanges: isAudioPlayerV2 || isVideoPlayerV2,
         getViewer,
-        isAudioPlayerV2,
     });
 
     const allowCommentMarkers = isVideo || isAudioPlayerV2;

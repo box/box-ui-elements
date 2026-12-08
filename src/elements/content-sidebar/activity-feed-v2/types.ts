@@ -85,7 +85,7 @@ export type ActivityFeedV2File = {
 };
 
 /**
- * Draft range the composer is holding, sent to the viewer so it can draw handles on the waveform.
+ * Draft range the composer is holding, sent to the viewer so it can draw handles on the waveform or video scrubber.
  * A null end means the composer still holds a single timestamp and the handles sit collapsed at the start.
  */
 export type CommentRangeDraft = {
@@ -133,6 +133,7 @@ export type ActivityFeedV2Props = {
     isDisabled?: boolean;
     isRichTextEnabled?: boolean;
     isTimestampedCommentsEnabled?: boolean;
+    isVideoPlayerV2Enabled?: boolean;
     onAnnotationCopyLink?: (params: { annotationId: string; fileVersionId: string }) => void;
     onAnnotationDelete?: (params: { id: string; permissions: AnnotationPermission }) => void;
     onAnnotationEdit?: (params: { id: string; permissions: AnnotationPermission; text: string }) => void;
