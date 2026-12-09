@@ -26,11 +26,11 @@ describe('api/box-edit/HTTPChannel', () => {
 
     describe('createCORSRequest()', () => {
         beforeEach(() => {
-            window.XMLHttpRequest = jest.fn(() => fakeXHR);
+            window.XMLHttpRequest = jest.fn(() => fakeXHR) as unknown as typeof XMLHttpRequest;
         });
 
         test('should return XHR when XHR.open does not throw', () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
 
             const result = channel.createCORSRequest('GET', URL);
 
@@ -44,7 +44,7 @@ describe('api/box-edit/HTTPChannel', () => {
                     throw new Error();
                 });
 
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             const result = channel.createCORSRequest('GET', URL);
 
             expect(fakeXHR.open.mock.results[0].type).toEqual('throw');
@@ -62,7 +62,7 @@ describe('api/box-edit/HTTPChannel', () => {
                     throw new Error();
                 });
 
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             const result = channel.createCORSRequest('GET', URL);
 
             expect(result).toEqual(fakeXHR);
@@ -75,7 +75,7 @@ describe('api/box-edit/HTTPChannel', () => {
 
             const catchMock = jest.fn();
 
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             try {
                 channel.createCORSRequest('GET', URL);
             } catch (err) {
@@ -116,10 +116,7 @@ describe('api/box-edit/HTTPChannel', () => {
             const expected = '1234';
             const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
 
-            channel.checkInstallStatus = jest
-                .fn()
-                .mockRejectedValueOnce()
-                .mockResolvedValueOnce(expected);
+            channel.checkInstallStatus = jest.fn().mockRejectedValueOnce(undefined).mockResolvedValueOnce(expected);
 
             const result = await channel.getComServerStatusInstallationPromise(TIMEOUT_MS);
             expect(result).toEqual(expected);
@@ -128,7 +125,7 @@ describe('api/box-edit/HTTPChannel', () => {
 
     describe('sendComServerRequest()', () => {
         test('should return a promise that resolves when its request succeeds', done => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.createCORSRequest = jest.fn().mockReturnValue(fakeXHR);
 
             channel.sendComServerRequest('GET', URL, {}, TIMEOUT_MS).then(result => {
@@ -141,7 +138,7 @@ describe('api/box-edit/HTTPChannel', () => {
         });
 
         test('should return a promise that rejects when its request errors', done => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.createCORSRequest = jest.fn().mockReturnValue(fakeXHR);
 
             channel.sendComServerRequest('GET', URL, {}, TIMEOUT_MS).catch(result => {
@@ -153,7 +150,7 @@ describe('api/box-edit/HTTPChannel', () => {
         });
 
         test('should return a promise that rejects when it times out', done => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.createCORSRequest = jest.fn().mockReturnValue(fakeXHR);
 
             channel.sendComServerRequest('GET', URL, {}, TIMEOUT_MS).catch(result => {
@@ -167,7 +164,7 @@ describe('api/box-edit/HTTPChannel', () => {
 
     describe('checkInstallStatus()', () => {
         test('should return a promise that resolves successfully when its AJAX call succeeds', async () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             const expectedResponse = {
                 running: true,
             };
@@ -179,8 +176,8 @@ describe('api/box-edit/HTTPChannel', () => {
         });
 
         test('should return a promise that rejects when its AJAX call fails', async () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
-            channel.sendComServerRequest = jest.fn().mockRejectedValue();
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
+            channel.sendComServerRequest = jest.fn().mockRejectedValue(undefined);
             const catchMock = jest.fn();
             try {
                 await channel.checkInstallStatus(1234, TIMEOUT_MS);
@@ -191,7 +188,7 @@ describe('api/box-edit/HTTPChannel', () => {
             }
         });
         test('should return a promise that rejects when its AJAX response is invalid ', async () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             const expectedResponse = {
                 running: false,
             };
@@ -213,9 +210,9 @@ describe('api/box-edit/HTTPChannel', () => {
                 [appName]: 'bar',
             };
 
-            cookies.get = jest.fn(appName).mockReturnValue(expected[appName]);
+            jest.spyOn(cookies, 'get').mockReturnValue(expected[appName]);
 
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             const result = channel.getComChannel(appName);
 
             expect(result).toEqual('bar');
@@ -224,27 +221,27 @@ describe('api/box-edit/HTTPChannel', () => {
 
     describe('setComChannel()', () => {
         test('should set the appropriate cookies and return appropriately when called and bgp-id already set', () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.getComChannel = jest.fn().mockReturnValue('foo-id');
-            cookies.set = jest.fn();
+            const setCookie = jest.spyOn(cookies, 'set').mockReturnValue(undefined);
 
             const result = channel.setComChannel('foo');
 
-            expect(cookies.set.mock.calls[0]).toContain('foo-bgp-id');
-            expect(cookies.set.mock.calls[1]).toContain('bgp-foo-id');
+            expect(setCookie.mock.calls[0]).toContain('foo-bgp-id');
+            expect(setCookie.mock.calls[1]).toContain('bgp-foo-id');
             expect(result).toEqual('bgp-foo-id');
         });
 
         test('should set the appropriate cookies and return appropriately when called and bgp-id already set', () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.getComChannel = jest.fn().mockReturnValue(undefined);
             channel.generateId = jest.fn().mockReturnValue('bar-id');
-            cookies.set = jest.fn();
+            const setCookie = jest.spyOn(cookies, 'set').mockReturnValue(undefined);
 
             const result = channel.setComChannel('foo');
 
-            expect(cookies.set.mock.calls[0]).toContain('foo-bgp-id');
-            expect(cookies.set.mock.calls[1]).toContain('bgp-bar-id');
+            expect(setCookie.mock.calls[0]).toContain('foo-bgp-id');
+            expect(setCookie.mock.calls[1]).toContain('bgp-bar-id');
             expect(result).toEqual('bgp-bar-id');
         });
     });
@@ -252,8 +249,8 @@ describe('api/box-edit/HTTPChannel', () => {
     describe('getComServerStatus()', () => {
         test('should set and return the com server installation status when called and comserver installation promise not set', () => {
             const expected = { foo: 'bar' };
-            const channel = new HTTPChannel(APP_NAME, URL);
-            channel.comServerInstallationPromise = false;
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
+            channel.comServerInstallationPromise = null;
             channel.getComServerStatusInstallationPromise = jest.fn().mockReturnValue(expected);
             const result = channel.getComServerStatus(1234);
 
@@ -262,8 +259,8 @@ describe('api/box-edit/HTTPChannel', () => {
         });
 
         test('should return comserver installation promise without reinitializing when called and it is already set', () => {
-            const expected = { foo: 'bar' };
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const expected = Promise.resolve({ foo: 'bar' });
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.comServerInstallationPromise = expected;
             channel.getComServerStatusInstallationPromise = jest.fn();
 
@@ -279,7 +276,7 @@ describe('api/box-edit/HTTPChannel', () => {
                 bar: 'baz',
             };
 
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.sendComServerRequest = jest.fn().mockResolvedValue({
                 responseText: JSON.stringify(expectedResponseText),
             });
@@ -295,7 +292,7 @@ describe('api/box-edit/HTTPChannel', () => {
                 message: 'blah',
             };
 
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.sendComServerRequest = jest.fn().mockResolvedValue({
                 responseText: JSON.stringify(expectedResponseText),
             });
@@ -311,7 +308,7 @@ describe('api/box-edit/HTTPChannel', () => {
     describe('sendCommand()', () => {
         test('should return a promise that resolves when its com server request succeeds', async () => {
             const expected = { firstName: 'greatest', lastName: 'ever' };
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.sendComServerRequest = jest.fn().mockResolvedValue({
                 responseText: JSON.stringify(expected),
             });
@@ -322,7 +319,7 @@ describe('api/box-edit/HTTPChannel', () => {
         });
 
         test('should return a promise that rejects when the com server response is not well formed', async () => {
-            const channel = new HTTPChannel(APP_NAME, URL);
+            const channel = new HTTPChannel(APP_NAME, URL, CHANNEL_NAME);
             channel.sendComServerRequest = jest.fn().mockResolvedValue({
                 responseText: 'not json',
             });
