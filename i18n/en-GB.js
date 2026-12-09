@@ -1,16 +1,11 @@
 // THIS IS A GENERATED FILE. DO NOT EDIT MANUALLY OR YOUR CHANGES WILL BE OVERWRITTEN
 export default {
     "be.api.taskGroupExceedsWarningTitle": "One or more groups cannot receive this task as a group size cannot exceed the limit of {max} assignees per group.",
-    "be.appActivity.deletePrompt": "Are you sure that you want to permanently delete this app activity?",
     "be.contentInsights.downloadGraphType": "Downloads",
     "be.contentInsights.previewGraphType": "Previews",
     "be.contentSharing.sendInvitationsError": "{count,plural,one{Failed to invite a collaborator.} other{Failed to invite {count} collaborators.}}",
     "be.contentSharing.sendInvitationsSuccess": "{count,plural,one{Successfully invited a collaborator.} other{Successfully invited {count} collaborators.}}",
     "be.contentSharing.sendInvitesError": "Could not send invitations.",
-    "be.contentSidebar.activityFeed.annotationActivityVersionUnavailable": "Version unavailable",
-    "be.contentSidebar.activityFeed.commentForm.approvalAddTask": "Add task",
-    "be.contentSidebar.activityFeed.commentForm.approvalDueDate": "Due date",
-    "be.contentSidebar.activityFeed.commmon.showOriginalMessage": "Show original",
     "be.contentSidebar.activityFeed.task.approvalTaskAnnotationIconTitle": "Approval task",
     "be.contentSidebar.activityFeed.task.generalTaskAnnotationIconTitle": "General task",
     "be.contentSidebar.activityFeed.taskNew.taskShowLessAssignees": "Show less",
