@@ -27,7 +27,7 @@ type LocationLike = {
 
 export type CommentRangeDragCreateProviderProps = {
     children: React.ReactNode;
-    /** False when audio player v2 is off or the host has no Activity feed. Listening is then a no-op. */
+    /** False unless the file is video, or audio with audio player v2, and the host has an Activity feed. Listening is then a no-op. */
     enabled: boolean;
     fileId?: string;
     getPreview?: () => PreviewHandle | null;
@@ -113,6 +113,8 @@ const CommentRangeDragCreateProvider = ({
         return pending;
     }, []);
 
+    const hasPendingDragCreate = React.useCallback((): boolean => pendingRef.current !== null, []);
+
     const publishPendingDragCreate = React.useCallback((range: PendingCommentRange) => {
         pendingRef.current = range;
         setVersion(current => current + 1);
@@ -127,8 +129,8 @@ const CommentRangeDragCreateProvider = ({
     }, []);
 
     const contextValue = React.useMemo(
-        () => ({ consumePendingDragCreate, version }),
-        [consumePendingDragCreate, version],
+        () => ({ consumePendingDragCreate, hasPendingDragCreate, version }),
+        [consumePendingDragCreate, hasPendingDragCreate, version],
     );
 
     React.useEffect(() => {

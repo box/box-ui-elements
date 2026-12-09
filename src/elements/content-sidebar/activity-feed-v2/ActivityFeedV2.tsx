@@ -408,8 +408,8 @@ const ActivityFeedV2 = ({
         timestampEndMs,
         timestampMs,
     } = useMediaTimestamp(allowMediaTimestamps, timeFormat, fps, {
+        allowRanges: isAudioPlayerV2 || isVideo,
         getViewer,
-        isAudioPlayerV2,
     });
 
     const allowCommentMarkers = isVideo || isAudioPlayerV2;

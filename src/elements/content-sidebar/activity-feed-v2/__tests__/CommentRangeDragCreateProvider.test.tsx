@@ -39,7 +39,7 @@ const createViewer = () => {
 const TimestampReadout = ({ getViewer }: { getViewer: () => ViewerHandle | null }) => {
     const { isPressed, timestampEndMs, timestampMs } = useMediaTimestamp(true, 'standard', 24, {
         getViewer,
-        isAudioPlayerV2: true,
+        allowRanges: true,
     });
     return (
         <div>

@@ -64,12 +64,11 @@ import type { ErrorContextProps, ElementsXhrError } from '../../common/types/api
 import type { WithLoggerProps } from '../../common/types/logging';
 import type { SelectorItems, User, UserMini, GroupMini, BoxItem } from '../../common/types/core';
 import type { Errors, GetProfileUrlCallback } from '../common/flowTypes';
-import type { Translations } from './flowTypes';
+import type { OnAnnotationEdit, OnAnnotationStatusChange, Translations } from './flowTypes';
 import type { FeatureConfig } from '../common/feature-checking';
 import type { WithAnnotatorContextProps } from '../common/annotator-context';
 import './ActivitySidebar.scss';
 
-import type { OnAnnotationEdit, OnAnnotationStatusChange } from './activity-feed/comment/types';
 import type { InternalSidebarNavigation, InternalSidebarNavigationHandler } from '../common/types/SidebarNavigation';
 
 type ExternalProps = {
@@ -730,6 +729,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
         } = this.props;
         const isAudioPlayerV2Enabled = isFeatureEnabled(features, 'audioPlayerV2.enabled');
         const isAudioFile = Boolean(file.extension && FILE_EXTENSIONS.audio.includes(file.extension));
+        const isVideoFile = Boolean(file.extension && FILE_EXTENSIONS.video.includes(file.extension));
         const shouldFetchReplies =
             shouldRefreshCache && activeFeedEntryId && activeFeedEntryType === FEED_ITEM_TYPE_COMMENT;
         const shouldShowAppActivity = isFeatureEnabled(features, 'activityFeed.appActivity.enabled');
@@ -750,7 +750,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
                 shouldShowTasks,
                 shouldShowVersions,
                 shouldUseEnhancedActivities: true,
-                shouldUseEnhancedTimespanComments: isAudioPlayerV2Enabled && isAudioFile,
+                shouldUseEnhancedTimespanComments: (isAudioPlayerV2Enabled && isAudioFile) || isVideoFile,
                 shouldUseUAA,
                 shouldEnableRichText,
             },

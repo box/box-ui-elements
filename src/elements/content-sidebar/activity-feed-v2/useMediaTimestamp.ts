@@ -72,9 +72,9 @@ export interface UseMediaTimestampResult {
     formattedTimestamp: string;
     isPressed: boolean;
     onPressedChange: (pressed: boolean) => void;
-    /** Unchecks the timestamp toggle. Audio also emits comment_range_draft_clear. */
+    /** Unchecks the timestamp toggle. Also emits comment_range_draft_clear when ranges are allowed. */
     clearRange: () => void;
-    /** End of the composer's selected range. Undefined until the user drags a waveform handle. */
+    /** End of the composer's selected range. Undefined until the user drags a range handle. */
     timestampEndMs?: number;
     timestampMs: number;
 }
@@ -83,6 +83,7 @@ export type PendingCommentRange = { endMs?: number; startMs: number };
 
 export type CommentRangeDragCreateContextValue = {
     consumePendingDragCreate: () => PendingCommentRange | null;
+    hasPendingDragCreate: () => boolean;
     version: number;
 };
 
@@ -90,8 +91,9 @@ export type CommentRangeDragCreateContextValue = {
 export const CommentRangeDragCreateContext = React.createContext<CommentRangeDragCreateContextValue | null>(null);
 
 export interface UseMediaTimestampOptions {
+    /** True when the viewer can draw range handles: audio player v2 or video. */
+    allowRanges?: boolean;
     getViewer?: () => ViewerHandle | null;
-    isAudioPlayerV2?: boolean;
 }
 
 export const readRangeChange = (payload: unknown): PendingCommentRange | null => {
@@ -110,8 +112,8 @@ export const readRangeChange = (payload: unknown): PendingCommentRange | null =>
  * - Pressed on while media is playing: captured value frozen until pause/seek.
  * - Pressed on while media is paused: captured value updates on pause/seek.
  * - Toggle off->on: captures current time and pauses the media if it was playing.
- * - Comment posted or viewer dismisses the draft: toggle off. Audio emits comment_range_draft_clear
- *   for a point timestamp or a range.
+ * - Comment posted or viewer dismisses the draft: toggle off. When ranges are allowed, emits
+ *   comment_range_draft_clear for a point timestamp or a range.
  * - Viewer drag create: checkbox on, reported range pinned, no comment_range_draft echo.
  *   Applied once the preview width and height stop changing, then again after the composer
  *   is focused, so a keyboard resize cannot retrigger the composer.
@@ -123,7 +125,7 @@ export const useMediaTimestamp = (
     enabled: boolean,
     timeFormat: TimeFormat,
     fps: number,
-    { getViewer, isAudioPlayerV2 = false }: UseMediaTimestampOptions = {},
+    { allowRanges = false, getViewer }: UseMediaTimestampOptions = {},
 ): UseMediaTimestampResult => {
     const [isPressed, setIsPressed] = React.useState(false);
     const [timestampMs, setTimestampMs] = React.useState(0);
@@ -131,7 +133,7 @@ export const useMediaTimestamp = (
     const dragCreateContext = React.useContext(CommentRangeDragCreateContext);
     const isLoadingRef = React.useRef(false);
 
-    const isRangeEnabled = enabled && isAudioPlayerV2;
+    const isRangeEnabled = enabled && allowRanges;
     const isRangePinnedRef = React.useRef(false);
     const [timestampEndMs, setTimestampEndMs] = React.useState<number | undefined>(undefined);
 
@@ -222,8 +224,9 @@ export const useMediaTimestamp = (
     }, []);
 
     // Consume the range only after the size settles, so a dismiss during the resize still drops it.
+    // A dismiss bumps the context version, which cancels this run and starts one that finds nothing pending.
     React.useEffect(() => {
-        if (!isRangeEnabled || !dragCreateContext) {
+        if (!isRangeEnabled || !dragCreateContext?.hasPendingDragCreate()) {
             return undefined;
         }
 
