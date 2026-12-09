@@ -8,13 +8,13 @@ import { SIDEBAR_FORCE_KEY, SIDEBAR_SELECTED_PANEL_KEY, SIDEBAR_WIDTH_KEY } from
 import LocalStore from '../../../../utils/LocalStore';
 import { FeedEntryType, ViewType } from '../../../common/types/SidebarNavigation';
 import type { SidebarNavigation, SidebarNavigationHandler } from '../../../common/types/SidebarNavigation';
-import {
-    contentSidebarNavigationHandlers,
-    fileId,
-    priorVersionId,
-    secondCommentId,
-} from '../__mocks__/ContentSidebarNavigationMocks';
+import { fileId, priorVersionId, secondCommentId } from '../../__mocks__/ContentSidebarNavigation.mock';
+import { contentSidebarNavigationHandlers } from '../__mocks__/ContentSidebarNavigationMocks';
 
+// Interaction tests of the navigation of ContentSidebar, run manually in the Interactions panel of Storybook.
+// They are not run in CI and have no screenshots: the same flows are tested in CI by
+// content-sidebar/__tests__/ContentSidebarNavigation.test.tsx.
+//
 // The stories are in two sections that share the play functions below:
 // - Router disabled: ContentSidebar with features.routerDisabled, without any React Router APIs
 // - With router: the same play functions with the router enabled, as a baseline to compare against.
@@ -236,11 +236,8 @@ export const deepLinkToComment: Story = {
 
         await expectSidebar(canvas, 'Activity');
         const comment = await canvas.findByText('The second comment on this file', {}, LOADING_TIMEOUT);
-        const thread = comment.closest('[data-thread-highlighted]');
-        expect(thread).not.toBeNull();
+        expect(comment.closest('[data-thread-highlighted]')).not.toBeNull();
         expect(canvas.getByText('The first comment on this file').closest('[data-thread-highlighted]')).toBeNull();
-        // The highlight fades out after a while, wait for it so that the screenshot does not depend on timing
-        await waitFor(() => expect(thread).not.toHaveAttribute('data-thread-highlighted'), LOADING_TIMEOUT);
         expect(getHostNavigations(args)).toEqual([]);
     },
 };
