@@ -827,7 +827,6 @@ describe('elements/content-sidebar/Sidebar', () => {
     describe('comment range drag create', () => {
         const audioFile = { ...file, extension: 'mp3' };
         const dragCreateFeatures = {
-            activityFeed: { timestampedComments: { enabled: true } },
             audioPlayerV2: { enabled: true },
         };
 
@@ -973,7 +972,7 @@ describe('elements/content-sidebar/Sidebar', () => {
 
             render(
                 getSidebar({
-                    features: { activityFeed: { timestampedComments: { enabled: true } } },
+                    features: {},
                     file: audioFile,
                     getViewer: () => viewer,
                     hasActivityFeed: true,
@@ -986,26 +985,7 @@ describe('elements/content-sidebar/Sidebar', () => {
             expect(history.push).not.toHaveBeenCalled();
         });
 
-        test('should not listen when timestamped comments are off', () => {
-            const history = { push: jest.fn(), replace: jest.fn() };
-            const { hasListener, viewer } = createViewer();
-
-            render(
-                getSidebar({
-                    features: { audioPlayerV2: { enabled: true } },
-                    file: audioFile,
-                    getViewer: () => viewer,
-                    hasActivityFeed: true,
-                    history,
-                    location: { pathname: '/details' },
-                }),
-            );
-
-            expect(hasListener('comment_range_compose')).toBe(false);
-            expect(history.push).not.toHaveBeenCalled();
-        });
-
-        test('should not listen when the file is not audio', () => {
+        test('should not listen when the file is not audio or video', () => {
             const history = { push: jest.fn(), replace: jest.fn() };
             const { hasListener, viewer } = createViewer();
 
@@ -1022,6 +1002,27 @@ describe('elements/content-sidebar/Sidebar', () => {
 
             expect(hasListener('comment_range_compose')).toBe(false);
             expect(history.push).not.toHaveBeenCalled();
+        });
+
+        test('should open activity when the viewer emits a drag create on a video file', () => {
+            const history = { push: jest.fn(), replace: jest.fn() };
+            const { emit, viewer } = createViewer();
+
+            render(
+                getSidebar({
+                    file: { ...file, extension: 'mp4' },
+                    getViewer: () => viewer,
+                    hasActivityFeed: true,
+                    history,
+                    location: { pathname: '/details' },
+                }),
+            );
+
+            act(() => {
+                emit('comment_range_compose', { endMs: 20, startMs: 10 });
+            });
+
+            expect(history.push).toHaveBeenCalledWith({ pathname: '/activity', state: { open: true } });
         });
     });
 });

@@ -1065,7 +1065,10 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 });
                 expect(onCommentCreate).toHaveBeenCalledWith('#[timestamp:8055,versionId:99] great frame', false);
                 expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
-                expect(rangeEmits()).toEqual([]);
+                expect(rangeEmits()).toEqual([
+                    ['comment_range_draft', { endMs: null, startMs: 8055 }],
+                    ['comment_range_draft_clear', undefined],
+                ]);
             } finally {
                 cleanup();
             }
@@ -1318,7 +1321,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
         };
 
         const audioFile = { extension: 'mp3', file_version: { id: '99' }, permissions: { can_comment: true } };
-        const videoFile = { extension: 'mp4', file_version: { id: '99' }, permissions: { can_comment: true } };
 
         test('should ask the viewer for handles when the audio toggle is pressed', async () => {
             const { cleanup, media } = mountAudio();
@@ -1340,31 +1342,6 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 });
 
                 expect(rangeEmits()).toEqual([['comment_range_draft', { endMs: null, startMs: 8055 }]]);
-            } finally {
-                cleanup();
-            }
-        });
-
-        test('should never ask for handles on a video file', async () => {
-            const { cleanup, media } = mountAudio();
-            const { getViewer, rangeEmits } = createRangeViewer();
-            try {
-                render(
-                    <ActivityFeedV2
-                        currentUser={mockCurrentUser}
-                        feedItems={[] as ActivityFeedV2Props['feedItems']}
-                        file={videoFile}
-                        getViewer={getViewer}
-                        isAudioPlayerV2Enabled
-                        isTimestampedCommentsEnabled
-                    />,
-                );
-                Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
-                await act(async () => {
-                    lastEditorProps.videoTimestamp?.onPressedChange(true);
-                });
-
-                expect(rangeEmits()).toEqual([]);
             } finally {
                 cleanup();
             }
@@ -1617,10 +1594,138 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                 cleanup();
             }
         });
+    });
 
-        test('should ignore a viewer drag create on a video file', async () => {
-            const { cleanup } = mountAudio();
-            const { dragCreate, getViewer } = createRangeViewer();
+    describe('video comment ranges', () => {
+        const mountVideoElement = (currentTime: number = 0) => {
+            const container = document.createElement('div');
+            container.className = 'bp-media-container';
+            const media = document.createElement('video');
+            Object.defineProperty(media, 'currentTime', { configurable: true, value: currentTime, writable: true });
+            Object.defineProperty(media, 'paused', { configurable: true, value: true, writable: true });
+            media.pause = jest.fn();
+            container.appendChild(media);
+            document.body.appendChild(container);
+            return { cleanup: () => container.remove(), media };
+        };
+
+        const videoFile = { extension: 'mp4', file_version: { id: '99' }, permissions: { can_comment: true } };
+
+        test('should ask the viewer for handles when the video toggle is pressed', async () => {
+            const { cleanup, media } = mountVideoElement();
+            const { getViewer, rangeEmits } = createRangeViewer();
+            try {
+                render(
+                    <ActivityFeedV2
+                        currentUser={mockCurrentUser}
+                        feedItems={[] as ActivityFeedV2Props['feedItems']}
+                        file={videoFile}
+                        getViewer={getViewer}
+                        isTimestampedCommentsEnabled
+                    />,
+                );
+                Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
+                await act(async () => {
+                    lastEditorProps.videoTimestamp?.onPressedChange(true);
+                });
+
+                expect(rangeEmits()).toEqual([['comment_range_draft', { endMs: null, startMs: 8055 }]]);
+            } finally {
+                cleanup();
+            }
+        });
+
+        test('should not pass videoTimestamp for video when isTimestampedCommentsEnabled is false', () => {
+            const { cleanup } = mountVideoElement();
+            try {
+                render(
+                    <ActivityFeedV2
+                        currentUser={mockCurrentUser}
+                        feedItems={[] as ActivityFeedV2Props['feedItems']}
+                        file={videoFile}
+                    />,
+                );
+                expect(lastEditorProps.videoTimestamp).toBeUndefined();
+            } finally {
+                cleanup();
+            }
+        });
+
+        test('should post range markup after a handle drag commits', async () => {
+            const { cleanup, media } = mountVideoElement();
+            const { commitDrag, getViewer, rangeEmits } = createRangeViewer();
+            mockSerializeMentionMarkup.mockReturnValue({ hasMention: false, text: 'great shot' });
+            const onCommentCreate = jest.fn();
+            try {
+                render(
+                    <ActivityFeedV2
+                        currentUser={mockCurrentUser}
+                        feedItems={[] as ActivityFeedV2Props['feedItems']}
+                        file={videoFile}
+                        getViewer={getViewer}
+                        isTimestampedCommentsEnabled
+                        onCommentCreate={onCommentCreate}
+                    />,
+                );
+                Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
+                await act(async () => {
+                    lastEditorProps.videoTimestamp?.onPressedChange(true);
+                });
+                await act(async () => {
+                    commitDrag({ endMs: 12000, startMs: 8055 });
+                });
+                expect(lastEditorProps.videoTimestamp?.formattedTimestamp).toBe('0:08 \u2013 0:12');
+
+                await act(async () => {
+                    await lastEditorProps.onPost?.({ type: 'doc', content: [] });
+                });
+
+                expect(onCommentCreate).toHaveBeenCalledWith(
+                    '#[timestamp:8055,endTimestamp:12000,versionId:99] great shot',
+                    false,
+                );
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
+                expect(rangeEmits().pop()).toEqual(['comment_range_draft_clear', undefined]);
+            } finally {
+                cleanup();
+            }
+        });
+
+        test('should uncheck the timestamp toggle when the viewer dismisses the draft', async () => {
+            const { cleanup, media } = mountVideoElement();
+            const { commitDrag, dismissDraft, getViewer } = createRangeViewer();
+            try {
+                render(
+                    <ActivityFeedV2
+                        currentUser={mockCurrentUser}
+                        feedItems={[] as ActivityFeedV2Props['feedItems']}
+                        file={videoFile}
+                        getViewer={getViewer}
+                        isTimestampedCommentsEnabled
+                    />,
+                );
+                Object.defineProperty(media, 'currentTime', { configurable: true, value: 8.055, writable: true });
+                await act(async () => {
+                    lastEditorProps.videoTimestamp?.onPressedChange(true);
+                });
+                await act(async () => {
+                    commitDrag({ endMs: 12000, startMs: 8055 });
+                });
+                await act(async () => {
+                    dismissDraft();
+                });
+
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
+            } finally {
+                cleanup();
+            }
+        });
+
+        test('should check the toggle and post range markup after a viewer drag create', async () => {
+            const { cleanup } = mountVideoElement();
+            const { dragCreate, getViewer, rangeEmits } = createRangeViewer();
+            mockSerializeMentionMarkup.mockReturnValue({ hasMention: false, text: 'great shot' });
+            const onCommentCreate = jest.fn();
             try {
                 render(
                     <CommentRangeDragCreateProvider enabled getViewer={getViewer}>
@@ -1629,19 +1734,86 @@ describe('elements/content-sidebar/activity-feed-v2/ActivityFeedV2', () => {
                             feedItems={[] as ActivityFeedV2Props['feedItems']}
                             file={videoFile}
                             getViewer={getViewer}
-                            isAudioPlayerV2Enabled
+                            isTimestampedCommentsEnabled
+                            onCommentCreate={onCommentCreate}
+                        />
+                    </CommentRangeDragCreateProvider>,
+                );
+                const focus = jest.spyOn(screen.getByTestId('activity-feed-composer'), 'focus');
+
+                letPreviewSizeSettle(() => {
+                    dragCreate({ endMs: 5000, startMs: 1000 });
+                });
+
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(true);
+                expect(lastEditorProps.videoTimestamp?.formattedTimestamp).toBe('0:01 \u2013 0:05');
+                expect(rangeEmits()).toEqual([]);
+                expect(focus).toHaveBeenCalled();
+
+                await act(async () => {
+                    await lastEditorProps.onPost?.({ type: 'doc', content: [] });
+                });
+
+                expect(onCommentCreate).toHaveBeenCalledWith(
+                    '#[timestamp:1000,endTimestamp:5000,versionId:99] great shot',
+                    false,
+                );
+            } finally {
+                cleanup();
+            }
+        });
+
+        test('should not focus the editor when Activity opens without a pending drag create', () => {
+            const { cleanup } = mountVideoElement();
+            const { getViewer } = createRangeViewer();
+            const focus = jest.spyOn(HTMLElement.prototype, 'focus');
+            try {
+                letPreviewSizeSettle(() => {
+                    render(
+                        <CommentRangeDragCreateProvider enabled getViewer={getViewer}>
+                            <ActivityFeedV2
+                                currentUser={mockCurrentUser}
+                                feedItems={[] as ActivityFeedV2Props['feedItems']}
+                                file={videoFile}
+                                getViewer={getViewer}
+                                isTimestampedCommentsEnabled
+                            />
+                        </CommentRangeDragCreateProvider>,
+                    );
+                });
+
+                expect(focus).not.toHaveBeenCalled();
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
+            } finally {
+                focus.mockRestore();
+                cleanup();
+            }
+        });
+
+        test('should not focus the editor when the viewer dismisses a drag create before it is applied', () => {
+            const { cleanup } = mountVideoElement();
+            const { dismissDraft, dragCreate, getViewer } = createRangeViewer();
+            try {
+                render(
+                    <CommentRangeDragCreateProvider enabled getViewer={getViewer}>
+                        <ActivityFeedV2
+                            currentUser={mockCurrentUser}
+                            feedItems={[] as ActivityFeedV2Props['feedItems']}
+                            file={videoFile}
+                            getViewer={getViewer}
                             isTimestampedCommentsEnabled
                         />
                     </CommentRangeDragCreateProvider>,
                 );
                 const focus = jest.spyOn(screen.getByTestId('activity-feed-composer'), 'focus');
 
-                await act(async () => {
+                letPreviewSizeSettle(() => {
                     dragCreate({ endMs: 5000, startMs: 1000 });
+                    dismissDraft();
                 });
 
-                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
                 expect(focus).not.toHaveBeenCalled();
+                expect(lastEditorProps.videoTimestamp?.isPressed).toBe(false);
             } finally {
                 cleanup();
             }

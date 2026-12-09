@@ -729,6 +729,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
         } = this.props;
         const isAudioPlayerV2Enabled = isFeatureEnabled(features, 'audioPlayerV2.enabled');
         const isAudioFile = Boolean(file.extension && FILE_EXTENSIONS.audio.includes(file.extension));
+        const isVideoFile = Boolean(file.extension && FILE_EXTENSIONS.video.includes(file.extension));
         const shouldFetchReplies =
             shouldRefreshCache && activeFeedEntryId && activeFeedEntryType === FEED_ITEM_TYPE_COMMENT;
         const shouldShowAppActivity = isFeatureEnabled(features, 'activityFeed.appActivity.enabled');
@@ -749,7 +750,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
                 shouldShowTasks,
                 shouldShowVersions,
                 shouldUseEnhancedActivities: true,
-                shouldUseEnhancedTimespanComments: isAudioPlayerV2Enabled && isAudioFile,
+                shouldUseEnhancedTimespanComments: (isAudioPlayerV2Enabled && isAudioFile) || isVideoFile,
                 shouldUseUAA,
                 shouldEnableRichText,
             },

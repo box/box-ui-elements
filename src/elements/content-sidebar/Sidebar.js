@@ -510,11 +510,10 @@ class SidebarRouter extends React.Component<Props, State> {
 
         const routerDisabled =
             Boolean(activitySidebarProps?.routerDisabled) || isFeatureEnabled(features, 'routerDisabled.value');
-        const commentRangeDragCreateEnabled =
-            Boolean(hasActivityFeed) &&
-            FILE_EXTENSIONS.audio.includes(file?.extension) &&
-            isFeatureEnabled(features, 'audioPlayerV2.enabled') &&
-            isFeatureEnabled(features, 'activityFeed.timestampedComments.enabled');
+        const isAudioPlayerV2 =
+            FILE_EXTENSIONS.audio.includes(file?.extension) && isFeatureEnabled(features, 'audioPlayerV2.enabled');
+        const isVideo = FILE_EXTENSIONS.video.includes(file?.extension);
+        const commentRangeDragCreateEnabled = Boolean(hasActivityFeed) && (isAudioPlayerV2 || isVideo);
 
         const styleClassName = classNames('be bcs', className, {
             'bcs-is-open': isOpen,
@@ -1060,11 +1059,10 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
         const shouldApplyInlineWidth = isResizable && isOpen && width != null;
         const inlineStyle = shouldApplyInlineWidth ? { width: currentWidth, maxWidth: currentWidth } : undefined;
 
-        const commentRangeDragCreateEnabled =
-            Boolean(hasActivityFeed) &&
-            FILE_EXTENSIONS.audio.includes(file?.extension) &&
-            isFeatureEnabled(features, 'audioPlayerV2.enabled') &&
-            isFeatureEnabled(features, 'activityFeed.timestampedComments.enabled');
+        const isAudioPlayerV2 =
+            FILE_EXTENSIONS.audio.includes(file?.extension) && isFeatureEnabled(features, 'audioPlayerV2.enabled');
+        const isVideo = FILE_EXTENSIONS.video.includes(file?.extension);
+        const commentRangeDragCreateEnabled = Boolean(hasActivityFeed) && (isAudioPlayerV2 || isVideo);
 
         const styleClassName = classNames('be bcs', className, {
             'bcs-is-open': isOpen,

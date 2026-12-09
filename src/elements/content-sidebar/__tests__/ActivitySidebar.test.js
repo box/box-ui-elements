@@ -824,10 +824,10 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             );
         });
 
-        test('should not request timespan comments for a non-audio file when audioPlayerV2 is enabled', () => {
-            const videoFile = { ...file, extension: 'mp4' };
+        test('should not request timespan comments for a non-media file when audioPlayerV2 is enabled', () => {
+            const documentFile = { ...file, extension: 'pdf' };
             wrapper = getWrapper({
-                file: videoFile,
+                file: documentFile,
                 features: {
                     audioPlayerV2: { enabled: true },
                 },
@@ -836,7 +836,45 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             instance.fetchFeedItems();
 
             expect(feedAPI.feedItems).toHaveBeenCalledWith(
+                documentFile,
+                false,
+                instance.fetchFeedItemsSuccessCallback,
+                instance.fetchFeedItemsErrorCallback,
+                instance.errorCallback,
+                expect.objectContaining({
+                    shouldUseEnhancedActivities: true,
+                    shouldUseEnhancedTimespanComments: false,
+                }),
+            );
+        });
+
+        test('should request timespan comments for a video file', () => {
+            const videoFile = { ...file, extension: 'mp4' };
+            wrapper = getWrapper({ file: videoFile });
+            instance = wrapper.instance();
+            instance.fetchFeedItems();
+
+            expect(feedAPI.feedItems).toHaveBeenCalledWith(
                 videoFile,
+                false,
+                instance.fetchFeedItemsSuccessCallback,
+                instance.fetchFeedItemsErrorCallback,
+                instance.errorCallback,
+                expect.objectContaining({
+                    shouldUseEnhancedActivities: true,
+                    shouldUseEnhancedTimespanComments: true,
+                }),
+            );
+        });
+
+        test('should not request timespan comments for an audio file when audioPlayerV2 is off', () => {
+            const audioFile = { ...file, extension: 'mp3' };
+            wrapper = getWrapper({ file: audioFile });
+            instance = wrapper.instance();
+            instance.fetchFeedItems();
+
+            expect(feedAPI.feedItems).toHaveBeenCalledWith(
+                audioFile,
                 false,
                 instance.fetchFeedItemsSuccessCallback,
                 instance.fetchFeedItemsErrorCallback,
