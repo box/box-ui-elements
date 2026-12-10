@@ -423,6 +423,29 @@ describe('api/Feed', () => {
             expect(cache.set).toHaveBeenCalledWith(cacheKey, expect.objectContaining({ items: [saved] }));
         });
 
+        test('does not share identities between annotations and comments with the same ID', () => {
+            cache.get.mockReturnValue({
+                items: [
+                    { type: FEED_ITEM_TYPE_ANNOTATION, id: '1', clientId: 'pending-annotation' },
+                    { type: FEED_ITEM_TYPE_COMMENT, id: '1', clientId: 'pending-comment' },
+                ],
+            });
+            expect(
+                feed.setCachedItems('file', [
+                    { type: FEED_ITEM_TYPE_ANNOTATION, id: '1' },
+                    { type: FEED_ITEM_TYPE_COMMENT, id: '1' },
+                ]),
+            ).toEqual([
+                { type: FEED_ITEM_TYPE_ANNOTATION, id: '1', clientId: 'pending-annotation' },
+                { type: FEED_ITEM_TYPE_COMMENT, id: '1', clientId: 'pending-comment' },
+            ]);
+        });
+
+        test('preserves references when no reply identity needs restoring', () => {
+            const item = { type: FEED_ITEM_TYPE_COMMENT, id: 'saved', replies: [{ id: 'reply' }] };
+            expect(feed.setCachedItems('file', [item])[0]).toBe(item);
+        });
+
         test('should set the cached items', () => {
             const id = '1';
             feed.setCachedItems(id, feedItems);
@@ -870,6 +893,19 @@ describe('api/Feed', () => {
         test('should throw if no file permissions', () => {
             expect(() => feed.fetchReplies({ id: '1234' })).toThrow(fileError);
         });
+
+        test.each([FEED_ITEM_TYPE_COMMENT, FEED_ITEM_TYPE_ANNOTATION])(
+            'returns cached presentation identities when fetching replies for a %s',
+            parentType => {
+                const cachedReplies = mockReplies.map(reply => ({ ...reply, clientId: `pending-${reply.id}` }));
+                feed.updateFeedItem.mockReturnValue([{ id: 'parent', type: parentType, replies: cachedReplies }]);
+                const successCallback = jest.fn();
+
+                feed.fetchReplies(file, 'parent', parentType, successCallback, jest.fn());
+
+                expect(successCallback).toHaveBeenCalledWith(cachedReplies);
+            },
+        );
 
         test('should call the threaded comments api and call passed successCallback if itemType is comment', () => {
             const commentId = '123';
@@ -1828,7 +1864,7 @@ describe('api/Feed', () => {
         };
 
         beforeEach(() => {
-            feed.setCachedItems = jest.fn();
+            feed.setCachedItems = jest.fn((fileId, items) => items);
             feed.getCachedItems = jest.fn().mockReturnValue({
                 errors: [],
                 items: feedItems,
@@ -1845,6 +1881,13 @@ describe('api/Feed', () => {
             const updatedFeedItems = feed.updateFeedItem(updates, id);
             expect(updatedFeedItems).not.toBeNull();
             expect(feed.setCachedItems).toBeCalledWith(file.id, updatedFeedItems);
+        });
+
+        test('returns the normalized cached items to its caller', () => {
+            feed.file = file;
+            const normalized = [{ id, clientId: 'pending' }];
+            feed.setCachedItems.mockReturnValue(normalized);
+            expect(feed.updateFeedItem(updates, id)).toBe(normalized);
         });
     });
 

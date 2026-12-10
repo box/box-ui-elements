@@ -562,17 +562,23 @@ class Feed extends Base {
         // API IDs remain untouched for mutations and deep links.
         const previousItems = cache.get(cacheKey)?.items ?? [];
         const clientIds = new Map();
+        const identityKey = item => `${item.type || FEED_ITEM_TYPE_COMMENT}:${item.id}`;
         previousItems.forEach(item => {
-            if (item.clientId) clientIds.set(item.id, item.clientId);
+            if (item.clientId) clientIds.set(identityKey(item), item.clientId);
             (item.replies ?? []).forEach(reply => {
-                if (reply.clientId) clientIds.set(reply.id, reply.clientId);
+                if (reply.clientId) clientIds.set(identityKey(reply), reply.clientId);
             });
         });
         const preserveClientId = item =>
-            !item.clientId && clientIds.has(item.id) ? { ...item, clientId: clientIds.get(item.id) } : item;
+            !item.clientId && clientIds.has(identityKey(item))
+                ? { ...item, clientId: clientIds.get(identityKey(item)) }
+                : item;
         const nextItems = items.map(item => {
             const preserved = preserveClientId(item);
-            return item.replies ? { ...preserved, replies: item.replies.map(preserveClientId) } : preserved;
+            const replies = item.replies?.map(preserveClientId);
+            return replies?.some((reply, index) => reply !== item.replies[index])
+                ? { ...preserved, replies }
+                : preserved;
         });
         cache.set(cacheKey, { errors: this.errors, items: nextItems });
         return nextItems;
@@ -902,11 +908,14 @@ class Feed extends Base {
         this.updateFeedItem({ isRepliesLoading: true }, commentFeedItemId);
 
         const successCallbackFn = ({ entries }: ThreadedCommentsType) => {
-            this.updateFeedItem(
+            const updatedItems = this.updateFeedItem(
                 { isRepliesLoading: false, replies: entries, total_reply_count: entries.length },
                 commentFeedItemId,
             );
-            successCallback(entries);
+            const updatedParent = updatedItems?.find(
+                item => item.id === commentFeedItemId && item.type === commentFeedItemType,
+            );
+            successCallback(updatedParent?.replies ?? entries);
         };
         const errorCallbackFn = (error: ErrorResponseData, code: string) => {
             this.fetchRepliesErrorCallback(error, code, commentFeedItemId);
@@ -1949,8 +1958,7 @@ class Feed extends Base {
                 return item;
             });
 
-            this.setCachedItems(this.file.id, updatedFeedItems);
-            return updatedFeedItems;
+            return this.setCachedItems(this.file.id, updatedFeedItems);
         }
 
         return null;

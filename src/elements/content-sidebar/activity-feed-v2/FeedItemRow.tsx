@@ -220,7 +220,7 @@ const FeedItemRow = ({
                     : item.annotationTarget;
             return (
                 <ActivityFeed.List.ThreadedAnnotation
-                    key={'renderKey' in item ? item.renderKey ?? item.id : item.id}
+                    key={item.renderKey ?? item.id}
                     annotationTarget={commentAnnotationTarget}
                     isAnnotations={false}
                     isEditDisabled={isDisabled || item.isResolved}
@@ -292,7 +292,7 @@ const FeedItemRow = ({
                     : badgeTarget;
             return (
                 <ActivityFeed.List.ThreadedAnnotation
-                    key={'renderKey' in item ? item.renderKey ?? item.id : item.id}
+                    key={item.renderKey ?? item.id}
                     annotationTarget={annotationBadgeTarget}
                     isAnnotations={false}
                     isEditDisabled={isDisabled || item.isResolved}
