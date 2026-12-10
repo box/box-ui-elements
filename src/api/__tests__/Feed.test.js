@@ -415,13 +415,20 @@ describe('api/Feed', () => {
             feed.getCacheKey = jest.fn().mockReturnValue(cacheKey);
         });
 
-        test('retains local row identities after pending replies and comments are saved and refreshed', () => {
-            const fileId = 'file';
-            const saved = { id: 'saved', clientId: 'pending', replies: [{ id: 'reply', clientId: 'pending-reply' }] };
-            cache.get.mockReturnValue({ items: [saved] });
-            feed.setCachedItems(fileId, [{ id: 'saved', replies: [{ id: 'reply' }] }]);
-            expect(cache.set).toHaveBeenCalledWith(cacheKey, expect.objectContaining({ items: [saved] }));
-        });
+        test.each([FEED_ITEM_TYPE_COMMENT, FEED_ITEM_TYPE_ANNOTATION])(
+            'retains local row identities after a %s and its replies are saved and refreshed',
+            type => {
+                const saved = {
+                    type,
+                    id: 'saved',
+                    clientId: 'pending',
+                    replies: [{ id: 'reply', clientId: 'pending-reply' }],
+                };
+                cache.get.mockReturnValue({ items: [saved] });
+                feed.setCachedItems('file', [{ type, id: 'saved', replies: [{ id: 'reply' }] }]);
+                expect(cache.set).toHaveBeenCalledWith(cacheKey, expect.objectContaining({ items: [saved] }));
+            },
+        );
 
         test('does not share identities between annotations and comments with the same ID', () => {
             cache.get.mockReturnValue({
