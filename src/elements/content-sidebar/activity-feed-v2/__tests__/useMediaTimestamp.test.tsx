@@ -42,17 +42,17 @@ const TestHarness = ({
     enabled,
     fps = 24,
     getViewer,
-    isAudioPlayerV2 = false,
+    allowRanges = false,
     timeFormat = 'standard',
 }: {
     enabled: boolean;
     fps?: number;
     getViewer?: () => ViewerHandle | null;
-    isAudioPlayerV2?: boolean;
+    allowRanges?: boolean;
     timeFormat?: TimeFormat;
 }) => {
     const { clearRange, formattedTimestamp, isPressed, onPressedChange, timestampEndMs, timestampMs } =
-        useMediaTimestamp(enabled, timeFormat, fps, { getViewer, isAudioPlayerV2 });
+        useMediaTimestamp(enabled, timeFormat, fps, { getViewer, allowRanges });
     return (
         <div>
             <span data-testid="timestamp">{formattedTimestamp}</span>
@@ -504,9 +504,7 @@ describe('useMediaTimestamp range selection', () => {
         const audio = createMediaElement('audio', currentTime);
         const cleanup = mountMediaInDom(audio);
         const harness = createViewer();
-        const view = render(
-            <TestHarness enabled getViewer={harness.getViewer} isAudioPlayerV2 timeFormat={timeFormat} />,
-        );
+        const view = render(<TestHarness enabled getViewer={harness.getViewer} allowRanges timeFormat={timeFormat} />);
         return { audio, cleanup, ...harness, ...view };
     };
 
@@ -850,7 +848,7 @@ describe('useMediaTimestamp range selection', () => {
         const harness = createViewer();
         let isPreviewLoaded = false;
         try {
-            render(<TestHarness enabled getViewer={() => (isPreviewLoaded ? harness.viewer : null)} isAudioPlayerV2 />);
+            render(<TestHarness enabled getViewer={() => (isPreviewLoaded ? harness.viewer : null)} allowRanges />);
             expect(harness.hasListener('comment_range_draft_change')).toBe(false);
             expect(harness.hasListener('comment_range_draft_dismiss')).toBe(false);
 
@@ -874,7 +872,7 @@ describe('useMediaTimestamp range selection', () => {
         const harness = createViewer();
         const getViewer = jest.fn(() => harness.viewer);
         try {
-            render(<TestHarness enabled getViewer={getViewer} isAudioPlayerV2 />);
+            render(<TestHarness enabled getViewer={getViewer} allowRanges />);
             expect(getViewer).toHaveBeenCalledTimes(1);
 
             act(() => jest.advanceTimersByTime(5000));

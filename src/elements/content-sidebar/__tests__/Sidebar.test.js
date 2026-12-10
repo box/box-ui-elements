@@ -415,6 +415,89 @@ describe('elements/content-sidebar/Sidebar', () => {
             expect(SidebarNav).not.toHaveBeenCalled();
         });
 
+        describe('loading', () => {
+            const renderOpenSidebar = props => {
+                LocalStore.mockImplementationOnce(() => ({ getItem: jest.fn(() => null), setItem: jest.fn() }));
+                return render(getSidebar({ hasNav: true, isDefaultOpen: true, ...props }));
+            };
+
+            beforeEach(() => {
+                SidebarNav.mockClear();
+                mockSidebarPanels.mockClear();
+            });
+
+            test('should keep SidebarNav and show the panel title from the path in place of SidebarPanels', () => {
+                renderOpenSidebar({ isLoading: true, location: { pathname: '/details' } });
+
+                expect(SidebarNav).toHaveBeenCalled();
+                expect(mockSidebarPanels).not.toHaveBeenCalled();
+                expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content-loading')).not.toBeInTheDocument();
+            });
+
+            test('should show only the loading indicator, without a header, for the activity feed', () => {
+                renderOpenSidebar({ isLoading: true, location: { pathname: '/activity' } });
+
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+
+            test('should show the title of the last panel when the path was reset on file change', () => {
+                const { rerender } = renderOpenSidebar({ location: { pathname: '/' } });
+                act(() => {
+                    getSidebarPanelsProps().onPanelChange('metadata', true);
+                });
+
+                rerender(
+                    getSidebar({ hasNav: true, isDefaultOpen: true, isLoading: true, location: { pathname: '/' } }),
+                );
+
+                expect(screen.getByRole('heading', { name: 'Metadata' })).toBeInTheDocument();
+            });
+
+            test.each(['/boxai', '/custom-panel'])(
+                'should show only the loading indicator, without a header, on panel path %s that has no title text',
+                pathname => {
+                    renderOpenSidebar({ isLoading: true, location: { pathname } });
+
+                    expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                    expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+                },
+            );
+
+            test('should show only the loading indicator, without a header, on a Version History path', () => {
+                renderOpenSidebar({ isLoading: true, location: { pathname: '/details/versions/123' } });
+
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+                expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+            });
+
+            test.each([true, false])(
+                'should render no loading indicator when the sidebar is closed and hasNav is %s',
+                hasNav => {
+                    render(getSidebar({ hasNav, isDefaultOpen: false, isLoading: true }));
+
+                    expect(mockSidebarPanels).not.toHaveBeenCalled();
+                    expect(screen.queryByTestId('bcs-content-loading')).not.toBeInTheDocument();
+                    expect(screen.queryByTestId('bcs-content')).not.toBeInTheDocument();
+                },
+            );
+
+            test('should show the panel title without SidebarNav when hasNav is false', () => {
+                renderOpenSidebar({ hasNav: false, isLoading: true, location: { pathname: '/details' } });
+
+                expect(SidebarNav).not.toHaveBeenCalled();
+                expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+            });
+
+            test('should show only the loading indicator without SidebarNav when hasNav is false', () => {
+                renderOpenSidebar({ hasNav: false, isLoading: true, location: { pathname: '/activity' } });
+
+                expect(SidebarNav).not.toHaveBeenCalled();
+                expect(screen.getByTestId('bcs-content-loading')).toBeInTheDocument();
+            });
+        });
+
         describe('SidebarPanels', () => {
             const mockGetItem = jest.fn();
 
@@ -744,7 +827,6 @@ describe('elements/content-sidebar/Sidebar', () => {
     describe('comment range drag create', () => {
         const audioFile = { ...file, extension: 'mp3' };
         const dragCreateFeatures = {
-            activityFeed: { timestampedComments: { enabled: true } },
             audioPlayerV2: { enabled: true },
         };
 
@@ -890,7 +972,7 @@ describe('elements/content-sidebar/Sidebar', () => {
 
             render(
                 getSidebar({
-                    features: { activityFeed: { timestampedComments: { enabled: true } } },
+                    features: {},
                     file: audioFile,
                     getViewer: () => viewer,
                     hasActivityFeed: true,
@@ -903,26 +985,7 @@ describe('elements/content-sidebar/Sidebar', () => {
             expect(history.push).not.toHaveBeenCalled();
         });
 
-        test('should not listen when timestamped comments are off', () => {
-            const history = { push: jest.fn(), replace: jest.fn() };
-            const { hasListener, viewer } = createViewer();
-
-            render(
-                getSidebar({
-                    features: { audioPlayerV2: { enabled: true } },
-                    file: audioFile,
-                    getViewer: () => viewer,
-                    hasActivityFeed: true,
-                    history,
-                    location: { pathname: '/details' },
-                }),
-            );
-
-            expect(hasListener('comment_range_compose')).toBe(false);
-            expect(history.push).not.toHaveBeenCalled();
-        });
-
-        test('should not listen when the file is not audio', () => {
+        test('should not listen when the file is not audio or video', () => {
             const history = { push: jest.fn(), replace: jest.fn() };
             const { hasListener, viewer } = createViewer();
 
@@ -939,6 +1002,27 @@ describe('elements/content-sidebar/Sidebar', () => {
 
             expect(hasListener('comment_range_compose')).toBe(false);
             expect(history.push).not.toHaveBeenCalled();
+        });
+
+        test('should open activity when the viewer emits a drag create on a video file', () => {
+            const history = { push: jest.fn(), replace: jest.fn() };
+            const { emit, viewer } = createViewer();
+
+            render(
+                getSidebar({
+                    file: { ...file, extension: 'mp4' },
+                    getViewer: () => viewer,
+                    hasActivityFeed: true,
+                    history,
+                    location: { pathname: '/details' },
+                }),
+            );
+
+            act(() => {
+                emit('comment_range_compose', { endMs: 20, startMs: 10 });
+            });
+
+            expect(history.push).toHaveBeenCalledWith({ pathname: '/activity', state: { open: true } });
         });
     });
 });
