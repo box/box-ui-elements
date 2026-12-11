@@ -211,6 +211,54 @@ describe('elements/content-sidebar/ContentSidebar', () => {
         });
     });
 
+    describe('metadata editors across file changes', () => {
+        test('should reset metadataEditors when a different file loads', () => {
+            const wrapper = getWrapper();
+            const instance = wrapper.instance();
+            instance.fetchMetadata = jest.fn();
+
+            act(() => {
+                wrapper.setState({ file, metadataEditors: ['editors'] });
+            });
+            act(() => {
+                instance.fetchFileSuccessCallback({ id: 'OTHER_FILE' });
+            });
+            expect(wrapper.state('metadataEditors')).toBeUndefined();
+
+            act(() => {
+                wrapper.setState({ metadataEditors: ['editors'] });
+            });
+            act(() => {
+                instance.fetchFileSuccessCallback({ id: 'OTHER_FILE', name: 'refreshed' });
+            });
+            expect(wrapper.state('metadataEditors')).toEqual(['editors']);
+        });
+
+        test('should ignore a late metadata response for a file that is no longer shown', () => {
+            let onSuccess;
+            const getMetadata = jest.fn((fileArg, successCb) => {
+                onSuccess = successCb;
+            });
+            const wrapper = getWrapper({ metadataSidebarProps: { isFeatureEnabled: false } });
+            const instance = wrapper.instance();
+            instance.api = { getMetadataAPI: jest.fn().mockReturnValue({ getMetadata }) };
+            SidebarUtils.canHaveMetadataSidebar = jest.fn().mockReturnValue(true);
+
+            act(() => {
+                wrapper.setState({ file });
+            });
+            instance.fetchMetadata();
+            act(() => {
+                wrapper.setState({ file: { id: 'OTHER_FILE' } });
+            });
+            act(() => {
+                onSuccess({ editors: ['stale'] });
+            });
+
+            expect(wrapper.state('metadataEditors')).toBeUndefined();
+        });
+    });
+
     describe('fetchMetadata()', () => {
         let wrapper;
         let instance;
@@ -234,7 +282,7 @@ describe('elements/content-sidebar/ContentSidebar', () => {
 
             expect(SidebarUtils.canHaveMetadataSidebar).toBeCalledWith(instance.props);
             expect(getMetadataAPI).toBeCalledWith(false);
-            expect(getMetadata).toBeCalledWith(file, instance.fetchMetadataSuccessCallback, noop, false);
+            expect(getMetadata).toBeCalledWith(file, expect.any(Function), noop, false);
         });
 
         test('should not fetch metadata if the feature is enabled', () => {
