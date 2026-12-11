@@ -180,6 +180,38 @@ describe('elements/content-sidebar/SidebarNav', () => {
         expect(cancelActivityEditorFocusMock).toHaveBeenCalledTimes(1);
     });
 
+    describe('when the file changes', () => {
+        const renderWithFileId = fileId => (
+            <MemoryRouter initialEntries={['/']}>
+                <FeatureProvider features={{}}>
+                    <SidebarNav customSidebarPanels={[]} fileId={fileId} hasActivity />
+                </FeatureProvider>
+            </MemoryRouter>
+        );
+
+        test('should cancel a pending activity editor focus', async () => {
+            const user = userEvent();
+            const { rerender } = render(renderWithFileId('1'));
+
+            await user.click(screen.getByTestId('sidebaractivity'));
+            expect(cancelActivityEditorFocusMock).not.toHaveBeenCalled();
+
+            rerender(renderWithFileId('2'));
+
+            expect(cancelActivityEditorFocusMock).toHaveBeenCalledTimes(1);
+        });
+
+        test('should not cancel the activity editor focus when the file stays the same', async () => {
+            const user = userEvent();
+            const { rerender } = render(renderWithFileId('1'));
+
+            await user.click(screen.getByTestId('sidebaractivity'));
+            rerender(renderWithFileId('1'));
+
+            expect(cancelActivityEditorFocusMock).not.toHaveBeenCalled();
+        });
+    });
+
     test('should have multiple tabs', () => {
         renderSidebarNav({
             path: '/activity',

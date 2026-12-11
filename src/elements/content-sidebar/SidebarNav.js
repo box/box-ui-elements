@@ -182,6 +182,9 @@ const SidebarNav = ({
     const { focusPrompt } = usePromptFocus('.be.bcs');
     const { cancelActivityEditorFocus, focusActivityEditor } = useActivityEditorFocus(`#${elementId}`);
 
+    // SidebarNav can stay mounted across files, so a focus requested on one file must not land on the next file's editor
+    React.useEffect(() => cancelActivityEditorFocus, [cancelActivityEditorFocus, fileId]);
+
     const handleSidebarNavButtonClick = (sidebarview: string) => {
         onPanelChange(sidebarview, false);
 
