@@ -558,10 +558,41 @@ class Feed extends Base {
     setCachedItems(id: string, items: FeedItems) {
         const cache = this.getCache();
         const cacheKey = this.getCacheKey(id);
-        cache.set(cacheKey, {
-            errors: this.errors,
-            items,
+        // Keep presentation identity after saving and on subsequent server refreshes.
+        // API IDs remain untouched for mutations and deep links.
+        const previousItems = cache.get(cacheKey)?.items ?? [];
+        const clientIds: Map<string, string> = new Map();
+        const identityKey = (item: { +id: string, +type?: string }): string =>
+            `${item.type || FEED_ITEM_TYPE_COMMENT}:${item.id}`;
+        previousItems.forEach(item => {
+            if (item.clientId) clientIds.set(identityKey(item), item.clientId);
+            (item.replies ?? []).forEach(reply => {
+                if (reply.clientId) clientIds.set(identityKey(reply), reply.clientId);
+            });
         });
+        const preserveClientId = <T: { +id: string, +type?: string, clientId?: string }>(item: T): T =>
+            !item.clientId && clientIds.has(identityKey(item))
+                ? { ...item, clientId: clientIds.get(identityKey(item)) }
+                : item;
+        const preserveReplies = <T: { replies?: Array<Comment> }>(item: T): T => {
+            const originalReplies = item.replies;
+            const replies = originalReplies && originalReplies.map(reply => preserveClientId<Comment>(reply));
+            if (replies && originalReplies && replies.some((reply, index) => reply !== originalReplies[index])) {
+                return { ...item, replies };
+            }
+            return item;
+        };
+        const nextItems: FeedItems = items.map((item: FeedItem): FeedItem => {
+            if (item.type === FEED_ITEM_TYPE_COMMENT) {
+                return preserveReplies<Comment>(preserveClientId<Comment>(item));
+            }
+            if (item.type === FEED_ITEM_TYPE_ANNOTATION) {
+                return preserveReplies<Annotation>(preserveClientId<Annotation>(item));
+            }
+            return item;
+        });
+        cache.set(cacheKey, { errors: this.errors, items: nextItems });
+        return nextItems;
     }
 
     /**
@@ -680,11 +711,11 @@ class Feed extends Base {
 
         const handleFeedItems = (feedItems: FeedItems) => {
             if (!this.isDestroyed()) {
-                this.setCachedItems(id, feedItems);
+                const cachedFeedItems = this.setCachedItems(id, feedItems) ?? feedItems;
                 if (this.errors.length) {
-                    errorCallback(feedItems, this.errors);
+                    errorCallback(cachedFeedItems, this.errors);
                 } else {
-                    successCallback(feedItems);
+                    successCallback(cachedFeedItems);
                 }
             }
         };
@@ -888,11 +919,19 @@ class Feed extends Base {
         this.updateFeedItem({ isRepliesLoading: true }, commentFeedItemId);
 
         const successCallbackFn = ({ entries }: ThreadedCommentsType) => {
-            this.updateFeedItem(
+            const updatedItems = this.updateFeedItem(
                 { isRepliesLoading: false, replies: entries, total_reply_count: entries.length },
                 commentFeedItemId,
             );
-            successCallback(entries);
+            const updatedParent =
+                updatedItems &&
+                updatedItems.find(item => item.id === commentFeedItemId && item.type === commentFeedItemType);
+            const replies =
+                updatedParent &&
+                (updatedParent.type === FEED_ITEM_TYPE_COMMENT || updatedParent.type === FEED_ITEM_TYPE_ANNOTATION)
+                    ? updatedParent.replies
+                    : null;
+            successCallback(replies || entries);
         };
         const errorCallbackFn = (error: ErrorResponseData, code: string) => {
             this.fetchRepliesErrorCallback(error, code, commentFeedItemId);
@@ -1754,6 +1793,7 @@ class Feed extends Base {
             modified_at: date,
             isPending: true,
             ...itemBase,
+            clientId: itemBase.id,
         };
         const cachedItems = this.getCachedItems(this.file.id);
         const feedItems = cachedItems ? cachedItems.items : [];
@@ -1786,6 +1826,7 @@ class Feed extends Base {
             modified_at: date,
             isPending: true,
             ...commentBase,
+            clientId: commentBase.id,
         };
 
         const cachedItems = this.getCachedItems(this.file.id);
@@ -1933,8 +1974,7 @@ class Feed extends Base {
                 return item;
             });
 
-            this.setCachedItems(this.file.id, updatedFeedItems);
-            return updatedFeedItems;
+            return this.setCachedItems(this.file.id, updatedFeedItems);
         }
 
         return null;

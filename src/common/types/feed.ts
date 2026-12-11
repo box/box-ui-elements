@@ -53,6 +53,8 @@ type BoxTaskPermission = {
 };
 
 type BaseFeedItem = {
+    /** Stable presentation identity retained when an optimistic item receives its API id. */
+    clientId?: string;
     created_at: string;
     created_by: User;
     id: string;

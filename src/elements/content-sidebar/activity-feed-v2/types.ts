@@ -39,6 +39,7 @@ export type OnReplyUpdate = (params: {
 }) => void;
 
 type ResolvedInfo = {
+    renderKey?: string;
     isResolved: boolean;
     resolvedAt?: number;
     resolvedBy?: string;
