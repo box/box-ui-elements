@@ -1,6 +1,5 @@
 // @flow
 import * as React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Notification } from '@box/blueprint-web';
 import { http, HttpResponse } from 'msw';
@@ -219,9 +218,7 @@ export default {
     component: ContentPreview,
     render: ({ ...args }: any) => (
         <Notification.Provider>
-            <Router>
-                <ContentPreview key={`${args.fileId}-${args.token}`} {...args} />
-            </Router>
+            <ContentPreview key={`${args.fileId}-${args.token}`} {...args} />
         </Notification.Provider>
     ),
     args: {
