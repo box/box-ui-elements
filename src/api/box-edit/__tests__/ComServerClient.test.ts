@@ -8,33 +8,35 @@ import ActiveXChannel from '../ActiveXChannel';
 
 jest.mock('../HTTPChannel', () => {
     return jest.fn().mockImplementation(() => {
-        return { getComServerStatus: jest.fn().mockResolvedValue() };
+        return { getComServerStatus: jest.fn().mockResolvedValue(undefined) };
     });
 });
 
 jest.mock('../SafariChannel', () => {
     return jest.fn().mockImplementation(() => {
-        return { getComServerStatus: jest.fn().mockResolvedValue() };
+        return { getComServerStatus: jest.fn().mockResolvedValue(undefined) };
     });
 });
 
 jest.mock('../ActiveXChannel', () => {
     return jest.fn().mockImplementation(() => {
-        return { getComServerStatus: jest.fn().mockResolvedValue() };
+        return { getComServerStatus: jest.fn().mockResolvedValue(undefined) };
     });
 });
+
+const MockHTTPChannel = HTTPChannel as jest.Mock;
+const MockSafariChannel = SafariChannel as jest.Mock;
+const MockActiveXChannel = ActiveXChannel as jest.Mock;
 
 const APP_NAME = 'Box_Edit';
 
 describe('lib/box-edit/ComServerClient', () => {
     let client;
 
-    beforeEach(() => {});
-
     afterEach(() => {
-        HTTPChannel.mockClear();
-        SafariChannel.mockClear();
-        ActiveXChannel.mockClear();
+        MockHTTPChannel.mockClear();
+        MockSafariChannel.mockClear();
+        MockActiveXChannel.mockClear();
         jest.restoreAllMocks();
     });
 
@@ -52,8 +54,8 @@ describe('lib/box-edit/ComServerClient', () => {
                 client = new ComServerClient(APP_NAME);
 
                 expect(HTTPChannel).toBeCalled();
-                expect(HTTPChannel.mock.calls[0]).toContain(APP_NAME);
-                expect(HTTPChannel.mock.calls[0]).toContain(BOX_UNSECURE_LOCAL_BASE_URL);
+                expect(MockHTTPChannel.mock.calls[0]).toContain(APP_NAME);
+                expect(MockHTTPChannel.mock.calls[0]).toContain(BOX_UNSECURE_LOCAL_BASE_URL);
             });
         });
 
@@ -83,7 +85,7 @@ describe('lib/box-edit/ComServerClient', () => {
             test('should create a ActiveX channel and no HTTPS channel when called and HTTPS certificate revoked', () => {
                 client = new ComServerClient(APP_NAME);
 
-                expect(ActiveXChannel.mock.calls[0]).toContain(APP_NAME);
+                expect(MockActiveXChannel.mock.calls[0]).toContain(APP_NAME);
             });
         });
 
@@ -97,10 +99,10 @@ describe('lib/box-edit/ComServerClient', () => {
             test('should create four channels to try all of them, and activex channel should be set to synchronous mode', () => {
                 client = new ComServerClient(APP_NAME);
 
-                expect(HTTPChannel.mock.calls[0]).toContain(APP_NAME);
-                expect(HTTPChannel.mock.calls[0]).toContain(BOX_UNSECURE_LOCAL_BASE_URL);
+                expect(MockHTTPChannel.mock.calls[0]).toContain(APP_NAME);
+                expect(MockHTTPChannel.mock.calls[0]).toContain(BOX_UNSECURE_LOCAL_BASE_URL);
                 expect(SafariChannel).toBeCalledWith(APP_NAME);
-                expect(ActiveXChannel.mock.calls[0]).toContain(APP_NAME);
+                expect(MockActiveXChannel.mock.calls[0]).toContain(APP_NAME);
             });
         });
     });
@@ -120,7 +122,7 @@ describe('lib/box-edit/ComServerClient', () => {
                     Browser.isEdge = jest.fn().mockReturnValue(true);
                     Browser.getVersion = jest.fn().mockReturnValue(edgeVersion);
                     Browser.isMinBrowser = jest.fn((name, version) => {
-                        if (name === BROWSER_CONSTANTS && version === '17.17134') {
+                        if (name === BROWSER_CONSTANTS.EDGE && version === '17.17134') {
                             return false;
                         }
                         if (name === BROWSER_CONSTANTS.EDGE && version === '16.16299') {
@@ -205,7 +207,6 @@ describe('lib/box-edit/ComServerClient', () => {
 
         describe('when using a browser that supports mixed-mode localhost', () => {
             beforeEach(() => {
-                Browser.browserName = jest.fn().mockReturnValue('Chrome');
                 Browser.isChrome = jest.fn().mockReturnValue(true);
 
                 Browser.isMinBrowser = jest.fn((name, version) => {
@@ -216,7 +217,7 @@ describe('lib/box-edit/ComServerClient', () => {
             test("should return the result of the primary channel's getComServerStatus call when it resolves first", async () => {
                 // Arrange
                 const expectedResolution = 'first';
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
                         getComServerStatus: jest.fn().mockResolvedValue(expectedResolution),
                     };
@@ -239,13 +240,13 @@ describe('lib/box-edit/ComServerClient', () => {
                 Browser.isIEAndSpecificBrowserPluginSupported = jest.fn().mockReturnValue(false);
                 Browser.isFirefox = jest.fn().mockReturnValue(false);
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
-                SafariChannel.mockImplementation(() => {
+                MockSafariChannel.mockImplementation(() => {
                     return {
                         getComServerStatus: jest.fn().mockResolvedValue(expectedResolution),
                     };
@@ -262,9 +263,9 @@ describe('lib/box-edit/ComServerClient', () => {
 
             test("should fail gracefully when called and neither channel's getComServerStatus call succeeds", async () => {
                 // arrange
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -281,9 +282,9 @@ describe('lib/box-edit/ComServerClient', () => {
                     return name === BROWSER_CONSTANTS.CHROME && version === 53;
                 });
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -301,9 +302,9 @@ describe('lib/box-edit/ComServerClient', () => {
                     return name === BROWSER_CONSTANTS.FIREFOX && version === 55;
                 });
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -321,9 +322,9 @@ describe('lib/box-edit/ComServerClient', () => {
 
                 Browser.isIEAndSpecificBrowserPluginSupported = jest.fn().mockReturnValue(true);
 
-                ActiveXChannel.mockImplementation(() => {
+                MockActiveXChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -342,11 +343,11 @@ describe('lib/box-edit/ComServerClient', () => {
 
                 // arrange
                 Browser.isChrome = jest.fn(() => true);
-                Browser.version = 52;
+                Browser.version = '52';
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockResolvedValue(),
+                        getComServerStatus: jest.fn().mockResolvedValue(undefined),
                     };
                 });
 
@@ -368,9 +369,9 @@ describe('lib/box-edit/ComServerClient', () => {
                 Browser.isFirefox = jest.fn().mockReturnValue(true);
                 Browser.getVersion = jest.fn().mockReturnValue(42);
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -396,9 +397,9 @@ describe('lib/box-edit/ComServerClient', () => {
                 Browser.isChrome = jest.fn().mockReturnValue(false);
                 Browser.isSafari = jest.fn().mockReturnValue(true);
 
-                SafariChannel.mockImplementation(() => {
+                MockSafariChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -416,21 +417,21 @@ describe('lib/box-edit/ComServerClient', () => {
                 Browser.isMinBrowser = jest.fn(() => false);
                 client = new ComServerClient(APP_NAME);
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
-                SafariChannel.mockImplementation(() => {
+                MockSafariChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
-                ActiveXChannel.mockImplementation(() => {
+                MockActiveXChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
@@ -461,21 +462,21 @@ describe('lib/box-edit/ComServerClient', () => {
 
                 client = new ComServerClient(APP_NAME);
 
-                HTTPChannel.mockImplementation(() => {
+                MockHTTPChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
-                SafariChannel.mockImplementation(() => {
+                MockSafariChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
-                ActiveXChannel.mockImplementation(() => {
+                MockActiveXChannel.mockImplementation(() => {
                     return {
-                        getComServerStatus: jest.fn().mockRejectedValue(),
+                        getComServerStatus: jest.fn().mockRejectedValue(undefined),
                     };
                 });
 
