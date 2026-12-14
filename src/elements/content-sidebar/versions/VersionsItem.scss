@@ -76,7 +76,7 @@
     font-size: 12px;
 
     .bcs-VersionsItem--modernized & {
-        padding: 0 var(--bp-space-040) var(--bp-space-040);
+        padding: 0 calc(var(--bp-space-040) + var(--bp-border-01)) var(--bp-space-040);
     }
 }
 

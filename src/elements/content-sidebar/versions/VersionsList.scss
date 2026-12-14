@@ -37,9 +37,10 @@
     .bcs-VersionsList--versionItem & {
         border-top: none;
 
+        // Pull the card out by VersionItem's padding and border so the badge lines up with the headings.
         .bcs-VersionsItem {
             width: auto;
-            margin: 0;
+            margin: 0 calc(-1 * (var(--bp-space-040) + var(--bp-border-01)));
         }
     }
 }
