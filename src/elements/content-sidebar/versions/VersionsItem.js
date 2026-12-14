@@ -125,7 +125,9 @@ const VersionsItem = ({
     };
 
     if (isModernized) {
-        const showActions = !isLimited;
+        // VersionItem shows a menu item only when its handler is passed.
+        const getMenuAction = (isVisible: ?boolean, handler?: VersionActionCallback) =>
+            !isLimited && isVisible ? handleAction(handler) : undefined;
         const versionUser = selectors.getVersionUser(version);
         const { winning_retention_policy: retentionPolicy } = retention || {};
         const isRetainedIndefinitely = retentionPolicy?.retention_length === VERSION_RETENTION_INDEFINITE;
@@ -145,11 +147,11 @@ const VersionsItem = ({
                     isDisabled={!canPreview}
                     isFileRequest={versionUser.name === FILE_REQUEST_NAME}
                     isSelected={isSelected}
-                    onDelete={showActions && showDelete ? handleAction(onDelete) : undefined}
-                    onDownload={showActions && showDownload ? handleAction(onDownload) : undefined}
-                    onPreview={showActions && showPreview ? handleAction(onPreview) : undefined}
-                    onPromote={showActions && showPromote ? handleAction(onPromote) : undefined}
-                    onRestore={showActions && showRestore ? handleAction(onRestore) : undefined}
+                    onDelete={getMenuAction(showDelete, onDelete)}
+                    onDownload={getMenuAction(showDownload, onDownload)}
+                    onPreview={getMenuAction(showPreview, onPreview)}
+                    onPromote={getMenuAction(showPromote, onPromote)}
+                    onRestore={getMenuAction(showRestore, onRestore)}
                     onSelect={handleAction(onPreview)}
                     promotedFromVersion={versionPromoted ? parseInt(versionPromoted, 10) : undefined}
                     retention={versionRetention}
