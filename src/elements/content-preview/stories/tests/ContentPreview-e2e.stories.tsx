@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';
 import ContentPreview from '../../ContentPreview';
 import { testFileIds } from '../../../../../test/support/constants';
 
@@ -51,11 +50,7 @@ export const withSidebar = {
 export default {
     title: 'Elements/ContentPreview/tests/e2e',
     component: ContentPreview,
-    render: ({ ...args }) => (
-        <Router>
-            <ContentPreview key={`${args.fileId}-${args.token}`} {...args} />
-        </Router>
-    ),
+    render: ({ ...args }) => <ContentPreview key={`${args.fileId}-${args.token}`} {...args} />,
     args: {
         features: global.FEATURE_FLAGS,
         fileId: global.FILE_ID,
