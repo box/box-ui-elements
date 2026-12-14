@@ -91,8 +91,9 @@ const VersionsItem = ({
     const versionInteger = versionNumber ? parseInt(versionNumber, 10) : 1;
     const versionTime = restoredAt || trashedAt || createdAt;
     const versionTimestamp = versionTime && new Date(versionTime).getTime();
-    const versionUser = selectors.getVersionUser(version);
-    const versionUserName = versionUser.name || <FormattedMessage {...messages.versionUserUnknown} />;
+    const versionUserName = selectors.getVersionUser(version).name || (
+        <FormattedMessage {...messages.versionUserUnknown} />
+    );
     const versionDisplayName =
         versionUserName !== FILE_REQUEST_NAME ? (
             versionUserName
@@ -123,14 +124,9 @@ const VersionsItem = ({
         }
     };
 
-    const limitFooter = isLimited && hasActions && (
-        <div className="bcs-VersionsItem-footer">
-            <FormattedMessage {...messages.versionLimitExceeded} values={{ versionLimit }} />
-        </div>
-    );
-
     if (isModernized) {
         const showActions = !isLimited;
+        const versionUser = selectors.getVersionUser(version);
         const { winning_retention_policy: retentionPolicy } = retention || {};
 
         return (
@@ -164,7 +160,11 @@ const VersionsItem = ({
                     timestamp={versionTimestamp || undefined}
                     versionNumber={versionInteger}
                 />
-                {limitFooter}
+                {isLimited && hasActions && (
+                    <div className="bcs-VersionsItem-footer">
+                        <FormattedMessage {...messages.versionLimitExceeded} values={{ versionLimit }} />
+                    </div>
+                )}
             </div>
         );
     }
@@ -215,7 +215,11 @@ const VersionsItem = ({
                         </div>
                     )}
 
-                    {limitFooter}
+                    {isLimited && hasActions && (
+                        <div className="bcs-VersionsItem-footer">
+                            <FormattedMessage {...messages.versionLimitExceeded} values={{ versionLimit }} />
+                        </div>
+                    )}
                 </div>
             </VersionsItemButton>
 
