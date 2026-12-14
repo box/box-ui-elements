@@ -25,7 +25,7 @@ type Props = {
 
 const VersionsList = ({ currentId, internalSidebarNavigation, routerDisabled = false, versions, ...rest }: Props) => {
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
-    const isVersionsModernized = useFeatureEnabled('versions.modernization.enabled');
+    const isVersionsModernized = useFeatureEnabled('versionHistoryModernization.enabled');
 
     const renderVersionItemWithoutRouter = (version: BoxItemVersion) => (
         <VersionsItem

@@ -383,11 +383,11 @@ describe('elements/content-sidebar/versions/VersionsItem', () => {
         );
     });
 
-    describe('with versions.modernization enabled', () => {
+    describe('with versionHistoryModernization enabled', () => {
         const allPermissions = { can_delete: true, can_download: true, can_preview: true, can_upload: true };
         const renderWithFlag = (props = {}) =>
             render(<VersionsItem fileId="123" version={defaults} {...props} />, {
-                wrapperProps: { features: { versions: { modernization: { enabled: true } } } },
+                wrapperProps: { features: { versionHistoryModernization: { enabled: true } } },
             });
         const getMenuItemNames = async () => {
             await userEvent.click(screen.getByRole('button', { name: 'Actions for version 1' }));

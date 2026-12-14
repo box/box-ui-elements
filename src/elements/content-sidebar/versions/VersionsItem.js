@@ -68,7 +68,7 @@ const VersionsItem = ({
     versionCount,
     versionLimit,
 }: Props) => {
-    const isModernized = useFeatureEnabled('versions.modernization.enabled');
+    const isModernized = useFeatureEnabled('versionHistoryModernization.enabled');
     const {
         created_at: createdAt,
         extension,

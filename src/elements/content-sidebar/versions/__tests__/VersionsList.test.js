@@ -150,10 +150,10 @@ describe('elements/content-sidebar/versions/VersionsList', () => {
             ${true}  | ${true}
             ${false} | ${false}
         `(
-            'should toggle the version item list class when versions.modernization is $enabled',
+            'should toggle the version item list class when versionHistoryModernization is $enabled',
             ({ enabled, hasClass }) => {
                 render(<VersionsList routerDisabled versions={[{ id: '12345' }]} />, {
-                    wrapperProps: { features: { versions: { modernization: { enabled } } } },
+                    wrapperProps: { features: { versionHistoryModernization: { enabled } } },
                 });
 
                 expect(screen.getByRole('list').classList.contains('bcs-VersionsList--versionItem')).toBe(hasClass);
