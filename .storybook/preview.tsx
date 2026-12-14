@@ -1,7 +1,7 @@
 import React from 'react';
 import { BlueprintProvider, useNoopTreatment } from '@box/blueprint-web';
 import { boxLanguages } from '@box/languages';
-import { addWindowFocusTracking } from '@react-aria/interactions';
+import { addWindowFocusTracking } from 'react-aria/private/interactions/useFocusVisible';
 import { initialize, mswLoader } from 'msw-storybook-addon';
 import type { Decorator, Preview } from '@storybook/react-webpack5';
 
