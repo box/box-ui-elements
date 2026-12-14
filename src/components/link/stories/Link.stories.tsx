@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { BrowserRouter as Router, Link as RouterLink, LinkProps as RouterLinkProps } from 'react-router-dom';
 
 import Link from '../Link';
 import notes from './Link.stories.md';
@@ -7,21 +6,19 @@ import notes from './Link.stories.md';
 export const basic = () => <Link href="https://www.box.com/platform">A link</Link>;
 
 export const withCustomComponent = () => {
-    // You can pass a custom component to be used instead of the default "a" tag, like a React Router link:
-    // import { BrowserRouter as Router, Link as RouterLink, LinkProps as RouterLinkProps } from 'react-router-dom';
-
-    const CustomRouterLink = ({ href, children, ...rest }: RouterLinkProps) => (
-        <RouterLink to={href} {...rest}>
+    // You can pass a custom component to be used instead of the default "a" tag, like the link of a router.
+    // It gets the href and the other props of the link.
+    const CustomLink = ({ children, href, ...rest }: React.ComponentPropsWithoutRef<'a'>) => (
+        // Navigates without loading the page, like the link of a router
+        <a {...rest} href={href} onClick={event => event.preventDefault()}>
             {children}
-        </RouterLink>
+        </a>
     );
 
     return (
-        <Router>
-            <Link component={CustomRouterLink} href="/">
-                A link
-            </Link>
-        </Router>
+        <Link component={CustomLink} href="/">
+            A link
+        </Link>
     );
 };
 
