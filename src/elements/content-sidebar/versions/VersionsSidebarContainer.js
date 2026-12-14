@@ -23,7 +23,12 @@ import VersionsSidebarAPI from './VersionsSidebarAPI';
 import { withAPIContext } from '../../common/api-context';
 import { withRouterIfEnabled } from '../../common/routing';
 import type { FeatureConfig } from '../../common/feature-checking';
-import type { VersionActionCallback, VersionChangeCallback, SidebarLoadCallback } from './flowTypes';
+import type {
+    VersionActionCallback,
+    VersionChangeCallback,
+    VersionCompareCallback,
+    SidebarLoadCallback,
+} from './flowTypes';
 import type { BoxItemVersion, BoxItem, FileVersions } from '../../../common/types/core';
 import {
     ViewType,
@@ -34,6 +39,8 @@ import {
 
 type Props = {
     api: API,
+    // Id of the version shown side by side with the current one; marks its compare toggle as pressed.
+    comparedVersionId?: string,
     features: FeatureConfig,
     fileId: string,
     hasSidebarInitialized?: boolean,
@@ -44,6 +51,8 @@ type Props = {
     onLoad: SidebarLoadCallback,
     onUpgradeClick?: () => void,
     onVersionChange: VersionChangeCallback,
+    // Shows the compare toggle on each version that can be previewed, other than the current one.
+    onVersionCompare?: VersionCompareCallback,
     onVersionDelete: VersionActionCallback,
     onVersionDownload: VersionActionCallback,
     onVersionPreview: VersionActionCallback,
@@ -110,6 +119,19 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
             this.verifyVersion();
         }
     }
+
+    handleActionCompare = (versionId: string, isCompared: boolean): void => {
+        const { onVersionCompare } = this.props;
+
+        // The host compares the selected version, so select it before comparison starts.
+        if (isCompared) {
+            this.updateVersion(versionId);
+        }
+
+        if (onVersionCompare) {
+            onVersionCompare(versionId, isCompared);
+        }
+    };
 
     handleActionDelete = (versionId: string): Promise<void> => {
         this.setState({ isLoading: true });
@@ -309,9 +331,11 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
     render() {
         const {
+            comparedVersionId,
             fileId,
             parentName,
             onUpgradeClick,
+            onVersionCompare,
             routerDisabled,
             internalSidebarNavigation,
             internalSidebarNavigationHandler,
@@ -332,9 +356,11 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
         return (
             <VersionsSidebar
+                comparedVersionId={comparedVersionId}
                 fileId={fileId}
                 internalSidebarNavigation={internalSidebarNavigation}
                 internalSidebarNavigationHandler={internalSidebarNavigationHandler}
+                onCompare={onVersionCompare ? this.handleActionCompare : undefined}
                 onDelete={this.handleActionDelete}
                 onDownload={this.handleActionDownload}
                 onPreview={this.handleActionPreview}

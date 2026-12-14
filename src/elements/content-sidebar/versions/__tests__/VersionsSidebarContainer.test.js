@@ -100,6 +100,41 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
         });
     });
 
+    describe('handleActionCompare', () => {
+        test('should select the version and call onVersionCompare when comparison starts', () => {
+            const onVersionCompare = jest.fn();
+            const instance = getWrapper({ onVersionCompare }).instance();
+            instance.updateVersion = jest.fn();
+
+            instance.handleActionCompare('123', true);
+
+            expect(instance.updateVersion).toHaveBeenCalledWith('123');
+            expect(onVersionCompare).toHaveBeenCalledWith('123', true);
+        });
+
+        test('should keep the selection and call onVersionCompare when comparison stops', () => {
+            const onVersionCompare = jest.fn();
+            const instance = getWrapper({ onVersionCompare }).instance();
+            instance.updateVersion = jest.fn();
+
+            instance.handleActionCompare('123', false);
+
+            expect(instance.updateVersion).not.toHaveBeenCalled();
+            expect(onVersionCompare).toHaveBeenCalledWith('123', false);
+        });
+
+        test.each`
+            onVersionCompare | expected
+            ${jest.fn()}     | ${expect.any(Function)}
+            ${undefined}     | ${undefined}
+        `('should pass onCompare only when onVersionCompare is set', ({ expected, onVersionCompare }) => {
+            const wrapper = getWrapper({ comparedVersionId: '123', onVersionCompare });
+
+            expect(wrapper.find(VersionsSidebar).prop('onCompare')).toEqual(expected);
+            expect(wrapper.find(VersionsSidebar).prop('comparedVersionId')).toBe('123');
+        });
+    });
+
     describe('handleActionDelete', () => {
         test.each`
             scenario                        | versionIdToDelete | selectedVersionId | shouldCallHistoryPush | expectedHistoryPath
