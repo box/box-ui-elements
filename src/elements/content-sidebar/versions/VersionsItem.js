@@ -6,6 +6,7 @@
 
 import * as React from 'react';
 import { FormattedMessage } from 'react-intl';
+import { VersionItem } from '@box/version-history';
 import messages from './messages';
 import selectors from '../../common/selectors/version';
 import sizeUtil from '../../../utils/size';
@@ -14,11 +15,13 @@ import VersionsItemButton from './VersionsItemButton';
 import VersionsItemBadge from './VersionsItemBadge';
 import VersionsItemRetention from './VersionsItemRetention';
 import { ReadableTime } from '../../../components/time';
+import { useFeatureEnabled } from '../../common/feature-checking';
 import {
     FILE_REQUEST_NAME,
     VERSION_DELETE_ACTION,
     VERSION_PROMOTE_ACTION,
     VERSION_RESTORE_ACTION,
+    VERSION_RETENTION_INDEFINITE,
     VERSION_UPLOAD_ACTION,
 } from '../../../constants';
 import type { BoxItemVersion } from '../../../common/types/core';
@@ -65,6 +68,7 @@ const VersionsItem = ({
     versionCount,
     versionLimit,
 }: Props) => {
+    const isModernized = useFeatureEnabled('versionHistoryModernization.enabled');
     const {
         created_at: createdAt,
         extension,
@@ -119,6 +123,50 @@ const VersionsItem = ({
             handler(versionId);
         }
     };
+
+    if (isModernized) {
+        // VersionItem shows a menu item only when its handler is passed.
+        const getMenuAction = (isVisible: ?boolean, handler?: VersionActionCallback) =>
+            !isLimited && isVisible ? handleAction(handler) : undefined;
+        const versionUser = selectors.getVersionUser(version);
+        const { winning_retention_policy: retentionPolicy } = retention || {};
+        const isRetainedIndefinitely = retentionPolicy?.retention_length === VERSION_RETENTION_INDEFINITE;
+        const versionRetention = isRetained
+            ? {
+                  dispositionAction: retentionPolicy?.disposition_action,
+                  dispositionAt: isRetainedIndefinitely ? undefined : retentionDispositionAt,
+              }
+            : undefined;
+
+        return (
+            <div className="bcs-VersionsItem bcs-VersionsItem--modernized">
+                <VersionItem
+                    action={versionAction}
+                    authorName={versionUser.name || undefined}
+                    isCurrent={isCurrent}
+                    isDisabled={!canPreview}
+                    isFileRequest={versionUser.name === FILE_REQUEST_NAME}
+                    isSelected={isSelected}
+                    onDelete={getMenuAction(showDelete, onDelete)}
+                    onDownload={getMenuAction(showDownload, onDownload)}
+                    onPreview={getMenuAction(showPreview, onPreview)}
+                    onPromote={getMenuAction(showPromote, onPromote)}
+                    onRestore={getMenuAction(showRestore, onRestore)}
+                    onSelect={handleAction(onPreview)}
+                    promotedFromVersion={versionPromoted ? parseInt(versionPromoted, 10) : undefined}
+                    retention={versionRetention}
+                    size={size}
+                    timestamp={versionTimestamp || undefined}
+                    versionNumber={versionInteger}
+                />
+                {isLimited && hasActions && (
+                    <div className="bcs-VersionsItem-footer">
+                        <FormattedMessage {...messages.versionLimitExceeded} values={{ versionLimit }} />
+                    </div>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className="bcs-VersionsItem">
