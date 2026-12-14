@@ -42,8 +42,11 @@ export type ExternalFilterValues = Record<
     }
 >;
 
-type ActionBarProps = Omit<
-    MetadataViewProps['actionBarProps'],
+// Plain Omit collapses the filter reset union, so omit from each member.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+type ActionBarProps = DistributiveOmit<
+    NonNullable<MetadataViewProps['actionBarProps']>,
     'initialFilterValues' | 'onFilterSubmit' | 'filterGroups'
 > & {
     initialFilterValues?: ExternalFilterValues;
