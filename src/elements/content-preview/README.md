@@ -43,6 +43,7 @@
 | contentSidebarProps  | Object | `{}` | Props that can be forwarded to the Content Sidebar UI Element. *See them in the props section of [Content Sidebar UI Element](#content-sidebar-documentation)*                      |
 | hasHeader            | boolean | `true` | Visually hides the preview header if this is set to `false`.                                                                                                                        |
 | hasProviders         | boolean | `true` | Decide if it should wrap the element with the `Notification` and `Tooltip` Provider. Set this to false if you already wrap your app with both of these providers.                       |
+| history              | History |  | **Deprecated**, the React Router history the sidebar navigates with. Use [sidebarNavigation and sidebarNavigationHandler](#navigation-without-react-router). |
 | language             | string | `en-US` | *See the [Internationalization](../README.md#internationalization) section*                                                                                                         |
 | messages             | Map<string, string> |  | *See the [Internationalization](../README.md#internationalization) section*                                                                                                         |
 | onClose              | function |  | Callback function for when the file preview closes. If absent, the close button will not render in the header.                                                                      |
@@ -52,6 +53,26 @@
 | sharedLink           | string |  | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
 | sharedLinkPassword   | string |  | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
 | showAnnotations      | boolean | `true` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
+| sidebarNavigation    | SidebarNavigation |  | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                    |
+| sidebarNavigationHandler | function |  | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                             |
 
 
 ***Note***: Any other option listed here https://github.com/box/box-content-preview#parameters--options, which is also not listed or overriden above as a prop, will be passed on as-is to the Preview Library.
+
+### Navigation without React Router
+By default ContentPreview gives its sidebar a [React Router](https://v5.reactrouter.com/) router: the router of the `history` prop, or its own router that keeps the location in memory. To navigate the sidebar without React Router, turn on the `routerDisabled` feature of ContentPreview. ContentPreview turns it on for the sidebar too, so `contentSidebarProps.features` doesn't need it.
+
+```jsx
+<ContentPreview
+    contentSidebarProps={{ hasActivityFeed: true }}
+    features={{ routerDisabled: { value: true } }}
+    sidebarNavigation={navigation}
+    sidebarNavigationHandler={handleNavigation}
+    {...PROPS}
+/>
+```
+
+`sidebarNavigation` and `sidebarNavigationHandler` work the same as in ContentSidebar, see [Navigation without React Router](../content-sidebar/README.md#navigation-without-react-router) there for the mapping of router paths, the things to know and the breaking changes. In ContentPreview:
+- Pass them to ContentPreview, not in `contentSidebarProps`: ContentPreview passes its own navigation to the sidebar. The `history` prop is not used.
+- When the user moves to another file of the `collection` while the sidebar shows a comment, a task, an annotation or a version, the handler gets only the panel, e.g. `{ sidebar: ViewType.ACTIVITY }`. Filtered metadata templates are kept.
+- The editing state of metadata is reported by `contentSidebarProps.metadataSidebarProps.onEditingStateChange`. Check it before navigating the sidebar from your app, changing `sidebarNavigation` is not blocked while a metadata template is edited.

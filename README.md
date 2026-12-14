@@ -54,6 +54,10 @@ This documentation describes how to use UI Elements in a [React](https://faceboo
 
 [Code splitting](https://webpack.js.org/guides/code-splitting/) is currently supported for some UI Elements. In order to use an Element with code splitting, you need to set it up in webpack.
 
+### React Router
+
+ContentPreview and ContentSidebar switch between the sidebar panels with [React Router](https://v5.reactrouter.com/) by default, which is why `react-router-dom` is a peer dependency. React Router will be removed in a future major version. You can switch to the navigation without it now with the `routerDisabled` feature, see [Navigation without React Router](src/elements/content-sidebar/README.md#navigation-without-react-router).
+
 ### Stylesheets
 
 Box UI Elements use [SCSS stylesheets](https://sass-lang.com/guide). Each of the Elements include their corresponding SCSS stylesheet to render properly. Once you `import` an Element within your React app, the corresponding stylesheet will automatically get included. However, you will need to [setup webpack](https://github.com/webpack-contrib/mini-css-extract-plugin#minimal-example) to handle `.scss` files by using the sass-loader / css-loader. This will direct webpack to properly include our SCSS files in your final CSS output. A sample configuration is [shown here](https://github.com/box/box-ui-elements-demo/blob/master/webpack.config.js) under the rules section.

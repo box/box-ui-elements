@@ -17,7 +17,9 @@ export interface WithAnnotatorContextProps {
     emitAnnotationReplyUpdateEvent?: (reply: Object, annotationId: string, isStartEvent?: boolean) => void;
     emitAnnotationUpdateEvent?: (annotation: Object, isStartEvent?: boolean) => void;
     emitShowResolvedChangeEvent?: (showResolved: boolean) => void;
+    /** @deprecated Removed together with React Router, not provided when the router is disabled */
     getAnnotationsMatchPath?: GetMatchPath;
+    /** @deprecated Removed together with React Router, not provided when the router is disabled */
     getAnnotationsPath?: (fileVersionId?: string, annotationId?: string) => string;
 }
 
