@@ -382,4 +382,121 @@ describe('elements/content-sidebar/versions/VersionsItem', () => {
             },
         );
     });
+
+    describe('with versions.modernization enabled', () => {
+        const allPermissions = { can_delete: true, can_download: true, can_preview: true, can_upload: true };
+        const renderWithFlag = (props = {}) =>
+            render(<VersionsItem fileId="123" version={defaults} {...props} />, {
+                wrapperProps: { features: { versions: { modernization: { enabled: true } } } },
+            });
+        const getMenuItemNames = async () => {
+            await userEvent.click(screen.getByRole('button', { name: 'Actions for version 1' }));
+            return (await screen.findAllByRole('menuitem')).map(item => item.textContent);
+        };
+
+        test('should render the shared version item instead of the legacy one', () => {
+            renderWithFlag({ isCurrent: true });
+
+            expect(screen.getByText('Uploaded by Test User')).toBeVisible();
+            expect(screen.getByRole('img', { name: 'Version 1, current version' })).toBeVisible();
+            expect(screen.getByText('CURRENT')).toBeVisible();
+            expect(screen.queryByTestId('versions-item-button')).not.toBeInTheDocument();
+            expect(screen.queryByTestId('bcs-VersionsItem-log')).not.toBeInTheDocument();
+        });
+
+        test.each`
+            action       | expected
+            ${'upload'}  | ${['Preview', 'Download', 'Make Current', 'Delete']}
+            ${'restore'} | ${['Preview', 'Download', 'Make Current', 'Delete']}
+            ${'delete'}  | ${['Restore']}
+        `('should show the menu items allowed for a $action version', async ({ action, expected }) => {
+            selectors.getVersionAction.mockReturnValue(action);
+            renderWithFlag({ version: getVersion({ permissions: allPermissions }) });
+
+            expect(await getMenuItemNames()).toEqual(expected);
+        });
+
+        test('should hide delete and make current for an archived file', async () => {
+            renderWithFlag({ isArchived: true, version: getVersion({ permissions: allPermissions }) });
+
+            expect(await getMenuItemNames()).toEqual(['Preview', 'Download']);
+        });
+
+        test('should call the handlers with the version id', async () => {
+            const onDownload = jest.fn();
+            const onPreview = jest.fn();
+            renderWithFlag({ onDownload, onPreview, version: getVersion({ permissions: allPermissions }) });
+
+            await userEvent.click(screen.getByText('Uploaded by Test User'));
+            expect(onPreview).toHaveBeenCalledWith('12345');
+
+            await getMenuItemNames();
+            await userEvent.click(screen.getByRole('menuitem', { name: 'Download' }));
+            expect(onDownload).toHaveBeenCalledWith('12345');
+        });
+
+        test('should disable the row when the version cannot be previewed', () => {
+            renderWithFlag({ isWatermarked: true });
+
+            expect(screen.getByText('Uploaded by Test User').closest('button')).toBeDisabled();
+        });
+
+        test('should hide actions and show the limit notice for a version over the limit', () => {
+            renderWithFlag({ versionCount: 10, versionLimit: 5 });
+
+            expect(screen.queryByRole('button', { name: 'Actions for version 1' })).not.toBeInTheDocument();
+            expect(screen.getByText('You are limited to the last 5 versions.')).toBeVisible();
+        });
+
+        test('should show File Request as the author', () => {
+            selectors.getVersionUser.mockReturnValue({ ...PLACEHOLDER_USER, name: FILE_REQUEST_NAME });
+            renderWithFlag();
+
+            expect(screen.getByText('Uploaded by File Request')).toBeVisible();
+        });
+
+        test('should show Unknown when the author has no name', () => {
+            selectors.getVersionUser.mockReturnValue(PLACEHOLDER_USER);
+            renderWithFlag();
+
+            expect(screen.getByText('Uploaded by Unknown')).toBeVisible();
+        });
+
+        test('should show the promoted source version', () => {
+            selectors.getVersionAction.mockReturnValue('promote');
+            renderWithFlag({ version: getVersion({ version_promoted: '3' }) });
+
+            expect(screen.getByText('Promoted from v3 by Test User')).toBeVisible();
+        });
+
+        test.each`
+            retentionLength | dispositionAction       | expected
+            ${'365'}        | ${'permanently_delete'} | ${/Will be deleted .+ by retention policy\./}
+            ${'365'}        | ${'remove_retention'}   | ${/Retention policy expires .+\./}
+            ${'indefinite'} | ${'permanently_delete'} | ${'Retained indefinitely by retention policy.'}
+        `(
+            'should show the retention notice for $retentionLength $dispositionAction and disable delete',
+            async ({ dispositionAction, expected, retentionLength }) => {
+                const dispositionAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+                renderWithFlag({
+                    version: getVersion({
+                        permissions: allPermissions,
+                        retention: {
+                            applied_at: defaultDate,
+                            disposition_at: dispositionAt,
+                            winning_retention_policy: {
+                                disposition_action: dispositionAction,
+                                retention_length: retentionLength,
+                            },
+                        },
+                    }),
+                });
+
+                expect(document.body).toHaveTextContent(expected);
+
+                await getMenuItemNames();
+                expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('aria-disabled', 'true');
+            },
+        );
+    });
 });

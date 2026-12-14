@@ -8,7 +8,7 @@ import * as React from 'react';
 import { Route } from 'react-router-dom';
 import classNames from 'classnames';
 import VersionsItem from './VersionsItem';
-import { useFeatureConfig } from '../../common/feature-checking/hooks';
+import { useFeatureConfig, useFeatureEnabled } from '../../common/feature-checking/hooks';
 import type { BoxItemVersion } from '../../../common/types/core';
 import type { InternalSidebarNavigation } from '../../common/types/SidebarNavigation';
 import './VersionsList.scss';
@@ -25,6 +25,7 @@ type Props = {
 
 const VersionsList = ({ currentId, internalSidebarNavigation, routerDisabled = false, versions, ...rest }: Props) => {
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
+    const isVersionsModernized = useFeatureEnabled('versions.modernization.enabled');
 
     const renderVersionItemWithoutRouter = (version: BoxItemVersion) => (
         <VersionsItem
@@ -52,6 +53,7 @@ const VersionsList = ({ currentId, internalSidebarNavigation, routerDisabled = f
         <ul
             className={classNames('bcs-VersionsList', {
                 'bcs-VersionsList--modernized': isPreviewModernizationEnabled,
+                'bcs-VersionsList--versionItem': isVersionsModernized,
             })}
         >
             {versions.map(version => (

@@ -6,6 +6,7 @@
 
 import * as React from 'react';
 import { FormattedMessage } from 'react-intl';
+import { VersionItem } from '@box/version-history';
 import messages from './messages';
 import selectors from '../../common/selectors/version';
 import sizeUtil from '../../../utils/size';
@@ -14,11 +15,13 @@ import VersionsItemButton from './VersionsItemButton';
 import VersionsItemBadge from './VersionsItemBadge';
 import VersionsItemRetention from './VersionsItemRetention';
 import { ReadableTime } from '../../../components/time';
+import { useFeatureEnabled } from '../../common/feature-checking';
 import {
     FILE_REQUEST_NAME,
     VERSION_DELETE_ACTION,
     VERSION_PROMOTE_ACTION,
     VERSION_RESTORE_ACTION,
+    VERSION_RETENTION_INDEFINITE,
     VERSION_UPLOAD_ACTION,
 } from '../../../constants';
 import type { BoxItemVersion } from '../../../common/types/core';
@@ -65,6 +68,7 @@ const VersionsItem = ({
     versionCount,
     versionLimit,
 }: Props) => {
+    const isModernized = useFeatureEnabled('versions.modernization.enabled');
     const {
         created_at: createdAt,
         extension,
@@ -87,9 +91,8 @@ const VersionsItem = ({
     const versionInteger = versionNumber ? parseInt(versionNumber, 10) : 1;
     const versionTime = restoredAt || trashedAt || createdAt;
     const versionTimestamp = versionTime && new Date(versionTime).getTime();
-    const versionUserName = selectors.getVersionUser(version).name || (
-        <FormattedMessage {...messages.versionUserUnknown} />
-    );
+    const versionUser = selectors.getVersionUser(version);
+    const versionUserName = versionUser.name || <FormattedMessage {...messages.versionUserUnknown} />;
     const versionDisplayName =
         versionUserName !== FILE_REQUEST_NAME ? (
             versionUserName
@@ -119,6 +122,52 @@ const VersionsItem = ({
             handler(versionId);
         }
     };
+
+    const limitFooter = isLimited && hasActions && (
+        <div className="bcs-VersionsItem-footer">
+            <FormattedMessage {...messages.versionLimitExceeded} values={{ versionLimit }} />
+        </div>
+    );
+
+    if (isModernized) {
+        const showActions = !isLimited;
+        const { winning_retention_policy: retentionPolicy } = retention || {};
+
+        return (
+            <div className="bcs-VersionsItem bcs-VersionsItem--modernized">
+                <VersionItem
+                    action={versionAction}
+                    authorName={versionUser.name || undefined}
+                    isCurrent={isCurrent}
+                    isDisabled={!canPreview}
+                    isFileRequest={versionUser.name === FILE_REQUEST_NAME}
+                    isSelected={isSelected}
+                    onDelete={showActions && showDelete ? handleAction(onDelete) : undefined}
+                    onDownload={showActions && showDownload ? handleAction(onDownload) : undefined}
+                    onPreview={showActions && showPreview ? handleAction(onPreview) : undefined}
+                    onPromote={showActions && showPromote ? handleAction(onPromote) : undefined}
+                    onRestore={showActions && showRestore ? handleAction(onRestore) : undefined}
+                    onSelect={handleAction(onPreview)}
+                    promotedFromVersion={versionPromoted ? parseInt(versionPromoted, 10) : undefined}
+                    retention={
+                        isRetained
+                            ? {
+                                  dispositionAction: retentionPolicy?.disposition_action,
+                                  dispositionAt:
+                                      retentionPolicy?.retention_length === VERSION_RETENTION_INDEFINITE
+                                          ? undefined
+                                          : retentionDispositionAt,
+                              }
+                            : undefined
+                    }
+                    size={size}
+                    timestamp={versionTimestamp || undefined}
+                    versionNumber={versionInteger}
+                />
+                {limitFooter}
+            </div>
+        );
+    }
 
     return (
         <div className="bcs-VersionsItem">
@@ -166,11 +215,7 @@ const VersionsItem = ({
                         </div>
                     )}
 
-                    {isLimited && hasActions && (
-                        <div className="bcs-VersionsItem-footer">
-                            <FormattedMessage {...messages.versionLimitExceeded} values={{ versionLimit }} />
-                        </div>
-                    )}
+                    {limitFooter}
                 </div>
             </VersionsItemButton>
 

@@ -144,5 +144,20 @@ describe('elements/content-sidebar/versions/VersionsList', () => {
             expect(screen.getByText('VersionCount: 10')).toBeInTheDocument();
             expect(screen.getByText('VersionLimit: 100')).toBeInTheDocument();
         });
+
+        test.each`
+            enabled  | hasClass
+            ${true}  | ${true}
+            ${false} | ${false}
+        `(
+            'should toggle the version item list class when versions.modernization is $enabled',
+            ({ enabled, hasClass }) => {
+                render(<VersionsList routerDisabled versions={[{ id: '12345' }]} />, {
+                    wrapperProps: { features: { versions: { modernization: { enabled } } } },
+                });
+
+                expect(screen.getByRole('list').classList.contains('bcs-VersionsList--versionItem')).toBe(hasClass);
+            },
+        );
     });
 });

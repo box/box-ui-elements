@@ -33,4 +33,13 @@
             margin-top: -$border-height;
         }
     }
+
+    .bcs-VersionsList--versionItem & {
+        border-top: none;
+
+        .bcs-VersionsItem {
+            width: auto;
+            margin: 0;
+        }
+    }
 }
