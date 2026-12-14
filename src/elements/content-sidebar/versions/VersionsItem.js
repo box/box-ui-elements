@@ -128,6 +128,13 @@ const VersionsItem = ({
         const showActions = !isLimited;
         const versionUser = selectors.getVersionUser(version);
         const { winning_retention_policy: retentionPolicy } = retention || {};
+        const isRetainedIndefinitely = retentionPolicy?.retention_length === VERSION_RETENTION_INDEFINITE;
+        const versionRetention = isRetained
+            ? {
+                  dispositionAction: retentionPolicy?.disposition_action,
+                  dispositionAt: isRetainedIndefinitely ? undefined : retentionDispositionAt,
+              }
+            : undefined;
 
         return (
             <div className="bcs-VersionsItem bcs-VersionsItem--modernized">
@@ -145,17 +152,7 @@ const VersionsItem = ({
                     onRestore={showActions && showRestore ? handleAction(onRestore) : undefined}
                     onSelect={handleAction(onPreview)}
                     promotedFromVersion={versionPromoted ? parseInt(versionPromoted, 10) : undefined}
-                    retention={
-                        isRetained
-                            ? {
-                                  dispositionAction: retentionPolicy?.disposition_action,
-                                  dispositionAt:
-                                      retentionPolicy?.retention_length === VERSION_RETENTION_INDEFINITE
-                                          ? undefined
-                                          : retentionDispositionAt,
-                              }
-                            : undefined
-                    }
+                    retention={versionRetention}
                     size={size}
                     timestamp={versionTimestamp || undefined}
                     versionNumber={versionInteger}
