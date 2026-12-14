@@ -19,15 +19,18 @@ describe('lib/box-edit/ActiveXChannel', () => {
     });
 
     // TODO. implement
+    // eslint-disable-next-line @typescript-eslint/no-empty-function -- Placeholder suite for the TODO above.
     describe('constructor()', () => {});
 
     // TODO. implement.
+    // eslint-disable-next-line @typescript-eslint/no-empty-function -- Placeholder suite for the TODO above.
     describe('executeOperation()', () => {});
 
     describe('repairActiveXConnection()', () => {
         test('should not call executeActiveXEvent if isIEAndSpecificBrowserPluginSupported returns false', () => {
             Browser.isIEAndSpecificBrowserPluginSupported = jest.fn().mockReturnValue(false);
             const channel = new ActiveXChannel(APP_NAME, false);
+            // @ts-expect-error -- jest.fn takes a single implementation argument; this stub never spies on the channel.
             const stubExecuteActiveXEvent = jest.fn(channel, 'executeActiveXEvent');
             channel.repairActiveXConnection({ foo: 'bar' });
             jest.advanceTimersByTime(100);
@@ -129,8 +132,8 @@ describe('lib/box-edit/ActiveXChannel', () => {
             channel = new ActiveXChannel(APP_NAME, false);
             channel.appExtensionEventResponseHandler = stubAppExtensionEventResponseHandler;
 
-            document.addEventListener.mockClear();
-            document.removeEventListener.mockClear();
+            (document.addEventListener as jest.Mock).mockClear();
+            (document.removeEventListener as jest.Mock).mockClear();
         });
 
         test('should not call addEventListener with CONSTANTS.OUTPUT_EVENT and this.appExtensionEventResponseHandler if isActiveXExtensionListenerAttached is true', () => {

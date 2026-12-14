@@ -1,5 +1,6 @@
 import BoxEdit from '../BoxEdit';
 import Browser from '../BrowserUtils';
+import ComServerClient from '../ComServerClient';
 
 describe('api/box-edit/BoxEdit', () => {
     beforeEach(() => {
@@ -36,7 +37,7 @@ describe('api/box-edit/BoxEdit', () => {
             const boxEdit = new BoxEdit();
             boxEdit.client = {
                 sendRequest: jest.fn().mockResolvedValue(unoDosResolution),
-            };
+            } as unknown as ComServerClient;
             boxEdit.queueGetNativeAppNameFromLocal('uno');
             boxEdit.queueGetNativeAppNameFromLocal('dos');
 
@@ -48,15 +49,14 @@ describe('api/box-edit/BoxEdit', () => {
 
         test('should send a bulk request corresponding to the items in the extension request queue when called', () => {
             const boxEdit = new BoxEdit();
-            boxEdit.client = {
-                sendRequest: jest.fn().mockResolvedValue(unoDosResolution),
-            };
+            const sendRequest = jest.fn().mockResolvedValue(unoDosResolution);
+            boxEdit.client = { sendRequest } as unknown as ComServerClient;
             boxEdit.queueGetNativeAppNameFromLocal('uno');
             boxEdit.queueGetNativeAppNameFromLocal('dos');
 
             boxEdit.processExtensionRequestQueue();
 
-            const parsedRequestData = JSON.parse(boxEdit.client.sendRequest.mock.calls[0]);
+            const parsedRequestData = JSON.parse(sendRequest.mock.calls[0]);
 
             expect(parsedRequestData).toEqual({
                 request_type: 'get_default_application',
@@ -75,7 +75,7 @@ describe('api/box-edit/BoxEdit', () => {
             const boxEdit = new BoxEdit();
             boxEdit.client = {
                 sendRequest: jest.fn().mockResolvedValue(resolution),
-            };
+            } as unknown as ComServerClient;
 
             boxEdit.queueGetNativeAppNameFromLocal('pdf').then(result => {
                 expect(result).toEqual('Acrobat');
@@ -99,7 +99,7 @@ describe('api/box-edit/BoxEdit', () => {
             const boxEdit = new BoxEdit();
             boxEdit.client = {
                 sendRequest: jest.fn().mockResolvedValue(resolution),
-            };
+            } as unknown as ComServerClient;
 
             Promise.all([
                 boxEdit.queueGetNativeAppNameFromLocal('pdf'),
@@ -118,8 +118,8 @@ describe('api/box-edit/BoxEdit', () => {
             const boxEdit = new BoxEdit();
             boxEdit.extensionRequestQueue.set('docx', {
                 promise: Promise.resolve('Word'),
-                resolve: () => {},
-                reject: () => {},
+                resolve: jest.fn(),
+                reject: jest.fn(),
             });
 
             const result = await boxEdit.queueGetNativeAppNameFromLocal('docx');
@@ -222,14 +222,13 @@ describe('api/box-edit/BoxEdit', () => {
             };
 
             const boxEdit = new BoxEdit();
-            boxEdit.client = {
-                sendCommand: jest.fn().mockResolvedValue(expected),
-            };
+            const sendCommand = jest.fn().mockResolvedValue(expected);
+            boxEdit.client = { sendCommand } as unknown as ComServerClient;
 
             const result = await boxEdit.openFile(itemID, token);
 
             // TODO. more assertions as appropriate.
-            const commandData = JSON.parse(boxEdit.client.sendCommand.mock.calls[0][0]);
+            const commandData = JSON.parse(sendCommand.mock.calls[0][0]);
             expect(result).toEqual(expected);
 
             expect(commandData.command_type).toEqual('launch_application');

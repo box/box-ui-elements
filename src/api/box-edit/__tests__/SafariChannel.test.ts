@@ -16,19 +16,21 @@ describe('lib/box-edit/SafariChannel', () => {
     });
 
     // TODO. implement
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     describe('constructor()', () => {});
 
     // TODO. implement.
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     describe('executeOperation()', () => {});
 
     describe('setupSafariExtensionCommunication()', () => {
-        let channel;
+        let channel: SafariChannel;
 
         beforeEach(() => {
             channel = new SafariChannel(APP_NAME);
             channel.appExtensionEventResponseHandler = jest.fn();
             // Reset mock because it gets called in the constructor;
-            document.addEventListener.mockClear();
+            (document.addEventListener as jest.Mock).mockClear();
         });
 
         test('should not set an event listener on the document when called with one already set', () => {
@@ -50,10 +52,10 @@ describe('lib/box-edit/SafariChannel', () => {
     });
 
     describe('tearDownSafariExtensionCommunication()', () => {
-        let channel;
+        let channel: SafariChannel;
 
         beforeEach(() => {
-            channel = new SafariChannel(APP_NAME, false);
+            channel = new SafariChannel(APP_NAME);
             channel.appExtensionEventResponseHandler = jest.fn();
         });
 
@@ -77,10 +79,10 @@ describe('lib/box-edit/SafariChannel', () => {
     });
 
     describe('appExtensionEventResponseHandler()', () => {
-        let responseVal;
-        let reqIdToPromiseMap;
-        let resolveStub;
-        let channel;
+        let responseVal: Parameters<SafariChannel['appExtensionEventResponseHandler']>[0];
+        let reqIdToPromiseMap: SafariChannel['reqIdToPromiseMap'];
+        let resolveStub: jest.Mock;
+        let channel: SafariChannel;
 
         beforeEach(() => {
             responseVal = {
@@ -92,18 +94,18 @@ describe('lib/box-edit/SafariChannel', () => {
                         },
                     },
                 },
-            };
+            } as unknown as Parameters<SafariChannel['appExtensionEventResponseHandler']>[0];
 
             reqIdToPromiseMap = new Map();
             resolveStub = jest.fn();
             reqIdToPromiseMap.set('id', {
-                rejectTimeout: 123,
+                rejectTimeout: 123 as unknown as ReturnType<typeof setTimeout>,
                 resolve: resolveStub,
             });
         });
 
         test('should call resolve with response if reqIdToPromiseMap has req_id', () => {
-            channel = new SafariChannel(APP_NAME, false);
+            channel = new SafariChannel(APP_NAME);
             channel.reqIdToPromiseMap = reqIdToPromiseMap;
             channel.appExtensionEventResponseHandler(responseVal);
             expect(resolveStub).toBeCalledWith({ foo: 'bar' });
@@ -117,7 +119,7 @@ describe('lib/box-edit/SafariChannel', () => {
             };
             const stubCustomEventInstance = {};
 
-            window.CustomEvent.mockReturnValue(stubCustomEventInstance);
+            (window.CustomEvent as unknown as jest.Mock).mockReturnValue(stubCustomEventInstance);
 
             const channel = new SafariChannel(APP_NAME);
             channel.createAndDispatchAppExtensionEvent(payload);
@@ -128,7 +130,7 @@ describe('lib/box-edit/SafariChannel', () => {
 
     describe('getComServerStatus()', () => {
         test('should call executeOperation with OPERATION_STATUS and timeout params', () => {
-            const channel = new SafariChannel(APP_NAME, false);
+            const channel = new SafariChannel(APP_NAME);
             channel.executeOperation = jest.fn();
             channel.getComServerStatus(0, 0);
             expect(channel.executeOperation).toBeCalledWith(CONSTANTS.OPERATION_STATUS, null, 0, 0);
@@ -137,7 +139,7 @@ describe('lib/box-edit/SafariChannel', () => {
 
     describe('sendRequest()', () => {
         test('should call executeOperation with OPERATION_REQUEST and timeout params', () => {
-            const channel = new SafariChannel(APP_NAME, false);
+            const channel = new SafariChannel(APP_NAME);
             channel.executeOperation = jest.fn();
             channel.sendRequest({ foo: 'bar' }, 0, 0);
             expect(channel.executeOperation).toBeCalledWith(CONSTANTS.OPERATION_REQUEST, { foo: 'bar' }, 0, 0);
@@ -146,7 +148,7 @@ describe('lib/box-edit/SafariChannel', () => {
 
     describe('sendCommand()', () => {
         test('should call executeOperation with OPERATION_COMMAND and timeout params', () => {
-            const channel = new SafariChannel(APP_NAME, false);
+            const channel = new SafariChannel(APP_NAME);
             channel.executeOperation = jest.fn();
             channel.sendCommand({ foo: 'bar' }, 0, 0);
             expect(channel.executeOperation).toBeCalledWith(CONSTANTS.OPERATION_COMMAND, { foo: 'bar' }, 0, 0);
