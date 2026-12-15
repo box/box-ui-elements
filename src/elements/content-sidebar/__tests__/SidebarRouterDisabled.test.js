@@ -181,19 +181,29 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
             navigate({ sidebar: 'details', open: true }, true);
 
             expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'details', open: true });
-            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'details', open: true }, true);
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'details', open: true }, true, {
+                silent: false,
+            });
         });
 
         test('should not navigate nor notify the host when the navigation has not changed', () => {
+            const sidebarNavigationGuard = jest.fn(() => true);
             const sidebarNavigationHandler = jest.fn();
-            render(getSidebar({ sidebarNavigation: { sidebar: 'activity' }, sidebarNavigationHandler }));
+            render(
+                getSidebar({
+                    sidebarNavigation: { sidebar: 'activity' },
+                    sidebarNavigationGuard,
+                    sidebarNavigationHandler,
+                }),
+            );
 
             navigate({ sidebar: 'activity' }, true);
 
+            expect(sidebarNavigationGuard).not.toHaveBeenCalled();
             expect(sidebarNavigationHandler).not.toHaveBeenCalled();
         });
 
-        test('should not keep silent in the navigation', () => {
+        test('should report silent navigations to the host without keeping silent in the navigation', () => {
             const onOpenChange = jest.fn();
             const sidebarNavigationHandler = jest.fn();
             render(getSidebar({ onOpenChange, sidebarNavigationHandler }));
@@ -201,7 +211,7 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
             navigate({ sidebar: 'activity', silent: true }, true);
 
             expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'activity' });
-            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'activity' }, true);
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'activity' }, true, { silent: true });
 
             // A toggle built from the current navigation is a user action, not a silent one
             navigate({ ...getSidebarPanelsProps().internalSidebarNavigation, open: false }, true);
@@ -255,6 +265,76 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
         });
     });
 
+    describe('navigation guard', () => {
+        test('should neither navigate nor notify the host when the guard blocks the navigation', () => {
+            const onOpenChange = jest.fn();
+            const sidebarNavigationGuard = jest.fn(() => false);
+            const sidebarNavigationHandler = jest.fn();
+            render(
+                getSidebar({
+                    onOpenChange,
+                    sidebarNavigation: { sidebar: 'activity' },
+                    sidebarNavigationGuard,
+                    sidebarNavigationHandler,
+                }),
+            );
+
+            navigate({ sidebar: 'activity', open: false }, true);
+
+            expect(sidebarNavigationGuard).toHaveBeenCalledWith({ sidebar: 'activity', open: false }, true);
+            expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'activity' });
+            expect(screen.getByTestId('preview-sidebar')).toHaveClass('bcs-is-open');
+            expect(storage.has(SIDEBAR_FORCE_KEY)).toBe(false);
+            expect(onOpenChange).toHaveBeenCalledTimes(1);
+            expect(sidebarNavigationHandler).not.toHaveBeenCalled();
+        });
+
+        test.each`
+            scenario                       | guardResult
+            ${'returns true'}              | ${true}
+            ${'does not return a boolean'} | ${undefined}
+        `('should navigate and notify the host when the guard $scenario', ({ guardResult }) => {
+            const sidebarNavigationHandler = jest.fn();
+            render(
+                getSidebar({
+                    sidebarNavigation: { sidebar: 'activity' },
+                    sidebarNavigationGuard: () => guardResult,
+                    sidebarNavigationHandler,
+                }),
+            );
+
+            navigate({ sidebar: 'details', open: true });
+
+            expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'details', open: true });
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'details', open: true }, undefined, {
+                silent: false,
+            });
+        });
+
+        test('should not call the guard for silent navigations', () => {
+            const sidebarNavigationGuard = jest.fn(() => false);
+            const sidebarNavigationHandler = jest.fn();
+            render(getSidebar({ sidebarNavigationGuard, sidebarNavigationHandler }));
+
+            navigate({ sidebar: 'activity', silent: true }, true);
+
+            expect(sidebarNavigationGuard).not.toHaveBeenCalled();
+            expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'activity' });
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'activity' }, true, { silent: true });
+        });
+
+        test('should not call the guard when the host navigates the sidebar', () => {
+            const sidebarNavigationGuard = jest.fn(() => false);
+            const props = { sidebarNavigationGuard };
+            const { rerender } = render(getSidebar({ ...props, sidebarNavigation: { sidebar: 'activity' } }));
+
+            rerender(getSidebar({ ...props, sidebarNavigation: { sidebar: 'details' } }));
+
+            expect(sidebarNavigationGuard).not.toHaveBeenCalled();
+            expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'details' });
+        });
+    });
+
     describe('file change', () => {
         test('should reset the navigation on file change when the user has not navigated the sidebar', () => {
             const sidebarNavigationHandler = jest.fn();
@@ -267,7 +347,7 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
             );
 
             expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({});
-            expect(sidebarNavigationHandler).toHaveBeenCalledWith({}, true);
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith({}, true, { silent: true });
         });
 
         test('should keep the host navigation when the host changes the file and the navigation together', () => {
@@ -394,8 +474,42 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
             });
 
             expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'activity', open: true });
-            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'activity', open: true }, true);
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith({ sidebar: 'activity', open: true }, true, {
+                silent: false,
+            });
             expect(onWarningModalDiscard).toHaveBeenCalled();
+        });
+
+        test('should call the host guard before the metadata guard and not again once changes are discarded', () => {
+            const sidebarNavigationGuard = jest.fn(() => false);
+            const sidebarNavigationHandler = jest.fn();
+            render(
+                getSidebar({
+                    features,
+                    sidebarNavigation: { sidebar: 'metadata' },
+                    sidebarNavigationGuard,
+                    sidebarNavigationHandler,
+                }),
+            );
+            const openWarningModal = startMetadataEditing();
+
+            // Blocked by the host, the warning modal doesn't open
+            navigate({ sidebar: 'activity', open: true });
+            expect(openWarningModal).not.toHaveBeenCalled();
+
+            // Allowed by the host, blocked by the unsaved changes
+            sidebarNavigationGuard.mockReturnValue(true);
+            navigate({ sidebar: 'activity', open: true });
+            expect(openWarningModal).toHaveBeenCalledWith(true);
+            expect(sidebarNavigationHandler).not.toHaveBeenCalled();
+
+            act(() => {
+                getSidebarPanelsProps().metadataSidebarProps.onWarningModalDiscard();
+            });
+
+            expect(getSidebarPanelsProps().internalSidebarNavigation).toEqual({ sidebar: 'activity', open: true });
+            expect(sidebarNavigationGuard).toHaveBeenCalledTimes(2);
+            expect(sidebarNavigationHandler).toHaveBeenCalledTimes(1);
         });
 
         test('should drop the blocked navigation when the user keeps editing', () => {

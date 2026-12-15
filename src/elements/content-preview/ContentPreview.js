@@ -76,7 +76,12 @@ import type { StringMap, Token, BoxItem, BoxItemVersion } from '../../common/typ
 import type { VersionChangeCallback } from '../content-sidebar/versions';
 import type { FeatureConfig } from '../common/feature-checking';
 import type { WithAnnotationsProps, WithAnnotatorContextProps } from '../common/annotator-context';
-import type { SidebarNavigation, SidebarNavigationHandler } from '../common/types/SidebarNavigation';
+import type {
+    SidebarNavigation,
+    SidebarNavigationDetails,
+    SidebarNavigationGuard,
+    SidebarNavigationHandler,
+} from '../common/types/SidebarNavigation';
 // $FlowFixMe TypeScript file
 import type { Theme } from '../common/theming';
 import type APICache from '../../utils/Cache';
@@ -188,7 +193,9 @@ type Props = {
     showAnnotationsControls?: boolean,
     /** Navigation of the sidebar when the router is disabled, replaces the history and initialEntries props */
     sidebarNavigation?: SidebarNavigation,
-    /** Called on every navigation of the sidebar when the router is disabled */
+    /** Called before the sidebar navigates when the router is disabled, false blocks the navigation */
+    sidebarNavigationGuard?: SidebarNavigationGuard,
+    /** Called after the sidebar navigates when the router is disabled, not for changes of sidebarNavigation */
     sidebarNavigationHandler?: SidebarNavigationHandler,
     staticHost: string,
     staticPath: string,
@@ -303,6 +310,9 @@ const EMPTY_COLLECTION = [];
 
 // Flow types an empty object literal as inexact, so it can't be assigned to the exact navigation type
 const EMPTY_NAVIGATION: SidebarNavigation = Object.freeze({});
+
+// Navigations without details come from ContentPreview itself (PreviewNavigation), none of them is silent
+const NOT_SILENT: SidebarNavigationDetails = Object.freeze({ silent: false });
 
 class ContentPreview extends React.PureComponent<Props, State> {
     id: string;
@@ -1842,14 +1852,15 @@ class ContentPreview extends React.PureComponent<Props, State> {
      *
      * @param navigation - The new navigation of the sidebar
      * @param replace - Whether the host should replace the current navigation instead of adding a new one
+     * @param details - Whether the sidebar made the navigation on its own (silent)
      */
-    internalSidebarNavigationHandler: SidebarNavigationHandler = (navigation, replace) => {
+    internalSidebarNavigationHandler: SidebarNavigationHandler = (navigation, replace, details = NOT_SILENT) => {
         const { sidebarNavigationHandler } = this.props;
 
         this.setState({ internalSidebarNavigation: navigation });
 
         if (sidebarNavigationHandler) {
-            sidebarNavigationHandler(navigation, replace);
+            sidebarNavigationHandler(navigation, replace, details);
         }
     };
 
@@ -1902,6 +1913,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
             requestInterceptor,
             resin,
             responseInterceptor,
+            sidebarNavigationGuard,
             theme,
         }: Props = this.props;
 
@@ -2074,6 +2086,7 @@ class ContentPreview extends React.PureComponent<Props, State> {
                                             sharedLink={sharedLink}
                                             sharedLinkPassword={sharedLinkPassword}
                                             sidebarNavigation={internalSidebarNavigation}
+                                            sidebarNavigationGuard={sidebarNavigationGuard}
                                             sidebarNavigationHandler={this.internalSidebarNavigationHandler}
                                             requestInterceptor={requestInterceptor}
                                             responseInterceptor={responseInterceptor}

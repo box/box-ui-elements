@@ -5,7 +5,11 @@ import { act, render, screen, userEvent, waitFor } from '../../../test-utils/tes
 import ContentPreview from '../ContentPreview';
 import Xhr from '../../../utils/Xhr';
 import { FeedEntryType, ViewType } from '../../common/types/SidebarNavigation';
-import type { SidebarNavigation, SidebarNavigationHandler } from '../../common/types/SidebarNavigation';
+import type {
+    SidebarNavigation,
+    SidebarNavigationGuard,
+    SidebarNavigationHandler,
+} from '../../common/types/SidebarNavigation';
 import {
     annotationId,
     currentVersionId,
@@ -37,8 +41,12 @@ jest.mock('../../../utils/Xhr', () => {
 // The whole preview with its sidebar is rendered, including the lazily loaded panels
 jest.setTimeout(20000);
 
+// The details of the navigations the sidebar makes on its own, and of all others
+const SILENT = { silent: true };
+const NOT_SILENT = { silent: false };
+
 // Without a navigation the sidebar opens its default panel and reports it, like the router redirects from "/"
-const DEFAULT_PANEL_NAVIGATION = [{ sidebar: ViewType.ACTIVITY }, true];
+const DEFAULT_PANEL_NAVIGATION = [{ sidebar: ViewType.ACTIVITY }, true, SILENT];
 
 const LOADING_TIMEOUT = { timeout: 5000 };
 
@@ -76,11 +84,11 @@ const expectPreview = async (id: string, fileVersionId?: string) => {
     await waitFor(() => expect(screen.getByText(text)).toBeInTheDocument(), LOADING_TIMEOUT);
 };
 
-const expectSidebar = async (name: string) => {
+const expectSidebar = async (name: string, options = LOADING_TIMEOUT) => {
     await waitFor(() => {
         expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
         expect(screen.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
-    }, LOADING_TIMEOUT);
+    }, options);
 };
 
 const expectMetadataTemplates = async () => {
@@ -209,6 +217,7 @@ describe('elements/content-preview/ContentPreview navigation', () => {
     describe('with the router disabled', () => {
         type HostProps = {
             sidebarNavigation?: SidebarNavigation;
+            sidebarNavigationGuard?: SidebarNavigationGuard;
             sidebarNavigationHandler: SidebarNavigationHandler;
         };
 
@@ -222,9 +231,9 @@ describe('elements/content-preview/ContentPreview navigation', () => {
             const [sidebarNavigation, setSidebarNavigation] = React.useState(initialSidebarNavigation);
 
             const handleSidebarNavigation = React.useCallback<SidebarNavigationHandler>(
-                (navigation, replace) => {
+                (navigation, replace, details) => {
                     setSidebarNavigation(navigation);
-                    sidebarNavigationHandler(navigation, replace);
+                    sidebarNavigationHandler(navigation, replace, details);
                 },
                 [sidebarNavigationHandler],
             );
@@ -240,7 +249,7 @@ describe('elements/content-preview/ContentPreview navigation', () => {
             );
         };
 
-        // Returns the navigations reported to the host, as the [navigation, replace] arguments of each call
+        // Returns the navigations reported to the host, as the [navigation, replace, details] arguments of each call
         const renderPreview = (props: Partial<HostProps> = {}) => {
             const sidebarNavigationHandler = jest.fn();
             render(<Host sidebarNavigationHandler={sidebarNavigationHandler} {...props} />);
@@ -250,14 +259,16 @@ describe('elements/content-preview/ContentPreview navigation', () => {
         test('should navigate the sidebar and report each navigation to the host', async () => {
             const { hostNavigations, user } = renderPreview();
 
+            // The first test loads the lazy sidebar, which takes longer when Jest has to transform it first
+            await expectSidebar('Activity', { timeout: LOADING_TIMEOUT.timeout + 5000 });
             await navigateSidebar(user);
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.DETAILS, open: true }, false],
-                [{ sidebar: ViewType.METADATA, open: true }, false],
-                [{ sidebar: ViewType.METADATA, open: false }, true],
-                [{ sidebar: ViewType.METADATA, open: true }, true],
+                [{ sidebar: ViewType.DETAILS, open: true }, false, NOT_SILENT],
+                [{ sidebar: ViewType.METADATA, open: true }, false, NOT_SILENT],
+                [{ sidebar: ViewType.METADATA, open: false }, true, NOT_SILENT],
+                [{ sidebar: ViewType.METADATA, open: true }, true, NOT_SILENT],
             ]);
         });
 
@@ -268,7 +279,7 @@ describe('elements/content-preview/ContentPreview navigation', () => {
             await goToNextFile(user);
             await expectSidebar('Activity');
 
-            expect(hostNavigations).toEqual([[{}, true], DEFAULT_PANEL_NAVIGATION]);
+            expect(hostNavigations).toEqual([[{}, true, SILENT], DEFAULT_PANEL_NAVIGATION]);
         });
 
         test('should keep the sidebar on the next file when the user has navigated it', async () => {
@@ -281,24 +292,39 @@ describe('elements/content-preview/ContentPreview navigation', () => {
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.DETAILS, open: true }, false],
+                [{ sidebar: ViewType.DETAILS, open: true }, false, NOT_SILENT],
             ]);
         });
 
+        const annotationNavigation: SidebarNavigation = {
+            sidebar: ViewType.ACTIVITY,
+            activeFeedEntryType: FeedEntryType.ANNOTATIONS,
+            activeFeedEntryId: annotationId,
+            fileVersionId: currentVersionId,
+        };
+
         test('should drop the deep link of the sidebar on the next file', async () => {
+            const { hostNavigations, user } = renderPreview({ sidebarNavigation: annotationNavigation });
+
+            await goToNextFile(user);
+            await expectSidebar('Activity');
+
+            expect(hostNavigations).toEqual([[{ sidebar: ViewType.ACTIVITY }, undefined, NOT_SILENT]]);
+        });
+
+        test('should drop the deep link of the sidebar on the next file without calling the guard', async () => {
+            // The deep link is dropped as part of the move to the next file, which the guard doesn't block
+            const sidebarNavigationGuard = jest.fn(() => false);
             const { hostNavigations, user } = renderPreview({
-                sidebarNavigation: {
-                    sidebar: ViewType.ACTIVITY,
-                    activeFeedEntryType: FeedEntryType.ANNOTATIONS,
-                    activeFeedEntryId: annotationId,
-                    fileVersionId: currentVersionId,
-                },
+                sidebarNavigation: annotationNavigation,
+                sidebarNavigationGuard,
             });
 
             await goToNextFile(user);
             await expectSidebar('Activity');
 
-            expect(hostNavigations).toEqual([[{ sidebar: ViewType.ACTIVITY }, undefined]]);
+            expect(sidebarNavigationGuard).not.toHaveBeenCalled();
+            expect(hostNavigations).toEqual([[{ sidebar: ViewType.ACTIVITY }, undefined, NOT_SILENT]]);
         });
 
         test('should open the next file once unsaved metadata changes are discarded', async () => {
@@ -309,7 +335,7 @@ describe('elements/content-preview/ContentPreview navigation', () => {
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.METADATA, open: true }, false],
+                [{ sidebar: ViewType.METADATA, open: true }, false, NOT_SILENT],
             ]);
         });
 
@@ -320,7 +346,7 @@ describe('elements/content-preview/ContentPreview navigation', () => {
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.METADATA, open: true }, false],
+                [{ sidebar: ViewType.METADATA, open: true }, false, NOT_SILENT],
             ]);
         });
 
@@ -331,8 +357,8 @@ describe('elements/content-preview/ContentPreview navigation', () => {
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.METADATA, open: true }, false],
-                [{ sidebar: ViewType.ACTIVITY, open: true }, false],
+                [{ sidebar: ViewType.METADATA, open: true }, false, NOT_SILENT],
+                [{ sidebar: ViewType.ACTIVITY, open: true }, false, NOT_SILENT],
             ]);
         });
 
@@ -343,17 +369,8 @@ describe('elements/content-preview/ContentPreview navigation', () => {
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.DETAILS, open: true }, false],
-                [
-                    {
-                        sidebar: ViewType.ACTIVITY,
-                        activeFeedEntryType: FeedEntryType.ANNOTATIONS,
-                        activeFeedEntryId: annotationId,
-                        fileVersionId: currentVersionId,
-                        open: true,
-                    },
-                    undefined,
-                ],
+                [{ sidebar: ViewType.DETAILS, open: true }, false, NOT_SILENT],
+                [{ ...annotationNavigation, open: true }, undefined, NOT_SILENT],
             ]);
         });
 
@@ -365,9 +382,46 @@ describe('elements/content-preview/ContentPreview navigation', () => {
             const versionsNavigation = { sidebar: ViewType.DETAILS, activeFeedEntryType: FeedEntryType.VERSIONS };
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.DETAILS, open: true }, false],
-                [{ ...versionsNavigation, versionId: currentVersionId }, undefined],
-                [{ ...versionsNavigation, versionId: priorVersionId }, undefined],
+                [{ sidebar: ViewType.DETAILS, open: true }, false, NOT_SILENT],
+                [{ ...versionsNavigation, versionId: currentVersionId }, undefined, NOT_SILENT],
+                [{ ...versionsNavigation, versionId: priorVersionId }, undefined, NOT_SILENT],
+            ]);
+        });
+
+        test('should keep the preview and the sidebar on the version while the host guard blocks another one', async () => {
+            // Like a host with unsaved changes in the previewed version, which blocks selecting another version
+            let hasUnsavedChanges = true;
+            const sidebarNavigationGuard = jest.fn(
+                (navigation: SidebarNavigation) =>
+                    !hasUnsavedChanges || !('versionId' in navigation) || navigation.versionId !== priorVersionId,
+            );
+            const { hostNavigations, user } = renderPreview({ sidebarNavigationGuard });
+            const getVersionButton = (name: string) => screen.getByText(name).closest('button');
+
+            await expectPreview(fileId);
+            await expectSidebar('Activity');
+            await user.click(screen.getByRole('tab', { name: 'Details' }));
+            await user.click(await screen.findByText('2 Saved Versions', {}, LOADING_TIMEOUT));
+            await waitFor(() => expect(getVersionButton('V2')).toHaveClass('bcs-is-selected'), LOADING_TIMEOUT);
+
+            await user.click(getVersionButton('V1') as HTMLElement);
+
+            const versionsNavigation = { sidebar: ViewType.DETAILS, activeFeedEntryType: FeedEntryType.VERSIONS };
+            const priorVersionNavigation = { ...versionsNavigation, versionId: priorVersionId };
+            expect(sidebarNavigationGuard).toHaveBeenLastCalledWith(priorVersionNavigation, undefined);
+            expect(getVersionButton('V1')).not.toHaveClass('bcs-is-selected');
+            expect(getVersionButton('V2')).toHaveClass('bcs-is-selected');
+
+            // Once the host has no unsaved changes, the same selection previews the version
+            hasUnsavedChanges = false;
+            await user.click(getVersionButton('V1') as HTMLElement);
+            await expectPreview(fileId, priorVersionId);
+
+            expect(hostNavigations).toEqual([
+                DEFAULT_PANEL_NAVIGATION,
+                [{ sidebar: ViewType.DETAILS, open: true }, false, NOT_SILENT],
+                [{ ...versionsNavigation, versionId: currentVersionId }, undefined, NOT_SILENT],
+                [priorVersionNavigation, undefined, NOT_SILENT],
             ]);
         });
     });

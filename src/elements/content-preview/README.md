@@ -54,6 +54,7 @@
 | sharedLinkPassword   | string |  | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
 | showAnnotations      | boolean | `true` | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
 | sidebarNavigation    | SidebarNavigation |  | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                    |
+| sidebarNavigationGuard | function |  | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                             |
 | sidebarNavigationHandler | function |  | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                             |
 
 
@@ -72,7 +73,7 @@ By default ContentPreview gives its sidebar a [React Router](https://v5.reactrou
 />
 ```
 
-`sidebarNavigation` and `sidebarNavigationHandler` work the same as in ContentSidebar, see [Navigation without React Router](../content-sidebar/README.md#navigation-without-react-router) there for the mapping of router paths, the things to know and the breaking changes. In ContentPreview:
+`sidebarNavigation`, `sidebarNavigationGuard` and `sidebarNavigationHandler` work the same as in ContentSidebar, see [Navigation without React Router](../content-sidebar/README.md#navigation-without-react-router) there for the mapping of router paths, the things to know and the breaking changes. In ContentPreview:
 - Pass them to ContentPreview, not in `contentSidebarProps`: ContentPreview passes its own navigation to the sidebar. The `history` prop is not used.
-- When the user moves to another file of the `collection` while the sidebar shows a comment, a task, an annotation or a version, the handler gets only the panel, e.g. `{ sidebar: ViewType.ACTIVITY }`. Filtered metadata templates are kept.
+- When the user moves to another file of the `collection` while the sidebar shows a comment, a task, an annotation or a version, the handler gets only the panel, e.g. `{ sidebar: ViewType.ACTIVITY }`, not silent. Filtered metadata templates are kept. The guard is not called for it, it is part of the move to the other file.
 - The editing state of metadata is reported by `contentSidebarProps.metadataSidebarProps.onEditingStateChange`. Check it before navigating the sidebar from your app, changing `sidebarNavigation` is not blocked while a metadata template is edited.
