@@ -1,5 +1,7 @@
 // <reference types="Cypress" />
-describe('ContentPreview', () => {
+// Skip reason - These stories load files from the live Box API, and CI no longer has an access token
+// Re-enable once the API calls are mocked
+describe.skip('ContentPreview', () => {
     const helpers = {
         checkPreviewHeader() {
             cy.get('.bcpr-PreviewHeader').should('be.visible');
