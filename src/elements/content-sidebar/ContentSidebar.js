@@ -88,6 +88,7 @@ type Props = {
     clientName: string,
     currentUser?: User,
     customSidebarPanels?: Array<CustomSidebarPanel>,
+    /** The panel shown first. Deep link paths (e.g. activity/comments/123) are deprecated, use sidebarNavigation */
     defaultView: string,
     detailsSidebarProps: DetailsSidebarProps,
     docGenSidebarProps?: DocGenSidebarProps,
@@ -102,6 +103,7 @@ type Props = {
     hasNav: boolean,
     hasSkills: boolean,
     hasVersions: boolean,
+    /** @deprecated Removed together with React Router, use sidebarNavigation and sidebarNavigationHandler */
     history?: RouterHistory,
     isDefaultOpen?: boolean,
     language?: string,

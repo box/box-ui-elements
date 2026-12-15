@@ -11,7 +11,9 @@ import NavRouter from "./NavRouter";
 
 export type WithNavRouterProps = {
   features?: FeatureConfig,
+  /** @deprecated Removed together with React Router, use sidebarNavigation and sidebarNavigationHandler */
   history?: History,
+  /** @deprecated Removed together with React Router, use sidebarNavigation */
   initialEntries?: Array<any>,
   ...
 };

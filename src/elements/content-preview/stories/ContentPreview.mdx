@@ -50,6 +50,7 @@ var ContentPreview = require('./ContentPreview').default;
 | contentOpenWithProps | Object                    | `{}`    | Props that can be forwarded to the Content Open With UI Element. *See them in the props section of [Content Open With UI Element](#content-open-with-documentation)*                |
 | contentSidebarProps  | Object                    | `{}`    | Props that can be forwarded to the Content Sidebar UI Element. *See them in the props section of [Content Sidebar UI Element](#content-sidebar-documentation)*                      |
 | hasHeader            | boolean                   | `true`  | Visually hides the preview header if this is set to `false`.                                                                                                                        |
+| history              | History                   |         | **Deprecated**, the React Router history the sidebar navigates with. Use [sidebarNavigation and sidebarNavigationHandler](#navigation-without-react-router).                         |
 | language             | string                    | `en-US` | *See the [Internationalization](/docs/elements-usage--docs#internationalization-i18n) section*                                                                                      |
 | messages             | Map&lt;string, string&gt; |         | *See the [Internationalization](/docs/elements-usage--docs#internationalization-i18n) section*                                                                                      |
 | metadataApiHost      | string                    |         | Optional regional metadata API host (e.g. `https://api-jp.box.com`) used only for metadata *instance* endpoints (file/folder `/metadata/...`). Templates, taxonomies, suggestions, options, and metadata queries always use `apiHost` regardless. **Transitional**: this prop is intended to support cases where metadata data is regionalized but the global API host is not yet regionalized end-to-end; it is expected to be retired in a future major version. When undefined or equal to `apiHost`, the resulting URLs are identical to those produced when the prop is not set, so dropping it later is a no-op. |
@@ -60,5 +61,25 @@ var ContentPreview = require('./ContentPreview').default;
 | sharedLink           | string                    |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
 | sharedLinkPassword   | string                    |         | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
 | showAnnotations      | boolean                   | `true`  | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/preview#options).*                                                                                     |
+| sidebarNavigation    | SidebarNavigation         |         | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                          |
+| sidebarNavigationHandler | function              |         | *See [Navigation without React Router](#navigation-without-react-router)*                                                                                                          |
 
 ***Note***: Any other option listed here https://github.com/box/box-content-preview#parameters--options, which is also not listed or overriden above as a prop, will be passed on as-is to the Preview Library.
+
+### Navigation without React Router
+By default ContentPreview gives its sidebar a [React Router](https://v5.reactrouter.com/) router: the router of the `history` prop, or its own router that keeps the location in memory. To navigate the sidebar without React Router, turn on the `routerDisabled` feature of ContentPreview. ContentPreview turns it on for the sidebar too, so `contentSidebarProps.features` doesn't need it.
+
+```jsx
+<ContentPreview
+    contentSidebarProps={{ hasActivityFeed: true }}
+    features={{ routerDisabled: { value: true } }}
+    sidebarNavigation={navigation}
+    sidebarNavigationHandler={handleNavigation}
+    {...PROPS}
+/>
+```
+
+`sidebarNavigation` and `sidebarNavigationHandler` work the same as in ContentSidebar, see [Navigation without React Router](/docs/elements-contentsidebar--docs#navigation-without-react-router) there for the mapping of router paths, the things to know and the breaking changes. In ContentPreview:
+- Pass them to ContentPreview, not in `contentSidebarProps`: ContentPreview passes its own navigation to the sidebar. The `history` prop is not used.
+- When the user moves to another file of the `collection` while the sidebar shows a comment, a task, an annotation or a version, the handler gets only the panel, e.g. `{ sidebar: ViewType.ACTIVITY }`. Filtered metadata templates are kept.
+- The editing state of metadata is reported by `contentSidebarProps.metadataSidebarProps.onEditingStateChange`. Check it before navigating the sidebar from your app, changing `sidebarNavigation` is not blocked while a metadata template is edited.

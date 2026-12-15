@@ -45,6 +45,7 @@ export type ComponentWithAnnotations = {
 
 export type WithAnnotationsProps = {
     features?: FeatureConfig;
+    /** @deprecated Removed together with React Router, use sidebarNavigation with the router disabled */
     location?: Location;
     onAnnotator: (annotator: Annotator) => void;
     onAnnotatorUnregister: () => void;
