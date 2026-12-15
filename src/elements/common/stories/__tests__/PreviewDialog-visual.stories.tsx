@@ -1,4 +1,5 @@
 import * as React from 'react';
+import noop from 'lodash/noop';
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
 import type { Meta } from '@storybook/react';
@@ -6,6 +7,7 @@ import { useArgs } from 'storybook/preview-api';
 import { expect, screen, userEvent, within } from 'storybook/test';
 import { Button } from '@box/blueprint-web';
 import { DEFAULT_HOSTNAME_API } from '../../../../constants';
+import { loadMockPreviewModule } from '../../../content-preview/__mocks__/ContentPreviewNavigation.mock';
 import { mockEventRequest, mockFileRequest, mockUserRequest } from '../../__mocks__/mockRequests';
 import PreviewDialog from '../../preview-dialog';
 
@@ -40,12 +42,17 @@ export const basic = {
             <div>
                 <PreviewDialog
                     appElement={appElement}
+                    contentPreviewProps={{
+                        features: { useNpmBoxContentPreview: true },
+                        loadPreviewModule: loadMockPreviewModule,
+                    }}
                     item={{
                         type: 'file',
                         id: '416044542013',
                         name: 'Book Sample.pdf',
                     }}
                     onCancel={handleCloseModal}
+                    onPreview={noop}
                     parentElement={rootElement}
                     currentCollection={{
                         items: [
