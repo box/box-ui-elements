@@ -34,6 +34,7 @@ module.exports = {
         '@babel/plugin-syntax-dynamic-import',
         '@babel/plugin-transform-flow-strip-types',
         '@babel/plugin-transform-class-properties', // Order matters: `transform-class-properties` must come after `transform-flow-strip-types`
+        '@babel/plugin-transform-class-static-block',
         '@babel/plugin-transform-object-assign',
         '@babel/plugin-transform-object-rest-spread',
         'babel-plugin-styled-components',
