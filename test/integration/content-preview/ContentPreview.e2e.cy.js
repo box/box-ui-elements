@@ -1,7 +1,5 @@
 // <reference types="Cypress" />
-// Skip reason - These stories load files from the live Box API, and CI no longer has an access token
-// Re-enable once the API calls are mocked
-describe.skip('ContentPreview', () => {
+describe('ContentPreview', () => {
     const helpers = {
         checkPreviewHeader() {
             cy.get('.bcpr-PreviewHeader').should('be.visible');
@@ -94,8 +92,8 @@ describe.skip('ContentPreview', () => {
 
             // Closing the sidebar sometimes leaves the focus on the Show/Hide Sidebar button
             // Where the label covers the "Next File" element. This fix prevents flakiness.
-            cy.get('.bcpr-PreviewMask').should('exist');
-            cy.get('.bcpr-PreviewMask').type('{rightarrow}');
+            cy.get('.bcpr').focus();
+            cy.get('.bcpr').type('{rightarrow}');
 
             // Navigating between files in a collection should retain the prior closed state
             cy.getByTestId('bcs-content').should('not.exist');

@@ -14,8 +14,8 @@ import { reactIntl } from './reactIntl';
 global.FEATURE_FLAGS = global.FEATURE_FLAGS || {};
 global.FILE_ID = global.FILE_ID || '415542803939';
 global.FOLDER_ID = global.FOLDER_ID || '69083462919';
-// NOTE: The token used is a readonly token accessing public data in a demo enterprise. DO NOT PUT A WRITE TOKEN
-global.TOKEN = global.TOKEN || 'P1n3ID8nYMxHRWvenDatQ9k6JKzWzYrz';
+// Placeholder token for mocked stories. Override global.TOKEN locally when testing against the live Box API.
+global.TOKEN = global.TOKEN || 'mock-token';
 
 // Initialize react-aria focus tracking before Storybook patches HTMLElement.prototype.focus,
 // which causes react-aria to throw "TypeError: Illegal invocation" and crash the component.

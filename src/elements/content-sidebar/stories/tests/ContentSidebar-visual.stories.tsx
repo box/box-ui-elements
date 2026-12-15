@@ -1,8 +1,12 @@
 import React from 'react';
-import type { StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { http, HttpResponse } from 'msw';
+import type { HttpHandler } from 'msw';
 import { expect, within, waitFor } from 'storybook/test';
+import { DEFAULT_HOSTNAME_API } from '../../../../constants';
 import ContentSidebarComponent from '../../ContentSidebar';
 import type { CustomSidebarPanel } from '../../flowTypes';
+import { contentSidebarNavigationHandlers } from '../__mocks__/ContentSidebarNavigationMocks';
 
 const MockCustomPanel = React.forwardRef<HTMLDivElement, { title: string }>(({ title }, ref) => (
     <div ref={ref} style={{ padding: '20px' }}>
@@ -47,7 +51,9 @@ const defaultFeatures = {
     boxai: { sidebar: { enabled: true } },
 };
 
-export default {
+const meta: Meta<typeof ContentSidebarComponent> & {
+    parameters: { chromatic: { disableSnapshot: boolean }; msw: { handlers: HttpHandler[] } };
+} = {
     title: 'Elements/ContentSidebar/tests/visual-regression-tests',
     component: ContentSidebarComponent,
     args: {
@@ -70,8 +76,28 @@ export default {
         chromatic: {
             disableSnapshot: false,
         },
+        msw: {
+            handlers: [
+                http.post(`${DEFAULT_HOSTNAME_API}/2.0/events`, () => HttpResponse.json({})),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/file_access_stats/:fileId`, () =>
+                    HttpResponse.json({
+                        type: 'file_access_stats',
+                        preview_count: 10,
+                        download_count: 2,
+                        comment_count: 2,
+                        edit_count: 1,
+                    }),
+                ),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/undoc/annotations`, () =>
+                    HttpResponse.json({ entries: [], limit: 1000, next_marker: null }),
+                ),
+                ...contentSidebarNavigationHandlers,
+            ],
+        },
     },
 };
+
+export default meta;
 
 // Basic
 export const ContentSidebar: StoryObj<typeof ContentSidebarComponent> = {

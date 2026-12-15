@@ -1,7 +1,12 @@
 import * as React from 'react';
+import { http, HttpResponse } from 'msw';
+import type { HttpHandler } from 'msw';
+import type { Meta } from '@storybook/react';
 import { useArgs } from 'storybook/preview-api';
 import { expect, screen, userEvent, within } from 'storybook/test';
 import { Button } from '@box/blueprint-web';
+import { DEFAULT_HOSTNAME_API } from '../../../../constants';
+import { mockEventRequest, mockFileRequest, mockUserRequest } from '../../__mocks__/mockRequests';
 import PreviewDialog from '../../preview-dialog';
 
 import { addRootElement } from '../../../../utils/storybook';
@@ -80,7 +85,9 @@ export const basic = {
     },
 };
 
-export default {
+const meta: Meta<typeof PreviewDialog> & {
+    parameters: { chromatic: { disableSnapshot: boolean }; msw: { handlers: HttpHandler[] } };
+} = {
     title: 'Elements/Common/tests/PreviewDialog/visual',
     component: PreviewDialog,
     args: {
@@ -90,5 +97,20 @@ export default {
         chromatic: {
             disableSnapshot: false,
         },
+        msw: {
+            handlers: [
+                http.post(mockEventRequest.url, () => HttpResponse.json(mockEventRequest.response)),
+                http.get(mockUserRequest.url, () => HttpResponse.json(mockUserRequest.response)),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/files/416044542013`, () =>
+                    HttpResponse.json({
+                        ...mockFileRequest.response,
+                        id: '416044542013',
+                        name: 'Book Sample.pdf',
+                    }),
+                ),
+            ],
+        },
     },
 };
+
+export default meta;
