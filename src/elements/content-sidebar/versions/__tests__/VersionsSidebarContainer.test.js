@@ -115,7 +115,7 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
 
             wrapper.setProps({ versionId: '123' });
 
-            expect(onVersionCompare).toHaveBeenCalledWith('123', true);
+            expect(onVersionCompare).toHaveBeenCalledWith(true);
         });
 
         test('should not compare when the version is later selected by a plain click', () => {
@@ -154,7 +154,7 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
             instance.handleActionCompare('123', true);
 
             expect(instance.updateVersion).not.toHaveBeenCalled();
-            expect(onVersionCompare).toHaveBeenCalledWith('123', true);
+            expect(onVersionCompare).toHaveBeenCalledWith(true);
         });
 
         test('should keep the selection and call onVersionCompare when comparison stops', () => {
@@ -165,7 +165,7 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
             instance.handleActionCompare('123', false);
 
             expect(instance.updateVersion).not.toHaveBeenCalled();
-            expect(onVersionCompare).toHaveBeenCalledWith('123', false);
+            expect(onVersionCompare).toHaveBeenCalledWith(false);
         });
 
         test.each`

@@ -23,12 +23,7 @@ import VersionsSidebarAPI from './VersionsSidebarAPI';
 import { withAPIContext } from '../../common/api-context';
 import { withRouterIfEnabled } from '../../common/routing';
 import type { FeatureConfig } from '../../common/feature-checking';
-import type {
-    VersionActionCallback,
-    VersionChangeCallback,
-    VersionCompareCallback,
-    SidebarLoadCallback,
-} from './flowTypes';
+import type { VersionActionCallback, VersionChangeCallback, SidebarLoadCallback } from './flowTypes';
 import type { BoxItemVersion, BoxItem, FileVersions } from '../../../common/types/core';
 import {
     ViewType,
@@ -51,7 +46,7 @@ type Props = {
     onUpgradeClick?: () => void,
     onVersionChange: VersionChangeCallback,
     // Called once the version to compare is selected.
-    onVersionCompare?: VersionCompareCallback,
+    onVersionCompare?: (isCompared: boolean) => void,
     onVersionDelete: VersionActionCallback,
     onVersionDownload: VersionActionCallback,
     onVersionPreview: VersionActionCallback,
@@ -129,7 +124,7 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
             this.requestedComparisonVersionId = versionId;
             this.updateVersion(versionId);
         } else if (onVersionCompare) {
-            onVersionCompare(versionId, isCompared);
+            onVersionCompare(isCompared);
         }
     };
 
@@ -140,7 +135,7 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
         this.requestedComparisonVersionId = null;
 
         if (versionId && versionId === requestedVersionId && this.findVersion(versionId) && onVersionCompare) {
-            onVersionCompare(versionId, true);
+            onVersionCompare(true);
         }
     };
 
