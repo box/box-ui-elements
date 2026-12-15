@@ -39,7 +39,6 @@ import {
 
 type Props = {
     api: API,
-    // Id of the version shown side by side with the current one; marks its compare toggle as pressed.
     comparedVersionId?: string,
     features: FeatureConfig,
     fileId: string,
@@ -51,9 +50,7 @@ type Props = {
     onLoad: SidebarLoadCallback,
     onUpgradeClick?: () => void,
     onVersionChange: VersionChangeCallback,
-    // Shows the compare toggle on each version that can be previewed, other than the current one.
-    // Turning it on for another version selects that version first and calls this once the selection lands,
-    // so a selection the host blocks never starts a comparison.
+    // Called once the version to compare is selected.
     onVersionCompare?: VersionCompareCallback,
     onVersionDelete: VersionActionCallback,
     onVersionDownload: VersionActionCallback,
@@ -167,7 +164,6 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
     };
 
     handleActionPreview = (versionId: string): void => {
-        // A plain click replaces a compare request that never landed, e.g. one the host blocked.
         this.requestedComparisonVersionId = null;
         this.updateVersion(versionId);
         this.props.onVersionPreview(versionId);

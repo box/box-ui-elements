@@ -141,7 +141,6 @@ const VersionsItem = ({
                   dispositionAt: isRetainedIndefinitely ? undefined : retentionDispositionAt,
               }
             : undefined;
-        // VersionItem shows the compare toggle only when this handler is passed.
         const handleCompareChange =
             onCompare && canPreview && !isCurrent
                 ? (isCompared: boolean) => onCompare(versionId, isCompared)
