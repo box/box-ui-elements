@@ -68,7 +68,7 @@ To test the Box UI Elements with your own project use local Yarn linking.
 
 ## Common Script Commands
 
-- `yarn start` to launch a local Storybook server. Uses demo live data for Elements.
+- `yarn start` to launch a local Storybook server. Visual and E2E stories use MSW mocks by default; when testing live-data stories locally, override `global.TOKEN` in `.storybook/preview.tsx` with a Box developer token and set `global.FILE_ID` and `global.FOLDER_ID` to a file and folder that token can access.
 - `yarn start:npm` to symlink Elements via `yarn link` to a parent project.
 - `yarn lint` to lint js and css.
 - `yarn lint:js --fix` to lint js and fix issues.

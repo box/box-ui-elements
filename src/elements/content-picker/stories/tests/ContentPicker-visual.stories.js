@@ -141,6 +141,17 @@ export default {
                 http.get(`${DEFAULT_HOSTNAME_API}/2.0/folders/191354690948`, () => {
                     return new HttpResponse('Internal Server Error', { status: 500 });
                 }),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/search`, () => {
+                    return HttpResponse.json({
+                        entries: [],
+                        limit: 20,
+                        offset: 0,
+                        total_count: 0,
+                    });
+                }),
+                http.post(`${DEFAULT_HOSTNAME_API}/2.0/events`, () => {
+                    return HttpResponse.json({});
+                }),
             ],
         },
     },

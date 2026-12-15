@@ -1,9 +1,8 @@
 // @flow
-import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
 import type { Meta } from '@storybook/react';
 import ContentSidebar from '../../ContentSidebar';
-import { mockFileRequest } from '../__mocks__/ContentSidebarMocks';
+import { previewE2EHandlers } from '../../../common/__mocks__/mockPreviewE2EHandlers';
 import { testFileIds } from '../../../../../test/support/constants';
 
 const defaultArgs = {
@@ -41,11 +40,7 @@ const meta: Meta<typeof ContentSidebar> & { parameters: { msw: { handlers: HttpH
     args: defaultArgs,
     parameters: {
         msw: {
-            handlers: [
-                http.get(mockFileRequest.url, () => {
-                    return HttpResponse.json(mockFileRequest.response);
-                }),
-            ],
+            handlers: previewE2EHandlers,
         },
     },
 };
