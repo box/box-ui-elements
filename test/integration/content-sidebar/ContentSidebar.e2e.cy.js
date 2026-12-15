@@ -1,5 +1,7 @@
 // <reference types="Cypress" />
-describe('ContentSidebar', () => {
+// Skip reason - These stories load files from the live Box API, and CI no longer has an access token
+// Re-enable once the API calls are mocked
+describe.skip('ContentSidebar', () => {
     describe('navigation buttons', () => {
         beforeEach(() => {
             cy.visitStorybook('elements-contentsidebar-tests-e2e--basic');
