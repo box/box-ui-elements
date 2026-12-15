@@ -1,10 +1,9 @@
 import * as React from 'react';
-import noop from 'lodash/noop';
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
 import type { Meta } from '@storybook/react';
 import { useArgs } from 'storybook/preview-api';
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '@box/blueprint-web';
 import { DEFAULT_HOSTNAME_API } from '../../../../constants';
 import { loadMockPreviewModule } from '../../../content-preview/__mocks__/ContentPreviewNavigation.mock';
@@ -18,13 +17,18 @@ import { addRootElement } from '../../../../utils/storybook';
 import '../../modal.scss';
 
 export const basic = {
-    play: async ({ canvasElement }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    play: async ({ args, canvasElement }: { args: any; canvasElement: HTMLElement }) => {
         const canvas = within(canvasElement);
         const button = canvas.getByRole('button', { name: 'Launch PreviewDialog' });
         await userEvent.click(button);
 
         expect(await screen.findByText('Book Sample.pdf')).toBeInTheDocument();
         expect(await screen.findByText('Preview of file 416044542013')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(args.onPreview).toHaveBeenCalled();
+            expect(document.querySelector('.bcpr-PreviewMask')).not.toBeInTheDocument();
+        });
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render: (args: any) => {
@@ -53,7 +57,6 @@ export const basic = {
                         name: 'Book Sample.pdf',
                     }}
                     onCancel={handleCloseModal}
-                    onPreview={noop}
                     parentElement={rootElement}
                     currentCollection={{
                         items: [
@@ -99,6 +102,7 @@ const meta: Meta<typeof PreviewDialog> & {
     title: 'Elements/Common/tests/PreviewDialog/visual',
     component: PreviewDialog,
     args: {
+        onPreview: fn(),
         token: global.TOKEN,
     },
     parameters: {
