@@ -52,6 +52,7 @@ type Props = {
     onUpgradeClick?: () => void,
     onVersionChange: VersionChangeCallback,
     // Shows the compare toggle on each version that can be previewed, other than the current one.
+    // Turning it on selects the version first, so the host receives the new selection after this call.
     onVersionCompare?: VersionCompareCallback,
     onVersionDelete: VersionActionCallback,
     onVersionDownload: VersionActionCallback,
@@ -121,10 +122,10 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
     }
 
     handleActionCompare = (versionId: string, isCompared: boolean): void => {
-        const { onVersionCompare } = this.props;
+        const { onVersionCompare, versionId: selectedVersionId } = this.props;
 
         // The host compares the selected version, so select it before comparison starts.
-        if (isCompared) {
+        if (isCompared && versionId !== selectedVersionId) {
             this.updateVersion(versionId);
         }
 

@@ -112,6 +112,17 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
             expect(onVersionCompare).toHaveBeenCalledWith('123', true);
         });
 
+        test('should not select the version again when it is already selected', () => {
+            const onVersionCompare = jest.fn();
+            const instance = getWrapper({ onVersionCompare, versionId: '123' }).instance();
+            instance.updateVersion = jest.fn();
+
+            instance.handleActionCompare('123', true);
+
+            expect(instance.updateVersion).not.toHaveBeenCalled();
+            expect(onVersionCompare).toHaveBeenCalledWith('123', true);
+        });
+
         test('should keep the selection and call onVersionCompare when comparison stops', () => {
             const onVersionCompare = jest.fn();
             const instance = getWrapper({ onVersionCompare }).instance();
