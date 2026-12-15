@@ -86,6 +86,41 @@ describe('elements/content-sidebar/SidebarNav', () => {
         });
     });
 
+    describe('activity count badge', () => {
+        test.each([
+            [1, '1', '/activity'],
+            [9, '9', '/details'],
+            [10, '10', '/activity'],
+            [99, '99', '/details'],
+            [100, '99+', '/activity'],
+            [1250, '99+', '/details'],
+        ])('shows %i as %s on %s with the full count in the accessible name', (count, badge, path) => {
+            renderSidebarNav({
+                features: { previewModernization: { enabled: true }, activityFeed: { badge: { count } } },
+                path,
+                props: { hasActivity: true, hasDetails: true, isOpen: true },
+            });
+
+            const tab = screen.getByRole('tab', { name: `Activity (${count.toLocaleString('en-US')})` });
+            expect(tab).toHaveTextContent(badge);
+            expect(tab).toHaveAttribute('aria-selected', String(path === '/activity'));
+        });
+
+        test.each([
+            [true, 0],
+            [true, -1],
+            [true, undefined],
+            [false, 10],
+        ])('keeps the original Activity tab with modernization=%s and count=%s', (enabled, count) => {
+            renderSidebarNav({
+                features: { previewModernization: { enabled }, activityFeed: { badge: { count } } },
+                props: { hasActivity: true },
+            });
+
+            expect(screen.getByRole('tab', { name: 'Activity' })).not.toHaveTextContent(/\d/);
+        });
+    });
+
     describe('should render box ai tab with correct disabled state and tooltip', () => {
         test.each`
             disabledTooltip          | expectedTooltip

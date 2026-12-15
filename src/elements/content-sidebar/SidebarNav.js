@@ -9,6 +9,7 @@ import { injectIntl } from 'react-intl';
 import type { IntlShape } from 'react-intl';
 import classNames from 'classnames';
 import noop from 'lodash/noop';
+import { NumericBadge } from '@box/blueprint-web';
 import { BoxAiLogo, BoxAiLogo24 } from '@box/blueprint-web-assets/icons/Logo';
 import {
     Comment as CommentIcon,
@@ -23,7 +24,7 @@ import {
     Metadata as MetadataIconFilled,
     MagicWand as MagicWandIconFilled,
 } from '@box/blueprint-web-assets/icons/MediumFilled';
-import { Size6, Size5, IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
+import { Gray65, Size6, Size5, IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
 import { useActivityEditorFocus } from '@box/activity-feed';
 import { usePromptFocus } from '@box/box-ai-content-answers';
 import AdditionalTabs from './additional-tabs';
@@ -63,9 +64,27 @@ type IconWrapperProps = {
 };
 
 // Icon wrapper components that receive isActive prop from SidebarNavButton
-const ActivityIconWrapper = ({ isActive, isPreviewModernizationEnabled }: IconWrapperProps) => {
+const ActivityIconWrapper = ({
+    badge,
+    isActive,
+    isPreviewModernizationEnabled,
+}: IconWrapperProps & { badge?: string }) => {
     if (!isPreviewModernizationEnabled) {
         return <IconChatRound className="bcs-SidebarNav-icon" />;
+    }
+    if (badge) {
+        const Icon = isActive ? CommentIconFilled : CommentIcon;
+        return (
+            <NumericBadge offset={{ top: 12, left: 12 }} value={badge}>
+                <Icon
+                    aria-hidden="true"
+                    className="bcs-ActivityBadge-icon"
+                    color={isActive ? IconIconBlue : Gray65}
+                    height={Size6}
+                    width={Size6}
+                />
+            </NumericBadge>
+        );
     }
     return isActive ? (
         <CommentIconFilled {...SIDEBAR_TAB_ICON_PROPS} color={IconIconBlue} />
@@ -178,6 +197,12 @@ const SidebarNav = ({
     const { disabledTooltip: boxAIDisabledTooltip, showOnlyNavButton: showOnlyBoxAINavButton } =
         useFeatureConfig('boxai.sidebar');
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
+    const { count } = useFeatureConfig('activityFeed.badge');
+    const activityTitle = intl.formatMessage(messages.sidebarActivityTitle);
+    const activityCount =
+        isPreviewModernizationEnabled && Number.isSafeInteger(count) && count > 0
+            ? intl.formatNumber(count)
+            : undefined;
 
     const { focusPrompt } = usePromptFocus('.be.bcs');
     const { cancelActivityEditorFocus, focusActivityEditor } = useActivityEditorFocus(`#${elementId}`);
@@ -244,9 +269,12 @@ const SidebarNav = ({
                 data-testid="sidebaractivity"
                 onClick={handleSidebarNavButtonClick}
                 sidebarView={SIDEBAR_VIEW_ACTIVITY}
-                tooltip={intl.formatMessage(messages.sidebarActivityTitle)}
+                tooltip={activityCount ? `${activityTitle} (${activityCount})` : activityTitle}
             >
-                <ActivityIconWrapper isPreviewModernizationEnabled={isPreviewModernizationEnabled} />
+                <ActivityIconWrapper
+                    badge={activityCount && count > 99 ? `${intl.formatNumber(99)}+` : activityCount}
+                    isPreviewModernizationEnabled={isPreviewModernizationEnabled}
+                />
             </SidebarNavButton>
         ),
         hasDetails && (
