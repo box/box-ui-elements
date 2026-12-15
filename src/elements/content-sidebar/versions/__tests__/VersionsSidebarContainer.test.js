@@ -132,6 +132,25 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
             expect(onVersionCompare).not.toHaveBeenCalled();
         });
 
+        test.each`
+            scenario                                              | isCompared
+            ${'comparison is turned off'}                         | ${false}
+            ${'comparison is turned on for the selected version'} | ${true}
+        `('should drop a pending request when $scenario', ({ isCompared }) => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+            instance.handleActionCompare('456', isCompared);
+            onVersionCompare.mockClear();
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).not.toHaveBeenCalled();
+        });
+
         test('should not compare a different version that is selected instead', () => {
             const onVersionCompare = jest.fn();
             const wrapper = getWrapper({ onVersionCompare, versionId: '456' });

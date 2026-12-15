@@ -120,8 +120,11 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
     handleActionCompare = (versionId: string, isCompared: boolean): void => {
         const { onVersionCompare, versionId: selectedVersionId } = this.props;
 
-        if (isCompared && versionId !== selectedVersionId) {
-            this.requestedComparisonVersionId = versionId;
+        const needsSelection = isCompared && versionId !== selectedVersionId;
+
+        this.requestedComparisonVersionId = needsSelection ? versionId : null;
+
+        if (needsSelection) {
             this.updateVersion(versionId);
         } else if (onVersionCompare) {
             onVersionCompare(isCompared);
