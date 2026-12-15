@@ -24,6 +24,7 @@ export const basic = {
         await userEvent.click(button);
 
         expect(await screen.findByText('Book Sample.pdf')).toBeInTheDocument();
+        expect(await screen.findByText('Preview of file 416044542013')).toBeInTheDocument();
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     render: (args: any) => {
