@@ -52,7 +52,8 @@ type Props = {
     onUpgradeClick?: () => void,
     onVersionChange: VersionChangeCallback,
     // Shows the compare toggle on each version that can be previewed, other than the current one.
-    // Turning it on selects the version first, so the host receives the new selection after this call.
+    // Turning it on for another version selects that version first and calls this once the selection lands,
+    // so a selection the host blocks never starts a comparison.
     onVersionCompare?: VersionCompareCallback,
     onVersionDelete: VersionActionCallback,
     onVersionDownload: VersionActionCallback,
@@ -90,6 +91,8 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
     props: Props;
 
+    requestedComparisonVersionId: ?string = null;
+
     state: State = {
         isArchived: false,
         isLoading: true,
@@ -118,19 +121,29 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
         if (versionId !== prevVersionId) {
             this.verifyVersion();
+            this.startRequestedComparison();
         }
     }
 
     handleActionCompare = (versionId: string, isCompared: boolean): void => {
         const { onVersionCompare, versionId: selectedVersionId } = this.props;
 
-        // The host compares the selected version, so select it before comparison starts.
         if (isCompared && versionId !== selectedVersionId) {
+            this.requestedComparisonVersionId = versionId;
             this.updateVersion(versionId);
-        }
-
-        if (onVersionCompare) {
+        } else if (onVersionCompare) {
             onVersionCompare(versionId, isCompared);
+        }
+    };
+
+    startRequestedComparison = (): void => {
+        const { onVersionCompare, versionId } = this.props;
+        const requestedVersionId = this.requestedComparisonVersionId;
+
+        this.requestedComparisonVersionId = null;
+
+        if (versionId && versionId === requestedVersionId && this.findVersion(versionId) && onVersionCompare) {
+            onVersionCompare(versionId, true);
         }
     };
 
@@ -154,6 +167,8 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
     };
 
     handleActionPreview = (versionId: string): void => {
+        // A plain click replaces a compare request that never landed, e.g. one the host blocked.
+        this.requestedComparisonVersionId = null;
         this.updateVersion(versionId);
         this.props.onVersionPreview(versionId);
     };

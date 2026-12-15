@@ -101,15 +101,49 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
     });
 
     describe('handleActionCompare', () => {
-        test('should select the version and call onVersionCompare when comparison starts', () => {
+        test('should select the version and call onVersionCompare once the selection lands', () => {
             const onVersionCompare = jest.fn();
-            const instance = getWrapper({ onVersionCompare }).instance();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
             instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
 
             instance.handleActionCompare('123', true);
 
             expect(instance.updateVersion).toHaveBeenCalledWith('123');
+            expect(onVersionCompare).not.toHaveBeenCalled();
+
+            wrapper.setProps({ versionId: '123' });
+
             expect(onVersionCompare).toHaveBeenCalledWith('123', true);
+        });
+
+        test('should not compare when the version is later selected by a plain click', () => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+            instance.handleActionPreview('123');
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).not.toHaveBeenCalled();
+        });
+
+        test('should not compare a different version that is selected instead', () => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+            wrapper.setProps({ versionId: '789' });
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).not.toHaveBeenCalled();
         });
 
         test('should not select the version again when it is already selected', () => {
