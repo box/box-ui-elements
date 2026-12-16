@@ -151,6 +151,7 @@ const VersionsItem = ({
                 <VersionItem
                     action={versionAction}
                     authorName={versionUser.name || undefined}
+                    fileId={fileId}
                     isCompared={!!comparedVersionId && comparedVersionId === versionId}
                     isCurrent={isCurrent}
                     isDisabled={!canPreview}

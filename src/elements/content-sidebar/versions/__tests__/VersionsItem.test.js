@@ -435,6 +435,18 @@ describe('elements/content-sidebar/versions/VersionsItem', () => {
             expect(onDownload).toHaveBeenCalledWith('12345');
         });
 
+        test('should report the file id as the resin item id', async () => {
+            renderWithFlag({ version: getVersion({ permissions: allPermissions }) });
+
+            const row = screen.getByRole('button', { name: /Uploaded by Test User/ });
+            expect(row).toHaveAttribute('data-resin-target', 'select');
+            expect(row).toHaveAttribute('data-resin-itemid', '123');
+            expect(row).toHaveAttribute('data-resin-iscurrent', 'false');
+
+            await getMenuItemNames();
+            expect(screen.getByRole('menuitem', { name: 'Download' })).toHaveAttribute('data-resin-itemid', '123');
+        });
+
         test('should call onCompare with the version id and the new pressed state', async () => {
             const onCompare = jest.fn();
             renderWithFlag({ onCompare });
