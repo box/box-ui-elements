@@ -24,7 +24,7 @@ import {
     Metadata as MetadataIconFilled,
     MagicWand as MagicWandIconFilled,
 } from '@box/blueprint-web-assets/icons/MediumFilled';
-import { Gray65, Size6, Size5, IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
+import { Size6, Size5, IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
 import { useActivityEditorFocus } from '@box/activity-feed';
 import { usePromptFocus } from '@box/box-ai-content-answers';
 import AdditionalTabs from './additional-tabs';
@@ -53,6 +53,8 @@ import type { InternalSidebarNavigation, InternalSidebarNavigationHandler } from
 import './SidebarNav.scss';
 import type { SignSidebarProps } from './SidebarNavSign';
 
+const ACTIVITY_BADGE_MAX = 99;
+
 const SIDEBAR_TAB_ICON_PROPS = {
     height: Size5,
     width: Size5,
@@ -79,7 +81,7 @@ const ActivityIconWrapper = ({
                 <Icon
                     aria-hidden="true"
                     className="bcs-ActivityBadge-icon"
-                    color={isActive ? IconIconBlue : Gray65}
+                    color={isActive ? IconIconBlue : undefined}
                     height={Size6}
                     width={Size6}
                 />
@@ -198,11 +200,17 @@ const SidebarNav = ({
         useFeatureConfig('boxai.sidebar');
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
     const { count } = useFeatureConfig('activityFeed.badge');
-    const activityTitle = intl.formatMessage(messages.sidebarActivityTitle);
-    const activityCount =
-        isPreviewModernizationEnabled && Number.isSafeInteger(count) && count > 0
-            ? intl.formatNumber(count)
-            : undefined;
+    const hasActivityBadge = isPreviewModernizationEnabled && Number.isSafeInteger(count) && count > 0;
+    const activityTitle = hasActivityBadge
+        ? intl.formatMessage(messages.sidebarActivityTitleWithCount, { count })
+        : intl.formatMessage(messages.sidebarActivityTitle);
+    let activityBadge;
+    if (hasActivityBadge) {
+        activityBadge =
+            count > ACTIVITY_BADGE_MAX
+                ? intl.formatMessage(messages.sidebarActivityBadgeOverflow, { max: ACTIVITY_BADGE_MAX })
+                : intl.formatNumber(count);
+    }
 
     const { focusPrompt } = usePromptFocus('.be.bcs');
     const { cancelActivityEditorFocus, focusActivityEditor } = useActivityEditorFocus(`#${elementId}`);
@@ -269,10 +277,10 @@ const SidebarNav = ({
                 data-testid="sidebaractivity"
                 onClick={handleSidebarNavButtonClick}
                 sidebarView={SIDEBAR_VIEW_ACTIVITY}
-                tooltip={activityCount ? `${activityTitle} (${activityCount})` : activityTitle}
+                tooltip={activityTitle}
             >
                 <ActivityIconWrapper
-                    badge={activityCount && count > 99 ? `${intl.formatNumber(99)}+` : activityCount}
+                    badge={activityBadge}
                     isPreviewModernizationEnabled={isPreviewModernizationEnabled}
                 />
             </SidebarNavButton>
