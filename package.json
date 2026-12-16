@@ -381,6 +381,7 @@
     },
     "resolutions": {
         "@sigstore/core": "3.2.1",
+        "css-what": "^8.1.0",
         "draft-js/immutable": "^3.8.4",
         "eslint-plugin-formatjs/**/minimatch": "^9.0.9",
         "postcss-selector-parser": "^7.1.6",
