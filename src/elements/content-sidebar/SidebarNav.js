@@ -9,17 +9,14 @@ import { injectIntl } from 'react-intl';
 import type { IntlShape } from 'react-intl';
 import classNames from 'classnames';
 import noop from 'lodash/noop';
-import { NumericBadge } from '@box/blueprint-web';
 import { BoxAiLogo, BoxAiLogo24 } from '@box/blueprint-web-assets/icons/Logo';
 import {
-    Comment as CommentIcon,
     InformationCircle as InformationCircleIcon,
     Metadata as MetadataIcon,
     MagicWand as MagicWandIcon,
     DocGen as BPDocGenIcon,
 } from '@box/blueprint-web-assets/icons/Medium';
 import {
-    Comment as CommentIconFilled,
     InformationCircle as InformationCircleIconFilled,
     Metadata as MetadataIconFilled,
     MagicWand as MagicWandIconFilled,
@@ -33,6 +30,7 @@ import IconChatRound from '../../icons/general/IconChatRound';
 import IconDocInfo from '../../icons/general/IconDocInfo';
 import IconMagicWand from '../../icons/general/IconMagicWand';
 import IconMetadataThick from '../../icons/general/IconMetadataThick';
+import SidebarNavActivityBadge, { getActivityBadgeLabels } from './SidebarNavActivityBadge';
 import SidebarNavButton from './SidebarNavButton';
 import SidebarNavSign from './SidebarNavSign';
 import SidebarNavTablist from './SidebarNavTablist';
@@ -47,13 +45,11 @@ import {
     SIDEBAR_VIEW_METADATA,
     SIDEBAR_VIEW_SKILLS,
 } from '../../constants';
-import { useFeatureConfig } from '../common/feature-checking';
+import { useFeatureConfig, useFeatureEnabled } from '../common/feature-checking';
 import type { NavigateOptions, AdditionalSidebarTab, CustomSidebarPanel } from './flowTypes';
 import type { InternalSidebarNavigation, InternalSidebarNavigationHandler } from '../common/types/SidebarNavigation';
 import './SidebarNav.scss';
 import type { SignSidebarProps } from './SidebarNavSign';
-
-const ACTIVITY_BADGE_MAX = 99;
 
 const SIDEBAR_TAB_ICON_PROPS = {
     height: Size5,
@@ -66,35 +62,6 @@ type IconWrapperProps = {
 };
 
 // Icon wrapper components that receive isActive prop from SidebarNavButton
-const ActivityIconWrapper = ({
-    badge,
-    isActive,
-    isPreviewModernizationEnabled,
-}: IconWrapperProps & { badge?: string }) => {
-    if (!isPreviewModernizationEnabled) {
-        return <IconChatRound className="bcs-SidebarNav-icon" />;
-    }
-    if (badge) {
-        const Icon = isActive ? CommentIconFilled : CommentIcon;
-        return (
-            <NumericBadge value={badge}>
-                <Icon
-                    aria-hidden="true"
-                    className="bcs-ActivityBadge-icon"
-                    color={isActive ? IconIconBlue : undefined}
-                    height={Size6}
-                    width={Size6}
-                />
-            </NumericBadge>
-        );
-    }
-    return isActive ? (
-        <CommentIconFilled {...SIDEBAR_TAB_ICON_PROPS} color={IconIconBlue} />
-    ) : (
-        <CommentIcon {...SIDEBAR_TAB_ICON_PROPS} />
-    );
-};
-
 const DetailsIconWrapper = ({ isActive, isPreviewModernizationEnabled }: IconWrapperProps) => {
     if (!isPreviewModernizationEnabled) {
         return <IconDocInfo className="bcs-SidebarNav-icon" />;
@@ -153,6 +120,7 @@ const renderCustomPanelIcon = (icon: React.ComponentType<any> | React.Element<an
 };
 
 type Props = {
+    activityCount?: number,
     additionalTabs?: Array<AdditionalSidebarTab>,
     customSidebarPanels: Array<CustomSidebarPanel>,
     elementId: string,
@@ -175,6 +143,7 @@ type Props = {
 };
 
 const SidebarNav = ({
+    activityCount,
     additionalTabs,
     customSidebarPanels,
     elementId,
@@ -199,18 +168,11 @@ const SidebarNav = ({
     const { disabledTooltip: boxAIDisabledTooltip, showOnlyNavButton: showOnlyBoxAINavButton } =
         useFeatureConfig('boxai.sidebar');
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
-    const { count } = useFeatureConfig('activityFeed.badge');
-    const hasActivityBadge = isPreviewModernizationEnabled && Number.isSafeInteger(count) && count > 0;
-    const activityTitle = hasActivityBadge
-        ? intl.formatMessage(messages.sidebarActivityTitleWithCount, { count })
-        : intl.formatMessage(messages.sidebarActivityTitle);
-    let activityBadge;
-    if (hasActivityBadge) {
-        activityBadge =
-            count > ACTIVITY_BADGE_MAX
-                ? intl.formatMessage(messages.sidebarActivityBadgeOverflow, { max: ACTIVITY_BADGE_MAX })
-                : intl.formatNumber(count);
-    }
+    const isActivityBadgeEnabled = useFeatureEnabled('activityFeed.badge.enabled');
+    const { activityTitle, activityBadgeText } = getActivityBadgeLabels(
+        intl,
+        isPreviewModernizationEnabled && isActivityBadgeEnabled ? activityCount : undefined,
+    );
 
     const { focusPrompt } = usePromptFocus('.be.bcs');
     const { cancelActivityEditorFocus, focusActivityEditor } = useActivityEditorFocus(`#${elementId}`);
@@ -279,10 +241,11 @@ const SidebarNav = ({
                 sidebarView={SIDEBAR_VIEW_ACTIVITY}
                 tooltip={activityTitle}
             >
-                <ActivityIconWrapper
-                    badge={activityBadge}
-                    isPreviewModernizationEnabled={isPreviewModernizationEnabled}
-                />
+                {isPreviewModernizationEnabled ? (
+                    <SidebarNavActivityBadge activityBadgeText={activityBadgeText} />
+                ) : (
+                    <IconChatRound className="bcs-SidebarNav-icon" />
+                )}
             </SidebarNavButton>
         ),
         hasDetails && (

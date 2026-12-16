@@ -29,29 +29,6 @@
         }
     }
 
-    // NumericBadge renders the counter after its icon with a content-box reset and an inline red fill.
-    .bcs-ActivityBadge-icon + div {
-        /* stylelint-disable-next-line declaration-no-important */
-        box-sizing: border-box !important;
-        width: max-content;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 1px;
-        /* stylelint-disable-next-line declaration-no-important */
-        background-color: var(--gray-65) !important;
-        border: 2px solid var(--text-text-on-dark);
-        border-radius: 9px;
-        pointer-events: none;
-
-        > span {
-            color: var(--text-text-on-dark);
-            font-weight: 500;
-            font-size: 8px;
-            line-height: 12px;
-            white-space: nowrap;
-        }
-    }
-
     .bcs-SidebarNav-overflow {
         display: flex;
         flex: 1 1 1px; // IE11 doesn't support flex-basis of 0

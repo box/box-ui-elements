@@ -74,6 +74,7 @@ import type { InternalSidebarNavigation, InternalSidebarNavigationHandler } from
 type ExternalProps = {
     activeFeedEntryId?: string,
     activeFeedEntryType?: FocusableFeedItemType,
+    activityCount?: number,
     currentUser?: User,
     currentUserError?: Errors,
     getUserProfileUrl?: GetProfileUrlCallback,

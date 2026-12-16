@@ -2,6 +2,7 @@ import * as React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { useActivityEditorFocus } from '@box/activity-feed';
 import { usePromptFocus } from '@box/box-ai-content-answers';
+import { Size5 } from '@box/blueprint-web-assets/tokens/tokens';
 
 import FeatureProvider from '../../common/feature-checking/FeatureProvider';
 import SidebarNav from '../SidebarNav';
@@ -87,6 +88,8 @@ describe('elements/content-sidebar/SidebarNav', () => {
     });
 
     describe('activity count badge', () => {
+        const features = { previewModernization: { enabled: true }, activityFeed: { badge: { enabled: true } } };
+
         test.each([
             [1, '1', '/activity'],
             [9, '9', '/details'],
@@ -96,25 +99,45 @@ describe('elements/content-sidebar/SidebarNav', () => {
             [1250, '99+', '/details'],
         ])('shows %i as %s on %s with the full count in the accessible name', (count, badge, path) => {
             renderSidebarNav({
-                features: { previewModernization: { enabled: true }, activityFeed: { badge: { count } } },
+                features,
                 path,
-                props: { hasActivity: true, hasDetails: true, isOpen: true },
+                props: { activityCount: count, hasActivity: true, hasDetails: true, isOpen: true },
             });
 
             const tab = screen.getByRole('tab', { name: `Activity (${count.toLocaleString('en-US')})` });
             expect(tab).toHaveTextContent(badge);
+            expect(screen.getByText(badge).closest('[aria-hidden="true"]')).toBeInTheDocument();
             expect(tab).toHaveAttribute('aria-selected', String(path === '/activity'));
+        });
+
+        test.each([0, 1])('keeps the standard icon size with count=%i', activityCount => {
+            renderSidebarNav({ features, props: { activityCount, hasActivity: true } });
+
+            const icon = screen.getByRole('tab').querySelector('svg');
+            expect(icon).toHaveAttribute('width', Size5);
+            expect(icon).toHaveAttribute('height', Size5);
+        });
+
+        test.each([undefined, null, { enabled: false }, { count: 10 }])('requires an explicit flag for %j', badge => {
+            renderSidebarNav({
+                features: { previewModernization: { enabled: true }, activityFeed: { badge } },
+                props: { activityCount: 10, hasActivity: true },
+            });
+
+            expect(screen.getByRole('tab', { name: 'Activity' })).not.toHaveTextContent(/\d/);
         });
 
         test.each([
             [true, 0],
             [true, -1],
+            [true, 1.5],
+            [true, Number.MAX_SAFE_INTEGER + 1],
             [true, undefined],
             [false, 10],
         ])('keeps the original Activity tab with modernization=%s and count=%s', (enabled, count) => {
             renderSidebarNav({
-                features: { previewModernization: { enabled }, activityFeed: { badge: { count } } },
-                props: { hasActivity: true },
+                features: { ...features, previewModernization: { enabled } },
+                props: { activityCount: count, hasActivity: true },
             });
 
             expect(screen.getByRole('tab', { name: 'Activity' })).not.toHaveTextContent(/\d/);
