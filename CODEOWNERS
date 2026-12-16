@@ -12,6 +12,12 @@
 /src/api/box-edit/                          @box/ui-elements @box/partners
 /src/api/Feed.js                            @box/ui-elements @box/preview
 /src/api/FileActivities.js                  @box/ui-elements @box/preview
+/src/api/**/Metadata.*                      @box/ui-elements @box/metadata
+/src/api/**/MetadataNamespaces.*            @box/ui-elements @box/metadata
+/src/api/**/metadataNamespaceUtils.*        @box/ui-elements @box/metadata
+
+# Common
+/src/common/types/metadata.*                @box/ui-elements @box/metadata
 
 # Elements
 /src/elements/                              @box/ui-elements
@@ -21,6 +27,8 @@
 /src/elements/content-preview/              @box/ui-elements @box/preview
 /src/elements/content-sharing/              @box/ui-elements
 /src/elements/content-sidebar/              @box/ui-elements @box/preview
+/src/elements/content-sidebar/**/*Metadata* @box/ui-elements @box/preview @box/metadata
+/src/elements/content-sidebar/**/*metadata* @box/ui-elements @box/preview @box/metadata
 /src/elements/content-uploader/             @box/ui-elements @box/preview
 
 # Features
