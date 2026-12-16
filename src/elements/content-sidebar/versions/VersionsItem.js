@@ -25,15 +25,17 @@ import {
     VERSION_UPLOAD_ACTION,
 } from '../../../constants';
 import type { BoxItemVersion } from '../../../common/types/core';
-import type { VersionActionCallback } from './flowTypes';
+import type { VersionActionCallback, VersionCompareCallback } from './flowTypes';
 import './VersionsItem.scss';
 
 type Props = {
+    comparedVersionId?: string,
     fileId: string,
     isArchived?: boolean,
     isCurrent?: boolean,
     isSelected?: boolean,
     isWatermarked?: boolean,
+    onCompare?: VersionCompareCallback,
     onDelete?: VersionActionCallback,
     onDownload?: VersionActionCallback,
     onPreview?: VersionActionCallback,
@@ -54,11 +56,13 @@ const FILE_EXTENSIONS_OFFICE = ['xlsb', 'xlsm', 'xlsx'];
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 const VersionsItem = ({
+    comparedVersionId,
     fileId,
     isArchived = false,
     isCurrent = false,
     isSelected = false,
     isWatermarked = false,
+    onCompare,
     onDelete,
     onDownload,
     onPreview,
@@ -137,16 +141,22 @@ const VersionsItem = ({
                   dispositionAt: isRetainedIndefinitely ? undefined : retentionDispositionAt,
               }
             : undefined;
+        const handleCompareChange =
+            onCompare && canPreview && !isCurrent
+                ? (isCompared: boolean) => onCompare(versionId, isCompared)
+                : undefined;
 
         return (
             <div className="bcs-VersionsItem bcs-VersionsItem--modernized">
                 <VersionItem
                     action={versionAction}
                     authorName={versionUser.name || undefined}
+                    isCompared={!!comparedVersionId && comparedVersionId === versionId}
                     isCurrent={isCurrent}
                     isDisabled={!canPreview}
                     isFileRequest={versionUser.name === FILE_REQUEST_NAME}
                     isSelected={isSelected}
+                    onCompareChange={handleCompareChange}
                     onDelete={getMenuAction(showDelete, onDelete)}
                     onDownload={getMenuAction(showDownload, onDownload)}
                     onPreview={getMenuAction(showPreview, onPreview)}
