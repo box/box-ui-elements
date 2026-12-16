@@ -77,7 +77,7 @@ const ActivityIconWrapper = ({
     if (badge) {
         const Icon = isActive ? CommentIconFilled : CommentIcon;
         return (
-            <NumericBadge offset={{ top: 12, left: 12 }} value={badge}>
+            <NumericBadge value={badge}>
                 <Icon
                     aria-hidden="true"
                     className="bcs-ActivityBadge-icon"
