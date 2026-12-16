@@ -1,8 +1,13 @@
 import React from 'react';
-import type { StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { http, HttpResponse } from 'msw';
+import type { HttpHandler } from 'msw';
 import { expect, within, waitFor } from 'storybook/test';
+import { DEFAULT_HOSTNAME_API } from '../../../../constants';
 import ContentSidebarComponent from '../../ContentSidebar';
 import type { CustomSidebarPanel } from '../../flowTypes';
+import { fileId as mockFileId, mockResponses } from '../../__mocks__/ContentSidebarNavigation.mock';
+import { contentSidebarNavigationHandlers } from '../__mocks__/ContentSidebarNavigationMocks';
 
 const MockCustomPanel = React.forwardRef<HTMLDivElement, { title: string }>(({ title }, ref) => (
     <div ref={ref} style={{ padding: '20px' }}>
@@ -47,7 +52,9 @@ const defaultFeatures = {
     boxai: { sidebar: { enabled: true } },
 };
 
-export default {
+const meta: Meta<typeof ContentSidebarComponent> & {
+    parameters: { chromatic: { disableSnapshot: boolean }; msw: { handlers: HttpHandler[] } };
+} = {
     title: 'Elements/ContentSidebar/tests/visual-regression-tests',
     component: ContentSidebarComponent,
     args: {
@@ -70,8 +77,41 @@ export default {
         chromatic: {
             disableSnapshot: false,
         },
+        msw: {
+            handlers: [
+                http.post(`${DEFAULT_HOSTNAME_API}/2.0/events`, () => HttpResponse.json({})),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/files/${mockFileId}`, () =>
+                    HttpResponse.json({
+                        ...(mockResponses[`/files/${mockFileId}`] as Record<string, unknown>),
+                        owned_by: {
+                            type: 'user',
+                            id: '7503712463',
+                            name: 'Darth Vader',
+                            login: 'dvader@boxdemo.com',
+                        },
+                    }),
+                ),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/file_access_stats/:fileId`, () =>
+                    HttpResponse.json(
+                        {
+                            type: 'error',
+                            status: 403,
+                            code: 'access_denied_insufficient_permissions',
+                            message: 'Access denied - insufficient permission',
+                        },
+                        { status: 403 },
+                    ),
+                ),
+                http.get(`${DEFAULT_HOSTNAME_API}/2.0/undoc/annotations`, () =>
+                    HttpResponse.json({ entries: [], limit: 1000, next_marker: null }),
+                ),
+                ...contentSidebarNavigationHandlers,
+            ],
+        },
     },
 };
+
+export default meta;
 
 // Basic
 export const ContentSidebar: StoryObj<typeof ContentSidebarComponent> = {

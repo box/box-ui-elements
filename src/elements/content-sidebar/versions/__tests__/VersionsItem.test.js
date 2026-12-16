@@ -435,6 +435,36 @@ describe('elements/content-sidebar/versions/VersionsItem', () => {
             expect(onDownload).toHaveBeenCalledWith('12345');
         });
 
+        test('should call onCompare with the version id and the new pressed state', async () => {
+            const onCompare = jest.fn();
+            renderWithFlag({ onCompare });
+
+            await userEvent.click(screen.getByRole('button', { name: 'Compare version 1 side-by-side' }));
+
+            expect(onCompare).toHaveBeenCalledWith('12345', true);
+        });
+
+        test('should press the compare toggle of the compared version', () => {
+            renderWithFlag({ comparedVersionId: '12345', onCompare: jest.fn() });
+
+            expect(screen.getByRole('button', { name: 'Compare version 1 side-by-side' })).toHaveAttribute(
+                'aria-pressed',
+                'true',
+            );
+        });
+
+        test.each`
+            scenario                         | props
+            ${'without onCompare'}           | ${{}}
+            ${'on the current version'}      | ${{ isCurrent: true, onCompare: jest.fn() }}
+            ${'when it cannot be previewed'} | ${{ isWatermarked: true, onCompare: jest.fn() }}
+            ${'over the version limit'}      | ${{ onCompare: jest.fn(), versionCount: 10, versionLimit: 5 }}
+        `('should hide the compare toggle $scenario', ({ props }) => {
+            renderWithFlag(props);
+
+            expect(screen.queryByRole('button', { name: 'Compare version 1 side-by-side' })).not.toBeInTheDocument();
+        });
+
         test('should disable the row when the version cannot be previewed', () => {
             renderWithFlag({ isWatermarked: true });
 

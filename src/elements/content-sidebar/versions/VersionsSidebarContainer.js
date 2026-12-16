@@ -34,6 +34,7 @@ import {
 
 type Props = {
     api: API,
+    comparedVersionId?: string,
     features: FeatureConfig,
     fileId: string,
     hasSidebarInitialized?: boolean,
@@ -44,6 +45,8 @@ type Props = {
     onLoad: SidebarLoadCallback,
     onUpgradeClick?: () => void,
     onVersionChange: VersionChangeCallback,
+    // Called once the version to compare is selected.
+    onVersionCompare?: (isCompared: boolean) => void,
     onVersionDelete: VersionActionCallback,
     onVersionDownload: VersionActionCallback,
     onVersionPreview: VersionActionCallback,
@@ -80,6 +83,8 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
     props: Props;
 
+    requestedComparisonVersionId: ?string = null;
+
     state: State = {
         isArchived: false,
         isLoading: true,
@@ -108,8 +113,34 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
         if (versionId !== prevVersionId) {
             this.verifyVersion();
+            this.startRequestedComparison();
         }
     }
+
+    handleActionCompare = (versionId: string, isCompared: boolean): void => {
+        const { onVersionCompare, versionId: selectedVersionId } = this.props;
+
+        const needsSelection = isCompared && versionId !== selectedVersionId;
+
+        this.requestedComparisonVersionId = needsSelection ? versionId : null;
+
+        if (needsSelection) {
+            this.updateVersion(versionId);
+        } else if (onVersionCompare) {
+            onVersionCompare(isCompared);
+        }
+    };
+
+    startRequestedComparison = (): void => {
+        const { onVersionCompare, versionId } = this.props;
+        const requestedVersionId = this.requestedComparisonVersionId;
+
+        this.requestedComparisonVersionId = null;
+
+        if (versionId && versionId === requestedVersionId && this.findVersion(versionId) && onVersionCompare) {
+            onVersionCompare(true);
+        }
+    };
 
     handleActionDelete = (versionId: string): Promise<void> => {
         this.setState({ isLoading: true });
@@ -131,6 +162,7 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
     };
 
     handleActionPreview = (versionId: string): void => {
+        this.requestedComparisonVersionId = null;
         this.updateVersion(versionId);
         this.props.onVersionPreview(versionId);
     };
@@ -309,9 +341,11 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
     render() {
         const {
+            comparedVersionId,
             fileId,
             parentName,
             onUpgradeClick,
+            onVersionCompare,
             routerDisabled,
             internalSidebarNavigation,
             internalSidebarNavigationHandler,
@@ -332,9 +366,11 @@ class VersionsSidebarContainer extends React.Component<Props, State> {
 
         return (
             <VersionsSidebar
+                comparedVersionId={comparedVersionId}
                 fileId={fileId}
                 internalSidebarNavigation={internalSidebarNavigation}
                 internalSidebarNavigationHandler={internalSidebarNavigationHandler}
+                onCompare={onVersionCompare ? this.handleActionCompare : undefined}
                 onDelete={this.handleActionDelete}
                 onDownload={this.handleActionDownload}
                 onPreview={this.handleActionPreview}

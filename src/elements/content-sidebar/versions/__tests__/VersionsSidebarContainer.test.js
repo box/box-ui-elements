@@ -100,6 +100,105 @@ describe('elements/content-sidebar/versions/VersionsSidebarContainer', () => {
         });
     });
 
+    describe('handleActionCompare', () => {
+        test('should select the version and call onVersionCompare once the selection lands', () => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+
+            expect(instance.updateVersion).toHaveBeenCalledWith('123');
+            expect(onVersionCompare).not.toHaveBeenCalled();
+
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).toHaveBeenCalledWith(true);
+        });
+
+        test('should not compare when the version is later selected by a plain click', () => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+            instance.handleActionPreview('123');
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).not.toHaveBeenCalled();
+        });
+
+        test.each`
+            scenario                                              | isCompared
+            ${'comparison is turned off'}                         | ${false}
+            ${'comparison is turned on for the selected version'} | ${true}
+        `('should drop a pending request when $scenario', ({ isCompared }) => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+            instance.handleActionCompare('456', isCompared);
+            onVersionCompare.mockClear();
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).not.toHaveBeenCalled();
+        });
+
+        test('should not compare a different version that is selected instead', () => {
+            const onVersionCompare = jest.fn();
+            const wrapper = getWrapper({ onVersionCompare, versionId: '456' });
+            const instance = wrapper.instance();
+            instance.updateVersion = jest.fn();
+            wrapper.setState({ versions });
+
+            instance.handleActionCompare('123', true);
+            wrapper.setProps({ versionId: '789' });
+            wrapper.setProps({ versionId: '123' });
+
+            expect(onVersionCompare).not.toHaveBeenCalled();
+        });
+
+        test('should not select the version again when it is already selected', () => {
+            const onVersionCompare = jest.fn();
+            const instance = getWrapper({ onVersionCompare, versionId: '123' }).instance();
+            instance.updateVersion = jest.fn();
+
+            instance.handleActionCompare('123', true);
+
+            expect(instance.updateVersion).not.toHaveBeenCalled();
+            expect(onVersionCompare).toHaveBeenCalledWith(true);
+        });
+
+        test('should keep the selection and call onVersionCompare when comparison stops', () => {
+            const onVersionCompare = jest.fn();
+            const instance = getWrapper({ onVersionCompare }).instance();
+            instance.updateVersion = jest.fn();
+
+            instance.handleActionCompare('123', false);
+
+            expect(instance.updateVersion).not.toHaveBeenCalled();
+            expect(onVersionCompare).toHaveBeenCalledWith(false);
+        });
+
+        test.each`
+            onVersionCompare | expected
+            ${jest.fn()}     | ${expect.any(Function)}
+            ${undefined}     | ${undefined}
+        `('should pass onCompare only when onVersionCompare is set', ({ expected, onVersionCompare }) => {
+            const wrapper = getWrapper({ comparedVersionId: '123', onVersionCompare });
+
+            expect(wrapper.find(VersionsSidebar).prop('onCompare')).toEqual(expected);
+            expect(wrapper.find(VersionsSidebar).prop('comparedVersionId')).toBe('123');
+        });
+    });
+
     describe('handleActionDelete', () => {
         test.each`
             scenario                        | versionIdToDelete | selectedVersionId | shouldCallHistoryPush | expectedHistoryPath

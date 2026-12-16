@@ -92,8 +92,8 @@ describe('ContentPreview', () => {
 
             // Closing the sidebar sometimes leaves the focus on the Show/Hide Sidebar button
             // Where the label covers the "Next File" element. This fix prevents flakiness.
-            cy.get('.bcpr-PreviewMask').should('exist');
-            cy.get('.bcpr-PreviewMask').type('{rightarrow}');
+            cy.get('.bcpr').focus();
+            cy.get('.bcpr').type('{rightarrow}');
 
             // Navigating between files in a collection should retain the prior closed state
             cy.getByTestId('bcs-content').should('not.exist');

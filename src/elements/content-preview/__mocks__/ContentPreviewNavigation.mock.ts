@@ -131,10 +131,12 @@ export class MockPreview {
     fileVersionId: string | null = null;
 
     viewer = {
+        addListener: noop,
         allowNavigationArrows: () => true,
         emit: noop,
         isDestroyed: () => false,
         isLoaded: () => true,
+        removeListener: noop,
     };
 
     addListener = this.events.addListener;
