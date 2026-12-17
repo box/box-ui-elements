@@ -6,7 +6,7 @@
 
 .bcs-SidebarNavActivityBadge-count {
     position: absolute;
-    top: -6px;
+    top: -7px;
     left: 60%;
     display: flex;
     align-items: center;
@@ -21,7 +21,7 @@
     font-size: 8px;
     line-height: 12px;
     white-space: nowrap;
-    background-color: var(--gray-65);
+    background-color: var(--gray-50);
     border: 2px solid var(--border-badge-border);
     border-radius: 9px;
 }
