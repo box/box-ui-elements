@@ -294,6 +294,7 @@ export default {
     "be.shareDialogText": "शेयर्ड लिंक:",
     "be.sidebarAccessStats": "एक्सेस संबंधी आंकड़े",
     "be.sidebarActivityTitle": "गतिविधि",
+    "be.sidebarActivityTitleWithCount": "गतिविधि ({count, number})",
     "be.sidebarBoxAIContent": "सामग्री",
     "be.sidebarBoxAISwitchToModalView": "मॉडल व्यू में स्विच करें",
     "be.sidebarContentInsights": "सामग्री इनसाइट",
