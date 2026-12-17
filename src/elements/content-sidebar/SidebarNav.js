@@ -30,7 +30,7 @@ import IconChatRound from '../../icons/general/IconChatRound';
 import IconDocInfo from '../../icons/general/IconDocInfo';
 import IconMagicWand from '../../icons/general/IconMagicWand';
 import IconMetadataThick from '../../icons/general/IconMetadataThick';
-import SidebarNavActivityBadge, { getActivityBadgeLabels } from './SidebarNavActivityBadge';
+import SidebarNavActivityIcon, { getActivityBadgeLabels } from './SidebarNavActivityIcon';
 import SidebarNavButton from './SidebarNavButton';
 import SidebarNavSign from './SidebarNavSign';
 import SidebarNavTablist from './SidebarNavTablist';
@@ -242,7 +242,7 @@ const SidebarNav = ({
                 tooltip={activityTitle}
             >
                 {isPreviewModernizationEnabled ? (
-                    <SidebarNavActivityBadge activityBadgeText={activityBadgeText} />
+                    <SidebarNavActivityIcon activityBadgeText={activityBadgeText} {...SIDEBAR_TAB_ICON_PROPS} />
                 ) : (
                     <IconChatRound className="bcs-SidebarNav-icon" />
                 )}

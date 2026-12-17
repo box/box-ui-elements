@@ -3,9 +3,9 @@ import * as React from 'react';
 import type { IntlShape } from 'react-intl';
 import { Comment as CommentIcon } from '@box/blueprint-web-assets/icons/Medium';
 import { Comment as CommentIconFilled } from '@box/blueprint-web-assets/icons/MediumFilled';
-import { IconIconBlue, Size5 } from '@box/blueprint-web-assets/tokens/tokens';
+import { IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
 import messages from '../common/messages';
-import './SidebarNavActivityBadge.scss';
+import './SidebarNavActivityIcon.scss';
 
 const ACTIVITY_BADGE_MAX = 99;
 
@@ -25,23 +25,25 @@ export function getActivityBadgeLabels(intl: IntlShape, count?: number) {
 
 type Props = {
     activityBadgeText?: string,
+    height: number | string,
     isActive?: boolean,
+    width: number | string,
 };
 
-function SidebarNavActivityBadge({ activityBadgeText, isActive }: Props) {
+function SidebarNavActivityIcon({ activityBadgeText, height, isActive, width }: Props) {
     const Icon = isActive ? CommentIconFilled : CommentIcon;
-    const icon = <Icon color={isActive ? IconIconBlue : undefined} height={Size5} width={Size5} />;
+    const icon = <Icon color={isActive ? IconIconBlue : undefined} height={height} width={width} />;
 
     if (!activityBadgeText) {
         return icon;
     }
 
     return (
-        <span className="bcs-SidebarNavActivityBadge" aria-hidden="true">
+        <span className="bcs-SidebarNavActivityIcon" aria-hidden="true">
             {icon}
-            <span className="bcs-SidebarNavActivityBadge-count">{activityBadgeText}</span>
+            <span className="bcs-SidebarNavActivityIcon-badge">{activityBadgeText}</span>
         </span>
     );
 }
 
-export default SidebarNavActivityBadge;
+export default SidebarNavActivityIcon;
