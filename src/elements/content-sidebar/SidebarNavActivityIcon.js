@@ -1,6 +1,7 @@
 // @flow
 import * as React from 'react';
 import type { IntlShape } from 'react-intl';
+import { Text } from '@box/blueprint-web';
 import { Comment as CommentIcon } from '@box/blueprint-web-assets/icons/Medium';
 import { Comment as CommentIconFilled } from '@box/blueprint-web-assets/icons/MediumFilled';
 import { IconIconBlue } from '@box/blueprint-web-assets/tokens/tokens';
@@ -41,7 +42,14 @@ function SidebarNavActivityIcon({ activityBadgeText, height, isActive, width }: 
     return (
         <span className="bcs-SidebarNavActivityIcon" aria-hidden="true">
             {icon}
-            <span className="bcs-SidebarNavActivityIcon-badge">{activityBadgeText}</span>
+            <Text
+                as="span"
+                className="bcs-SidebarNavActivityIcon-badge"
+                color="textOnDarkDefault"
+                variant="notificationDefault"
+            >
+                {activityBadgeText}
+            </Text>
         </span>
     );
 }
