@@ -135,7 +135,7 @@ class ChartCircleIllustration extends React.PureComponent<TwoTonedIcon> {
                         <circle cx="17.3933" cy="17.3933" fill="#5FC9CF" r="12.1753" />
                         <text
                             fill="#FFF"
-                            fontFamily="Lato-Bold, Lato"
+                            fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
                             fontSize="8.6967"
                             fontWeight="bold"
                             letterSpacing=".8697"
