@@ -11,14 +11,12 @@ import classNames from 'classnames';
 import noop from 'lodash/noop';
 import { BoxAiLogo, BoxAiLogo24 } from '@box/blueprint-web-assets/icons/Logo';
 import {
-    Comment as CommentIcon,
     InformationCircle as InformationCircleIcon,
     Metadata as MetadataIcon,
     MagicWand as MagicWandIcon,
     DocGen as BPDocGenIcon,
 } from '@box/blueprint-web-assets/icons/Medium';
 import {
-    Comment as CommentIconFilled,
     InformationCircle as InformationCircleIconFilled,
     Metadata as MetadataIconFilled,
     MagicWand as MagicWandIconFilled,
@@ -32,6 +30,7 @@ import IconChatRound from '../../icons/general/IconChatRound';
 import IconDocInfo from '../../icons/general/IconDocInfo';
 import IconMagicWand from '../../icons/general/IconMagicWand';
 import IconMetadataThick from '../../icons/general/IconMetadataThick';
+import SidebarNavActivityIcon, { getActivityBadgeLabels } from './SidebarNavActivityIcon';
 import SidebarNavButton from './SidebarNavButton';
 import SidebarNavSign from './SidebarNavSign';
 import SidebarNavTablist from './SidebarNavTablist';
@@ -46,7 +45,7 @@ import {
     SIDEBAR_VIEW_METADATA,
     SIDEBAR_VIEW_SKILLS,
 } from '../../constants';
-import { useFeatureConfig } from '../common/feature-checking';
+import { useFeatureConfig, useFeatureEnabled } from '../common/feature-checking';
 import type { NavigateOptions, AdditionalSidebarTab, CustomSidebarPanel } from './flowTypes';
 import type { InternalSidebarNavigation, InternalSidebarNavigationHandler } from '../common/types/SidebarNavigation';
 import './SidebarNav.scss';
@@ -63,17 +62,6 @@ type IconWrapperProps = {
 };
 
 // Icon wrapper components that receive isActive prop from SidebarNavButton
-const ActivityIconWrapper = ({ isActive, isPreviewModernizationEnabled }: IconWrapperProps) => {
-    if (!isPreviewModernizationEnabled) {
-        return <IconChatRound className="bcs-SidebarNav-icon" />;
-    }
-    return isActive ? (
-        <CommentIconFilled {...SIDEBAR_TAB_ICON_PROPS} color={IconIconBlue} />
-    ) : (
-        <CommentIcon {...SIDEBAR_TAB_ICON_PROPS} />
-    );
-};
-
 const DetailsIconWrapper = ({ isActive, isPreviewModernizationEnabled }: IconWrapperProps) => {
     if (!isPreviewModernizationEnabled) {
         return <IconDocInfo className="bcs-SidebarNav-icon" />;
@@ -132,6 +120,7 @@ const renderCustomPanelIcon = (icon: React.ComponentType<any> | React.Element<an
 };
 
 type Props = {
+    activityCount?: number,
     additionalTabs?: Array<AdditionalSidebarTab>,
     customSidebarPanels: Array<CustomSidebarPanel>,
     elementId: string,
@@ -154,6 +143,7 @@ type Props = {
 };
 
 const SidebarNav = ({
+    activityCount,
     additionalTabs,
     customSidebarPanels,
     elementId,
@@ -178,6 +168,11 @@ const SidebarNav = ({
     const { disabledTooltip: boxAIDisabledTooltip, showOnlyNavButton: showOnlyBoxAINavButton } =
         useFeatureConfig('boxai.sidebar');
     const { enabled: isPreviewModernizationEnabled } = useFeatureConfig('previewModernization');
+    const isActivityBadgeEnabled = useFeatureEnabled('activityFeed.badge.enabled');
+    const { activityTitle, activityBadgeText } = getActivityBadgeLabels(
+        intl,
+        isPreviewModernizationEnabled && isActivityBadgeEnabled ? activityCount : undefined,
+    );
 
     const { focusPrompt } = usePromptFocus('.be.bcs');
     const { cancelActivityEditorFocus, focusActivityEditor } = useActivityEditorFocus(`#${elementId}`);
@@ -244,9 +239,13 @@ const SidebarNav = ({
                 data-testid="sidebaractivity"
                 onClick={handleSidebarNavButtonClick}
                 sidebarView={SIDEBAR_VIEW_ACTIVITY}
-                tooltip={intl.formatMessage(messages.sidebarActivityTitle)}
+                tooltip={activityTitle}
             >
-                <ActivityIconWrapper isPreviewModernizationEnabled={isPreviewModernizationEnabled} />
+                {isPreviewModernizationEnabled ? (
+                    <SidebarNavActivityIcon activityBadgeText={activityBadgeText} {...SIDEBAR_TAB_ICON_PROPS} />
+                ) : (
+                    <IconChatRound className="bcs-SidebarNav-icon" />
+                )}
             </SidebarNavButton>
         ),
         hasDetails && (
