@@ -1,9 +1,3 @@
-/**
- * @flow
- * @file Helper for the plain Box Upload API
- * @author Box
- */
-
 import noop from 'lodash/noop';
 import { digest } from '../../utils/webcrypto';
 import { getFileLastModifiedAsISONoMSIfPossible } from '../../utils/uploads';
@@ -14,18 +8,15 @@ import type { BoxItem } from '../../common/types/core';
 const CONTENT_MD5_HEADER = 'Content-MD5';
 
 class PlainUpload extends BaseUpload {
-    successCallback: Function;
+    /** Called with the created Box file entries when the upload succeeds. */
+    successCallback: (entries: BoxItem[]) => void;
 
-    progressCallback: Function;
+    /** Called with XHR progress events while the file uploads. */
+    progressCallback: (event: ProgressEvent) => void;
 
-    /**
-     * Handles an upload success response
-     *
-     * @param {Object} data - Upload success data
-     * @return {void}
-     */
-    uploadSuccessHandler = ({ data }: Object): void => {
-        const { entries }: { entries: BoxItem[] } = data;
+    /** Handles an upload success response */
+    uploadSuccessHandler = ({ data }: { data: { entries: BoxItem[] } }): void => {
+        const { entries } = data;
         if (this.isDestroyed()) {
             return;
         }
@@ -36,12 +27,7 @@ class PlainUpload extends BaseUpload {
         }
     };
 
-    /**
-     * Handles an upload progress event
-     *
-     * @param {Object} event - Progress event
-     * @return {void}
-     */
+    /** Handles an upload progress event */
     uploadProgressHandler = (event: ProgressEvent): void => {
         if (this.isDestroyed()) {
             return;
@@ -56,11 +42,9 @@ class PlainUpload extends BaseUpload {
      * Uploads a file. If a file ID is supplied, use the Upload File
      * Version API to replace the file.
      *
-     * @param {Object} - Request options
-     * @param {boolean} [options.url] - Upload URL to use
-     * @return {Promise} Async function promise
+     * @param data.upload_url - Upload URL to use; constructed from the upload host when absent
      */
-    preflightSuccessHandler = async ({ data }: { data: { upload_url?: string } }): Promise<any> => {
+    preflightSuccessHandler = async ({ data }: { data: { upload_url?: string } }): Promise<void> => {
         if (this.isDestroyed()) {
             return;
         }
@@ -112,18 +96,6 @@ class PlainUpload extends BaseUpload {
     /**
      * Uploads a file. If there is a conflict and overwrite is true, replace the file.
      * Otherwise, re-upload with a different name.
-     *
-     * @param {Object} options - Upload options
-     * @param {string} options.folderId - untyped folder id
-     * @param {string} [options.fileId] - Untyped file id (e.g. no "file_" prefix)
-     * @param {File} options.file - File blob object
-     * @param {Array<string>} options.fields
-     * @param {Function} [options.successCallback] - Function to call with response
-     * @param {Function} [options.errorCallback] - Function to call with errors
-     * @param {Function} [options.progressCallback] - Function to call with progress
-     * @param {Function} [options.conflictCallback] - Function to call on conflicting file names
-     * @param {boolean|'error'} [overwrite] - Should upload overwrite file with same name, throw error, or call conflictCallback to rename
-     * @return {void}
      */
     upload({
         folderId,
@@ -134,20 +106,29 @@ class PlainUpload extends BaseUpload {
         errorCallback = noop,
         progressCallback = noop,
         conflictCallback,
-        // $FlowFixMe
         overwrite = true,
         fields,
     }: {
-        conflictCallback?: Function,
-        errorCallback: Function,
-        file: File,
-        fileDescription: ?string,
-        fileId: ?string,
-        folderId: string,
-        overwrite: boolean | 'error',
-        progressCallback: Function,
-        successCallback: Function,
-        fields: ?Array<string>,
+        /** Function to call on conflicting file names */
+        conflictCallback?: (fileName: string) => string;
+        /** Function to call with errors */
+        errorCallback: (error: unknown) => void;
+        /** File blob object */
+        file: File;
+        /** Description sent with the file */
+        fileDescription: string | null | undefined;
+        /** Untyped file id (e.g. no "file_" prefix) */
+        fileId: string | null | undefined;
+        /** Untyped folder id */
+        folderId: string;
+        /** Should upload overwrite file with same name, throw error, or call conflictCallback to rename */
+        overwrite: boolean | 'error';
+        /** Function to call with progress */
+        progressCallback: (event: ProgressEvent) => void;
+        /** Function to call with response */
+        successCallback: (entries: BoxItem[]) => void;
+        /** File fields to request in the upload response */
+        fields: Array<string> | null | undefined;
     }): void {
         if (this.isDestroyed()) {
             return;
@@ -169,12 +150,8 @@ class PlainUpload extends BaseUpload {
         this.makePreflightRequest();
     }
 
-    /**
-     * Cancels upload of a file.
-     *
-     * @return {void}
-     */
-    cancel() {
+    /** Cancels upload of a file. */
+    cancel(): void {
         if (this.isDestroyed()) {
             return;
         }
@@ -183,20 +160,15 @@ class PlainUpload extends BaseUpload {
         this.destroy();
     }
 
-    /**
-     * Calculates SHA1 of a file
-     *
-     * @param {File} file
-     * @return {Promise} Promise that resolves with SHA1 digest
-     */
-    async computeSHA1(file: File): Promise<any> {
+    /** Calculates SHA1 of a file; resolves with an empty string if hashing fails. */
+    async computeSHA1(file: File): Promise<string> {
         let sha1 = '';
 
         try {
             // Adapted from https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest
             const reader = new window.FileReader();
             const { buffer } = await this.readFile(reader, file);
-            const hashBuffer: ArrayBuffer = await digest('SHA-1', buffer);
+            const hashBuffer: ArrayBuffer = await digest('SHA-1', buffer as ArrayBuffer);
             const hashArray = Array.from(new Uint8Array(hashBuffer));
             sha1 = hashArray.map(b => `00${b.toString(16)}`.slice(-2)).join('');
         } catch (e) {
