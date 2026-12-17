@@ -387,6 +387,12 @@ describe('elements/content-sidebar/Sidebar', () => {
     });
 
     describe('render', () => {
+        test('passes the activity count to navigation before the feed loads', () => {
+            render(getSidebar({ activitySidebarProps: { activityCount: 12 }, hasNav: true, isLoading: true }));
+
+            expect(SidebarNav.mock.lastCall[0].activityCount).toBe(12);
+        });
+
         test.each`
             forced                        | isDefaultOpen | expected
             ${SIDEBAR_FORCE_VALUE_CLOSED} | ${true}       | ${false}

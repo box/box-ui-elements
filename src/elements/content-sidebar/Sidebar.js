@@ -548,6 +548,7 @@ class SidebarRouter extends React.Component<Props, State> {
                 >
                     {hasNav && (
                         <SidebarNav
+                            activityCount={activitySidebarProps?.activityCount}
                             additionalTabs={additionalTabs}
                             customSidebarPanels={customSidebarPanels}
                             elementId={this.id}
@@ -1102,6 +1103,7 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
                 >
                     {hasNav && (
                         <SidebarNav
+                            activityCount={activitySidebarProps?.activityCount}
                             additionalTabs={additionalTabs}
                             customSidebarPanels={customSidebarPanels}
                             elementId={this.id}

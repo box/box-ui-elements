@@ -1,0 +1,23 @@
+.bcs-SidebarNavActivityIcon {
+    position: relative;
+    display: inline-flex;
+    pointer-events: none;
+}
+
+.bcs-SidebarNavActivityIcon-badge {
+    position: absolute;
+    top: -7px;
+    left: 60%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 1px;
+    white-space: nowrap;
+    background-color: var(--gray-50);
+    border: 2px solid var(--border-badge-border);
+    border-radius: 9px;
+}
