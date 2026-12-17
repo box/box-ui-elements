@@ -295,6 +295,7 @@ export default {
     "be.shareDialogText": "শেয়ারকৃত লিঙ্ক:",
     "be.sidebarAccessStats": "অ্যাক্সেসের পরিসংখ্যান",
     "be.sidebarActivityTitle": "কার্যকলাপ",
+    "be.sidebarActivityTitleWithCount": "কার্যকলাপ ({count, number})",
     "be.sidebarBoxAIContent": "বিষয়বস্তু",
     "be.sidebarBoxAISwitchToModalView": "মোডাল ভিউতে সুইচ করুন",
     "be.sidebarContentInsights": "বিষয়বস্তুর অন্তর্দৃষ্টি",
