@@ -7,8 +7,8 @@ describe('api/uploads/BaseMultiput', () => {
         BaseMultiputTest = new BaseMultiput(
             {
                 consoleLog: true,
+                token: '123',
             },
-            {},
             {},
         );
     });

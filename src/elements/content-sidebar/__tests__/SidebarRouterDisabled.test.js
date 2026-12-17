@@ -70,6 +70,12 @@ describe('elements/content-sidebar/SidebarRouterDisabled', () => {
     });
 
     describe('render', () => {
+        test('passes the activity count to navigation before the feed loads', () => {
+            render(getSidebar({ activitySidebarProps: { activityCount: 12 }, isLoading: true }));
+
+            expect(mockSidebarNav.mock.lastCall[0].activityCount).toBe(12);
+        });
+
         describe('loading', () => {
             beforeEach(() => {
                 mockSidebarNav.mockClear();
