@@ -44,6 +44,7 @@
 | requestInterceptor | function | | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
 | responseInterceptor | function | | *See the [developer docs](https://developer.box.com/guides/embed/ui-elements/sidebar#options).* |
 | sidebarNavigation | SidebarNavigation | | *See [Navigation without React Router](#navigation-without-react-router)* |
+| sidebarNavigationGuard | function | | *See [Navigation without React Router](#navigation-without-react-router)* |
 | sidebarNavigationHandler | function | | *See [Navigation without React Router](#navigation-without-react-router)* |
 | skillsSidebarProps | SkillsSidebarProps | `{}` | *See below* |
 
@@ -87,7 +88,8 @@ The sidebar then keeps its navigation in its own state, so nothing else is neede
 | Prop | Type | Description |
 | --- | --- | --- |
 | sidebarNavigation | `SidebarNavigation` | The panel and the feed entry the sidebar shows, it replaces the router location. The sidebar navigates whenever the value changes. |
-| sidebarNavigationHandler | `(navigation: SidebarNavigation, replace?: boolean) => void` | Called after every navigation of the sidebar, it replaces `history.push` and `history.replace`. When `replace` is `true`, replace the current entry of your history instead of adding a new one. |
+| sidebarNavigationGuard | `(navigation: SidebarNavigation, replace?: boolean) => boolean` | Called before the sidebar navigates, it replaces `history.block`. Return `false` to block the navigation, see [Things to know](#things-to-know). |
+| sidebarNavigationHandler | `(navigation: SidebarNavigation, replace?: boolean, details?: SidebarNavigationDetails) => void` | Called after every navigation the sidebar makes itself (a tab click, the toggle, the default panel, ...), it replaces `history.push` and `history.replace`. It is not called when you change `sidebarNavigation`. When `replace` is `true`, replace the current entry of your history instead of adding a new one. `details.silent` tells the navigations the sidebar makes on its own apart, see below. |
 
 ```jsx
 import { ContentSidebar, ViewType } from 'box-ui-elements';
@@ -95,9 +97,10 @@ import { ContentSidebar, ViewType } from 'box-ui-elements';
 const Sidebar = ({ fileId, token }) => {
     const [navigation, setNavigation] = React.useState({ sidebar: ViewType.ACTIVITY });
 
-    const handleNavigation = (nextNavigation, replace) => {
+    const handleNavigation = (nextNavigation, replace, details) => {
         setNavigation(nextNavigation);
-        // To reflect the sidebar in your URL, update it here, replacing the current entry when replace is true
+        // To reflect the sidebar in your URL, update it here unless details.silent is true,
+        // replacing the current entry when replace is true
     };
 
     return (
@@ -114,7 +117,7 @@ const Sidebar = ({ fileId, token }) => {
 ```
 
 #### Router paths
-Each former router path has a `SidebarNavigation` counterpart. `ViewType` and `FeedEntryType` are exported from `box-ui-elements`, together with the `SidebarNavigation` and `SidebarNavigationHandler` types.
+Each former router path has a `SidebarNavigation` counterpart. `ViewType` and `FeedEntryType` are exported from `box-ui-elements`, together with the `SidebarNavigation`, `SidebarNavigationDetails`, `SidebarNavigationGuard` and `SidebarNavigationHandler` types.
 
 | Router path | SidebarNavigation |
 | --- | --- |
@@ -124,15 +127,17 @@ Each former router path has a `SidebarNavigation` counterpart. `ViewType` and `F
 | `/activity/comments/:id`, `/activity/tasks/:id` | `{ sidebar: ViewType.ACTIVITY, activeFeedEntryType: FeedEntryType.COMMENTS, activeFeedEntryId: id }`, `FeedEntryType.TASKS` for tasks |
 | `/activity/annotations/:fileVersionId/:annotationId?` | `{ sidebar: ViewType.ACTIVITY, activeFeedEntryType: FeedEntryType.ANNOTATIONS, fileVersionId, activeFeedEntryId: annotationId }`, `activeFeedEntryId` is optional |
 | `/activity/versions/:versionId?`, `/details/versions/:versionId?` | `{ sidebar: ViewType.ACTIVITY, activeFeedEntryType: FeedEntryType.VERSIONS, versionId }`, `ViewType.DETAILS` for details, `versionId` is optional |
-| `/metadata/filteredTemplates/:ids?` | `{ sidebar: ViewType.METADATA, filteredTemplateIds: ids.split(',') }` |
+| `/metadata/filteredTemplates/:ids?` | `{ sidebar: ViewType.METADATA, filteredTemplateIds: ids ? ids.split(',') : [] }` |
 | `open` in the location state | `open`, see below |
 
 #### Things to know
 - **Pass back what the handler gives you.** The sidebar applies `sidebarNavigation` only when its value changes, so store the navigation from the handler as it is, `open` included. If you don't, passing the same value again won't navigate.
 - **`replace`** is `true` where the router version replaced the location: when the sidebar selects its default panel or goes back to it on a file change, when it corrects an annotation deep link to the current file version, when the toggle opens or closes the sidebar, and when the selected tab is clicked again. All other navigations add a new entry.
-- **`open`** is `true` after a tab click, and `true` or `false` after the toggle. It records what the user did, not where the sidebar is (the router version keeps it in the location state, not in the path), so don't persist it, e.g. leave it out of your URL. The navigations the sidebar makes on its own have an internal `silent` mark, which is removed before the handler is called.
-- **File change.** Until the user navigates the sidebar, a new `fileId` takes the sidebar back to its default panel: the handler gets `{}` and then the default panel, both with `replace` set to `true`. A `sidebarNavigation` changed together with `fileId` is applied instead.
-- **Unsaved metadata.** While a metadata template is edited, navigating inside the sidebar asks the user to save or discard the changes first, as with the router. Changing `sidebarNavigation` is not blocked (the router version blocked the `history`), so leaving the metadata panel this way loses the unsaved changes. Before navigating from your app, check the editing state reported by `metadataSidebarProps.onEditingStateChange`.
+- **`open`** is `true` after a tab click, and `true` or `false` after the toggle. It records what the user did, not where the sidebar is (the router version keeps it in the location state, not in the path), so don't persist it, e.g. leave it out of your URL.
+- **`details.silent`** is `true` for the navigations the sidebar makes on its own: when it selects its default panel and when it goes back to it on a file change (the router version marks them with `silent` in the location state). It is `false` for all other navigations. Store the silent navigations like the others, but leave them out of your URL, otherwise the default panel is kept like a panel the user selected.
+- **File change.** Until the sidebar is navigated, by the user or by a change of `sidebarNavigation`, a new `fileId` takes the sidebar back to its default panel: the handler gets `{}` and then the default panel, both with `replace` set to `true` and silent. A sidebar whose first `sidebarNavigation` has `open: true` counts as navigated, as with the router. A `sidebarNavigation` changed together with `fileId` is applied instead.
+- **Blocking navigations.** `sidebarNavigationGuard` gets each navigation before the sidebar applies it, e.g. to ask the user to save changes first. It is called for the navigations the sidebar makes itself, e.g. tab clicks, the toggle, or selecting an annotation or a version, except the silent ones. It is not called when you change `sidebarNavigation`. When it returns `false`, the sidebar stays where it is and doesn't call the handler. To navigate after all, e.g. once the user has discarded the changes, pass the navigation as `sidebarNavigation`.
+- **Unsaved metadata.** With the `metadata.boundingBox.enabled` or `metadata.confidenceScore.enabled` feature on, navigating inside the sidebar while a metadata template is edited asks the user to save or discard the changes first, as with the router. `sidebarNavigationGuard` is called before that, so a navigation it blocks doesn't open the warning. Changing `sidebarNavigation` is not blocked (the router version blocked the `history`), so leaving the metadata panel this way loses the unsaved changes. Before navigating from your app, check the editing state reported by `metadataSidebarProps.onEditingStateChange`.
 - **Annotations.** If you wrap your own preview with `withAnnotations`, like ContentPreview does, pass it the same `features` and `sidebarNavigation`, so that it selects the annotation of a deep link.
 
 #### Breaking changes

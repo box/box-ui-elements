@@ -49,7 +49,11 @@ import type { MetadataEditor } from '../../common/types/metadata';
 import type { StringMap, Token, User, BoxItem } from '../../common/types/core';
 import type { AdditionalSidebarTab, CustomSidebarPanel } from './flowTypes';
 import type { FeatureConfig } from '../common/feature-checking';
-import type { SidebarNavigation, SidebarNavigationHandler } from '../common/types/SidebarNavigation';
+import type {
+    SidebarNavigation,
+    SidebarNavigationGuard,
+    SidebarNavigationHandler,
+} from '../common/types/SidebarNavigation';
 // $FlowFixMe TypeScript file
 import type { Theme } from '../common/theming';
 import type APICache from '../../utils/Cache';
@@ -103,7 +107,7 @@ type Props = {
     hasNav: boolean,
     hasSkills: boolean,
     hasVersions: boolean,
-    /** @deprecated Removed together with React Router, use sidebarNavigation and sidebarNavigationHandler */
+    /** @deprecated Removed together with React Router, use sidebarNavigation and sidebarNavigationHandler with the router disabled */
     history?: RouterHistory,
     isDefaultOpen?: boolean,
     language?: string,
@@ -127,7 +131,9 @@ type Props = {
     shouldFetchSidebarData?: boolean,
     /** Navigation of the sidebar when the router is disabled, replaces defaultView and the history location */
     sidebarNavigation?: SidebarNavigation,
-    /** Called on every navigation of the sidebar when the router is disabled */
+    /** Called before the sidebar navigates when the router is disabled, false blocks the navigation */
+    sidebarNavigationGuard?: SidebarNavigationGuard,
+    /** Called after the sidebar navigates when the router is disabled, not for changes of sidebarNavigation */
     sidebarNavigationHandler?: SidebarNavigationHandler,
     /** Optional minimal file data to render sidebar shell immediately while fetching full data */
     minimalFile?: BoxItem,
@@ -422,6 +428,7 @@ class ContentSidebar extends React.Component<Props, State> {
             onVersionHistoryClick,
             resin,
             sidebarNavigation,
+            sidebarNavigationGuard,
             sidebarNavigationHandler,
             signSidebarProps,
             theme,
@@ -478,6 +485,7 @@ class ContentSidebar extends React.Component<Props, State> {
                                 onVersionHistoryClick={onVersionHistoryClick}
                                 resin={resin}
                                 sidebarNavigation={sidebarNavigation || initialSidebarNavigation}
+                                sidebarNavigationGuard={sidebarNavigationGuard}
                                 sidebarNavigationHandler={sidebarNavigationHandler}
                                 signSidebarProps={signSidebarProps}
                                 theme={theme}

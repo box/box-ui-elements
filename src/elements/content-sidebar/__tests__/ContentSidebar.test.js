@@ -430,18 +430,21 @@ describe('elements/content-sidebar/ContentSidebar', () => {
             },
         );
 
-        test('should pass the sidebar navigation and its handler to Sidebar instead of defaultView', () => {
+        test('should pass the sidebar navigation, its guard and its handler to Sidebar instead of defaultView', () => {
             const sidebarNavigation = { sidebar: 'activity', activeFeedEntryType: 'comments', activeFeedEntryId: '1' };
+            const sidebarNavigationGuard = jest.fn();
             const sidebarNavigationHandler = jest.fn();
             const wrapper = getWrapper({
                 defaultView: 'metadata',
                 fileId: 'test_id',
                 minimalFile,
                 sidebarNavigation,
+                sidebarNavigationGuard,
                 sidebarNavigationHandler,
             });
 
             expect(wrapper.find('sidebar').prop('sidebarNavigation')).toBe(sidebarNavigation);
+            expect(wrapper.find('sidebar').prop('sidebarNavigationGuard')).toBe(sidebarNavigationGuard);
             expect(wrapper.find('sidebar').prop('sidebarNavigationHandler')).toBe(sidebarNavigationHandler);
         });
     });

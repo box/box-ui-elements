@@ -5,7 +5,11 @@ import { act, render, screen, userEvent, waitFor } from '../../../test-utils/tes
 import ContentSidebar from '../ContentSidebar';
 import Xhr from '../../../utils/Xhr';
 import { FeedEntryType, ViewType } from '../../common/types/SidebarNavigation';
-import type { SidebarNavigation, SidebarNavigationHandler } from '../../common/types/SidebarNavigation';
+import type {
+    SidebarNavigation,
+    SidebarNavigationGuard,
+    SidebarNavigationHandler,
+} from '../../common/types/SidebarNavigation';
 import { fileId, priorVersionId, secondCommentId } from '../__mocks__/ContentSidebarNavigation.mock';
 
 // Serves the API responses of the mock file, other requests fail and are recorded
@@ -29,8 +33,12 @@ jest.mock('../../../utils/Xhr', () => {
 // The whole sidebar is rendered, including its lazily loaded panels
 jest.setTimeout(20000);
 
+// The details of the navigations the sidebar makes on its own, and of all others
+const SILENT = { silent: true };
+const NOT_SILENT = { silent: false };
+
 // Without a navigation the sidebar opens its default panel and reports it, like the router redirects from "/"
-const DEFAULT_PANEL_NAVIGATION = [{ sidebar: ViewType.ACTIVITY }, true];
+const DEFAULT_PANEL_NAVIGATION = [{ sidebar: ViewType.ACTIVITY }, true, SILENT];
 
 const LOADING_TIMEOUT = { timeout: 5000 };
 
@@ -151,6 +159,7 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
     describe('with the router disabled', () => {
         type HostProps = {
             sidebarNavigation?: SidebarNavigation;
+            sidebarNavigationGuard?: SidebarNavigationGuard;
             sidebarNavigationHandler: SidebarNavigationHandler;
         };
 
@@ -164,9 +173,9 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
             const [sidebarNavigation, setSidebarNavigation] = React.useState(initialSidebarNavigation);
 
             const handleSidebarNavigation = React.useCallback<SidebarNavigationHandler>(
-                (navigation, replace) => {
+                (navigation, replace, details) => {
                     setSidebarNavigation(navigation);
-                    sidebarNavigationHandler(navigation, replace);
+                    sidebarNavigationHandler(navigation, replace, details);
                 },
                 [sidebarNavigationHandler],
             );
@@ -187,7 +196,7 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
             );
         };
 
-        // Returns the navigations reported to the host, as the [navigation, replace] arguments of each call
+        // Returns the navigations reported to the host, as the [navigation, replace, details] arguments of each call
         const renderSidebar = (props: Partial<HostProps> & Record<string, unknown> = {}) => {
             const sidebarNavigationHandler = jest.fn();
             render(<Host sidebarNavigationHandler={sidebarNavigationHandler} {...props} />);
@@ -201,9 +210,9 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
 
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.DETAILS, open: true }, false],
-                [{ sidebar: ViewType.ACTIVITY, open: true }, false],
-                [{ sidebar: ViewType.METADATA, open: true }, false],
+                [{ sidebar: ViewType.DETAILS, open: true }, false, NOT_SILENT],
+                [{ sidebar: ViewType.ACTIVITY, open: true }, false, NOT_SILENT],
+                [{ sidebar: ViewType.METADATA, open: true }, false, NOT_SILENT],
             ]);
         });
 
@@ -214,9 +223,9 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
 
             // Pushed without open, like the router version pushes only the path
             expect(hostNavigations).toEqual([
-                [{ sidebar: ViewType.DETAILS }, undefined],
-                [{ sidebar: ViewType.METADATA }, undefined],
-                [{ sidebar: ViewType.DETAILS }, undefined],
+                [{ sidebar: ViewType.DETAILS }, undefined, NOT_SILENT],
+                [{ sidebar: ViewType.METADATA }, undefined, NOT_SILENT],
+                [{ sidebar: ViewType.DETAILS }, undefined, NOT_SILENT],
             ]);
         });
 
@@ -228,8 +237,8 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
             // Replaced, like the router version replaces the location state
             expect(hostNavigations).toEqual([
                 DEFAULT_PANEL_NAVIGATION,
-                [{ sidebar: ViewType.ACTIVITY, open: false }, true],
-                [{ sidebar: ViewType.ACTIVITY, open: true }, true],
+                [{ sidebar: ViewType.ACTIVITY, open: false }, true, NOT_SILENT],
+                [{ sidebar: ViewType.ACTIVITY, open: true }, true, NOT_SILENT],
             ]);
         });
 
@@ -288,7 +297,7 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
             // The host is notified when the user navigates
             await user.click(screen.getByRole('tab', { name: 'Metadata' }));
             await expectMetadataTemplates();
-            expect(hostNavigations).toEqual([[{ sidebar: ViewType.METADATA, open: true }, false]]);
+            expect(hostNavigations).toEqual([[{ sidebar: ViewType.METADATA, open: true }, false, NOT_SILENT]]);
 
             // The sidebar follows the host again after the user navigated
             await user.click(screen.getByRole('button', { name: 'Host: open details' }));
@@ -304,7 +313,7 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
 
             await user.click(screen.getByRole('button', { name: 'Discard Changes' }));
             await expectSidebar('Activity');
-            expect(hostNavigations).toEqual([[{ sidebar: ViewType.ACTIVITY, open: true }, false]]);
+            expect(hostNavigations).toEqual([[{ sidebar: ViewType.ACTIVITY, open: true }, false, NOT_SILENT]]);
         });
 
         test('should not report the navigation away from unsaved metadata changes when editing continues', async () => {
@@ -313,6 +322,56 @@ describe('elements/content-sidebar/ContentSidebar navigation', () => {
             await continueEditingMetadata(user);
 
             expect(hostNavigations).toEqual([]);
+        });
+
+        test('should neither apply nor report the navigations the host guard blocks', async () => {
+            const sidebarNavigationGuard = jest.fn(() => false);
+            const { hostNavigations, user } = renderSidebar({ sidebarNavigationGuard });
+
+            await expectSidebar('Activity');
+            await user.click(screen.getByRole('tab', { name: 'Details' }));
+            await user.click(screen.getByRole('button', { name: 'Hide Sidebar' }));
+
+            await expectSidebar('Activity');
+            expect(sidebarNavigationGuard.mock.calls).toEqual([
+                [{ sidebar: ViewType.DETAILS, open: true }, false],
+                [{ sidebar: ViewType.ACTIVITY, open: false }, true],
+            ]);
+            // The default panel is a silent navigation, the guard is not called for it
+            expect(hostNavigations).toEqual([DEFAULT_PANEL_NAVIGATION]);
+
+            // The host navigates later itself, e.g. once the user confirmed, without the guard
+            await user.click(screen.getByRole('button', { name: 'Host: open details' }));
+            await expectSidebar('Details');
+            expect(sidebarNavigationGuard).toHaveBeenCalledTimes(2);
+            expect(hostNavigations).toEqual([DEFAULT_PANEL_NAVIGATION]);
+        });
+
+        test('should call the host guard before asking about unsaved metadata changes', async () => {
+            const sidebarNavigationGuard = jest.fn(() => false);
+            const { hostNavigations, user } = renderSidebar({
+                defaultView: ViewType.METADATA,
+                sidebarNavigationGuard,
+            });
+
+            await expectMetadataTemplates();
+            await user.click(screen.getByRole('button', { name: 'Edit My Template' }));
+            expect(await screen.findByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+
+            // Blocked by the host, the sidebar doesn't ask about the unsaved changes
+            await user.click(screen.getByRole('tab', { name: 'Activity' }));
+            expect(screen.queryByRole('heading', { name: 'Unsaved Changes' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+
+            // Allowed by the host, the sidebar navigates once the unsaved changes are discarded
+            sidebarNavigationGuard.mockReturnValue(true);
+            await user.click(screen.getByRole('tab', { name: 'Activity' }));
+            expect(await screen.findByRole('heading', { level: 2, name: 'Unsaved Changes' })).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Discard Changes' }));
+            await expectSidebar('Activity');
+
+            expect(sidebarNavigationGuard).toHaveBeenCalledTimes(2);
+            expect(hostNavigations).toEqual([[{ sidebar: ViewType.ACTIVITY, open: true }, false, NOT_SILENT]]);
         });
     });
 
