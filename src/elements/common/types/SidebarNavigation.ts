@@ -51,11 +51,24 @@ export type SidebarNavigation = (
     open?: boolean;
 };
 
-// silent marks navigations not initiated by the user, it is removed before the host is notified
+// silent marks navigations not initiated by the user, the host gets it in SidebarNavigationDetails
 export type InternalSidebarNavigation = SidebarNavigation & {
     silent?: boolean;
 };
 
-export type SidebarNavigationHandler = (sidebar: SidebarNavigation, replace?: boolean) => void;
+export type SidebarNavigationDetails = {
+    // true for the navigations the sidebar makes on its own, e.g. selecting its default panel
+    silent: boolean;
+};
+
+// The sidebar always passes the details, they are optional so that existing handlers stay valid
+export type SidebarNavigationHandler = (
+    sidebar: SidebarNavigation,
+    replace?: boolean,
+    details?: SidebarNavigationDetails,
+) => void;
+
+// Called before the sidebar navigates, except for silent navigations, false blocks the navigation
+export type SidebarNavigationGuard = (sidebar: SidebarNavigation, replace?: boolean) => boolean;
 
 export type InternalSidebarNavigationHandler = (sidebar: InternalSidebarNavigation, replace?: boolean) => void;

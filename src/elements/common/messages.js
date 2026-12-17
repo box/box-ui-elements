@@ -472,6 +472,16 @@ const messages = defineMessages({
         description: 'Title for the preview activity feed.',
         defaultMessage: 'Activity',
     },
+    sidebarActivityTitleWithCount: {
+        id: 'be.sidebarActivityTitleWithCount',
+        description: 'Title and accessible name for the preview activity feed tab when it has a count badge.',
+        defaultMessage: 'Activity ({count, number})',
+    },
+    sidebarActivityBadgeOverflow: {
+        id: 'be.sidebarActivityBadgeOverflow',
+        description: 'Activity tab badge text when the count exceeds the maximum shown, e.g. "99+".',
+        defaultMessage: '{max, number}+',
+    },
     sidebarDocGenTitle: {
         id: 'be.sidebarDocGenTitle',
         description: 'Title for the DocGen sidebar tab.',

@@ -66,12 +66,20 @@ describe('elements/content-preview/ContentPreview with routerDisabled', () => {
             );
         });
 
-        test('should pass the navigation and its handler to the sidebar', () => {
-            const wrapper = getWrapper({ sidebarNavigation: commentNavigation });
+        test('should pass the navigation, its handler and the guard of the host to the sidebar', () => {
+            const sidebarNavigationGuard = jest.fn();
+            const wrapper = getWrapper({ sidebarNavigation: commentNavigation, sidebarNavigationGuard });
             const sidebar = getSidebar(wrapper);
 
             expect(sidebar.prop('sidebarNavigation')).toEqual(commentNavigation);
+            expect(sidebar.prop('sidebarNavigationGuard')).toBe(sidebarNavigationGuard);
             expect(sidebar.prop('sidebarNavigationHandler')).toBe(wrapper.instance().internalSidebarNavigationHandler);
+        });
+
+        test('should pass the guard of ContentPreview to the sidebar instead of one in contentSidebarProps', () => {
+            const wrapper = getWrapper({ contentSidebarProps: { sidebarNavigationGuard: jest.fn() } });
+
+            expect(getSidebar(wrapper).prop('sidebarNavigationGuard')).toBeUndefined();
         });
 
         test('should disable the router of the sidebar and keep its other features', () => {
@@ -98,11 +106,20 @@ describe('elements/content-preview/ContentPreview with routerDisabled', () => {
             const sidebarNavigationHandler = jest.fn();
             const wrapper = getWrapper({ sidebarNavigationHandler });
 
-            wrapper.instance().internalSidebarNavigationHandler(commentNavigation, true);
+            wrapper.instance().internalSidebarNavigationHandler(commentNavigation, true, { silent: true });
 
             expect(wrapper.state('internalSidebarNavigation')).toEqual(commentNavigation);
             expect(getSidebar(wrapper).prop('sidebarNavigation')).toEqual(commentNavigation);
-            expect(sidebarNavigationHandler).toHaveBeenCalledWith(commentNavigation, true);
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith(commentNavigation, true, { silent: true });
+        });
+
+        test('should report the navigations of ContentPreview itself, without details, as not silent', () => {
+            const sidebarNavigationHandler = jest.fn();
+            const wrapper = getWrapper({ sidebarNavigationHandler });
+
+            wrapper.instance().internalSidebarNavigationHandler(metadataNavigation);
+
+            expect(sidebarNavigationHandler).toHaveBeenCalledWith(metadataNavigation, undefined, { silent: false });
         });
 
         test('should navigate the sidebar without a host handler', () => {

@@ -41,6 +41,7 @@ import type {
     InternalSidebarNavigation,
     InternalSidebarNavigationHandler,
     SidebarNavigation,
+    SidebarNavigationGuard,
     SidebarNavigationHandler,
 } from '../common/types/SidebarNavigation';
 // $FlowFixMe TypeScript file
@@ -106,7 +107,9 @@ type Props = {
     shouldFetchSidebarData?: boolean,
     /** Navigation of the sidebar when the router is disabled, replaces the router location */
     sidebarNavigation?: SidebarNavigation,
-    /** Called on every navigation of the sidebar when the router is disabled, replaces the router history */
+    /** Called before the sidebar navigates when the router is disabled, false blocks the navigation */
+    sidebarNavigationGuard?: SidebarNavigationGuard,
+    /** Called after the sidebar navigates when the router is disabled, replaces the router history */
     sidebarNavigationHandler?: SidebarNavigationHandler,
     signSidebarProps: SignSidebarProps,
     size: $Values<typeof VIEW_SIZE_TYPE>,
@@ -548,6 +551,7 @@ class SidebarRouter extends React.Component<Props, State> {
                 >
                     {hasNav && (
                         <SidebarNav
+                            activityCount={activitySidebarProps?.activityCount}
                             additionalTabs={additionalTabs}
                             customSidebarPanels={customSidebarPanels}
                             elementId={this.id}
@@ -751,9 +755,15 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
      * @param replace - Whether the host should replace the current navigation instead of adding a new one
      */
     internalSidebarNavigationHandler: InternalSidebarNavigationHandler = (navigation, replace) => {
+        const { sidebarNavigationGuard } = this.props;
         const nextNavigation = this.withoutSilent(navigation);
 
         if (isEqual(nextNavigation, this.state.internalSidebarNavigation)) {
+            return;
+        }
+
+        // The host guard comes first, the host navigates later by changing sidebarNavigation
+        if (!navigation.silent && sidebarNavigationGuard && sidebarNavigationGuard(nextNavigation, replace) === false) {
             return;
         }
 
@@ -774,7 +784,7 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
         this.setNavigation(navigation);
 
         if (sidebarNavigationHandler) {
-            sidebarNavigationHandler(this.withoutSilent(navigation), replace);
+            sidebarNavigationHandler(this.withoutSilent(navigation), replace, { silent: !!navigation.silent });
         }
     }
 
@@ -1102,6 +1112,7 @@ class SidebarRouterDisabled extends React.Component<Props, RouterDisabledState> 
                 >
                     {hasNav && (
                         <SidebarNav
+                            activityCount={activitySidebarProps?.activityCount}
                             additionalTabs={additionalTabs}
                             customSidebarPanels={customSidebarPanels}
                             elementId={this.id}

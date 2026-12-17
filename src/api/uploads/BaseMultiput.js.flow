@@ -1,8 +1,4 @@
-/**
- * @flow
- * @file Multiput upload base class
- * @author Box
- */
+// @flow
 import BaseUpload from './BaseUpload';
 import type { MultiputConfig } from '../../common/types/upload';
 import type { APIOptions } from '../../common/types/api';

@@ -126,7 +126,7 @@ describe('api/uploads/PlainUpload', () => {
     });
 
     describe('preflightSuccessHandler', () => {
-        const MODIFIED_AT = 123456;
+        const MODIFIED_AT = '2018-12-13T00:00:00Z';
         beforeEach(() => {
             jest.spyOn(uploads, 'getFileLastModifiedAsISONoMSIfPossible').mockReturnValue(MODIFIED_AT);
         });
@@ -161,7 +161,7 @@ describe('api/uploads/PlainUpload', () => {
                 expect(upload.xhr.uploadFile).toHaveBeenCalledWith({
                     url: `${upload.uploadHost}/api/2.0/files/content`,
                     data: {
-                        attributes: `{"name":"${upload.fileName}","parent":{"id":"${upload.folderId}"},"description":"${upload.fileDescription}","content_modified_at":${MODIFIED_AT}}`,
+                        attributes: `{"name":"${upload.fileName}","parent":{"id":"${upload.folderId}"},"description":"${upload.fileDescription}","content_modified_at":"${MODIFIED_AT}"}`,
                         file: upload.file,
                     },
                     headers: {
@@ -262,11 +262,11 @@ describe('api/uploads/PlainUpload', () => {
             const folderId = '123';
             const fileDescription = 'ronaldo';
             const file = {};
-            const successCallback = () => {};
-            const errorCallback = () => {};
-            const progressCallback = () => {};
+            const successCallback = jest.fn();
+            const errorCallback = jest.fn();
+            const progressCallback = jest.fn();
             const overwrite = true;
-            const conflictCallback = () => {};
+            const conflictCallback = jest.fn();
 
             upload.isDestroyed = jest.fn().mockReturnValueOnce(false);
             upload.makePreflightRequest = jest.fn();
@@ -312,7 +312,7 @@ describe('api/uploads/PlainUpload', () => {
         test('should read file and compute digest', () => {
             const file = new File(['123'], 'sample.jpg');
             upload.readFile = jest.fn().mockReturnValueOnce(Promise.resolve({ buffer: new ArrayBuffer(3) }));
-            crypto.digest = jest.fn().mockReturnValueOnce(Promise.resolve(new ArrayBuffer(3)));
+            jest.spyOn(crypto, 'digest').mockReturnValueOnce(Promise.resolve(new ArrayBuffer(3)));
 
             return upload.computeSHA1(file).then(computedSHA1 => {
                 expect(upload.readFile).toBeCalled();
