@@ -103,7 +103,7 @@ class Browser {
      */
     static canPlayDash(recheck: boolean = false) {
         if (typeof isDashSupported === 'undefined' || recheck) {
-            const mse = global.MediaSource;
+            const mse = global.ManagedMediaSource || global.MediaSource;
             isDashSupported =
                 !!mse &&
                 typeof mse.isTypeSupported === 'function' &&

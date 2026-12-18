@@ -128,21 +128,54 @@ describe('util/Browser/canDownload()', () => {
 });
 
 describe('util/Browser/canPlayDash()', () => {
-    test('should return false when there is no media source', () => {
-        expect(browser.canPlayDash()).toBeFalsy();
+    const globalMediaSource = globalThis as unknown as {
+        ManagedMediaSource?: unknown;
+        MediaSource?: unknown;
+    };
+
+    afterEach(() => {
+        delete globalMediaSource.ManagedMediaSource;
+        delete globalMediaSource.MediaSource;
     });
-    test('should return false when isTypeSupported is not a function', () => {
-        (globalThis as unknown as { MediaSource?: unknown }).MediaSource = { isTypeSupported: 'string' };
+
+    test('should return false when there is no media source', () => {
         expect(browser.canPlayDash(true)).toBeFalsy();
     });
-    test('should return true when h264 is supported', () => {
+    test('should return false when isTypeSupported is not a function', () => {
+        globalMediaSource.MediaSource = { isTypeSupported: 'string' };
+        expect(browser.canPlayDash(true)).toBeFalsy();
+    });
+    test('should return true when h264 is supported via MediaSource', () => {
         const isTypeSupportedMock = jest.fn();
-        (globalThis as unknown as { MediaSource?: unknown }).MediaSource = {
+        globalMediaSource.MediaSource = {
             isTypeSupported: isTypeSupportedMock.mockReturnValueOnce(true),
         };
 
         expect(browser.canPlayDash(true)).toBeTruthy();
         expect(isTypeSupportedMock).toHaveBeenCalledWith('video/mp4; codecs="avc1.64001E"');
+    });
+    test('should return true when h264 is supported via ManagedMediaSource only', () => {
+        const isTypeSupportedMock = jest.fn().mockReturnValueOnce(true);
+        globalMediaSource.ManagedMediaSource = {
+            isTypeSupported: isTypeSupportedMock,
+        };
+
+        expect(browser.canPlayDash(true)).toBeTruthy();
+        expect(isTypeSupportedMock).toHaveBeenCalledWith('video/mp4; codecs="avc1.64001E"');
+    });
+    test('should prefer ManagedMediaSource when both are available', () => {
+        const managedIsTypeSupportedMock = jest.fn().mockReturnValueOnce(true);
+        const mediaSourceIsTypeSupportedMock = jest.fn().mockReturnValueOnce(true);
+        globalMediaSource.ManagedMediaSource = {
+            isTypeSupported: managedIsTypeSupportedMock,
+        };
+        globalMediaSource.MediaSource = {
+            isTypeSupported: mediaSourceIsTypeSupportedMock,
+        };
+
+        expect(browser.canPlayDash(true)).toBeTruthy();
+        expect(managedIsTypeSupportedMock).toHaveBeenCalledWith('video/mp4; codecs="avc1.64001E"');
+        expect(mediaSourceIsTypeSupportedMock).not.toHaveBeenCalled();
     });
 });
 
