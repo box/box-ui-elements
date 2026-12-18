@@ -654,7 +654,8 @@ const ActivityFeedV2 = ({
                         <ActivityFeed.List>
                             {filteredItems.map(item => (
                                 <FeedItemRow
-                                    key={item.id}
+                                    key={'renderKey' in item ? item.renderKey ?? item.id : item.id}
+                                    data-activity-id={item.id}
                                     activeFeedEntryId={activeFeedEntryId}
                                     currentUserId={currentUserId}
                                     fps={fps}

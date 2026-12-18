@@ -65,6 +65,8 @@ export type Resolution = {
 };
 
 export type Annotation = {
+    /** Stable presentation identity retained when an optimistic item receives its API id. */
+    clientId?: string;
     created_at: string;
     created_by: User;
     description?: Reply;
