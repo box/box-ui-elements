@@ -1,3 +1,19 @@
+type MediaSourceConstructor = {
+    isTypeSupported?: (type: string) => boolean;
+};
+
+type GlobalWithMediaSource = typeof globalThis & {
+    ManagedMediaSource?: MediaSourceConstructor;
+    MediaSource?: MediaSourceConstructor;
+};
+
+// Checks ManagedMediaSource first to match box-content-preview and Shaka.
+// iPhone Safari exposes only ManagedMediaSource.
+const getMediaSource = (): MediaSourceConstructor | undefined => {
+    const globalObj = globalThis as GlobalWithMediaSource;
+    return globalObj.ManagedMediaSource || globalObj.MediaSource;
+};
+
 let isDashSupported: boolean | undefined;
 
 class Browser {
@@ -77,7 +93,7 @@ class Browser {
      */
     static canPlayDash(recheck: boolean = false): boolean {
         if (typeof isDashSupported === 'undefined' || recheck) {
-            const mse = globalThis.MediaSource;
+            const mse = getMediaSource();
             isDashSupported =
                 !!mse &&
                 typeof mse.isTypeSupported === 'function' &&
