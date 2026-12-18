@@ -64,7 +64,7 @@ class IconBoxToolsInstall extends React.Component<TwoTonedIcon> {
                     />
                     <text
                         fill="#FFF"
-                        fontFamily="Lato-Regular, Lato"
+                        fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
                         fontSize="13.2"
                         letterSpacing=".5"
                         transform="translate(74.6 42.5)"

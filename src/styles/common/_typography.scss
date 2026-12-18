@@ -16,11 +16,6 @@ html {
 }
 
 body {
-    @include common-typography;
-}
-
-body.is-deja-blue,
-body.is-inter-font {
     @include bdl-commonTypography;
 }
 

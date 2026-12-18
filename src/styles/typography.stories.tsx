@@ -1,10 +1,10 @@
 import * as React from 'react';
 import './typography.stories.scss';
 
-export const lato = () => (
+export const inter = () => (
     <div className="typography">
         <div className="heading">
-            <h1>Lato 2.0</h1>
+            <h1>Inter</h1>
         </div>
         <div className="weights">
             <div className="regular">

@@ -293,7 +293,7 @@ exports[`icons/illustrations/ChartCircleIllustration should correctly render com
       />
       <text
         fill="#FFF"
-        fontFamily="Lato-Bold, Lato"
+        fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
         fontSize="8.6967"
         fontWeight="bold"
         letterSpacing=".8697"
@@ -602,7 +602,7 @@ exports[`icons/illustrations/ChartCircleIllustration should correctly render def
       />
       <text
         fill="#FFF"
-        fontFamily="Lato-Bold, Lato"
+        fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
         fontSize="8.6967"
         fontWeight="bold"
         letterSpacing=".8697"
