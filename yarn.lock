@@ -1072,19 +1072,19 @@
   resolved "https://registry.yarnpkg.com/@box/activity-feed/-/activity-feed-3.3.19.tgz#7202d734de14bb856226a35c0ae2ee95bd7791fb"
   integrity sha512-dpIM455guuD2wZAOUgBPgWmXrJeiQTEXHg6NR9SHRU+lj9kEVk12edLi+UY2onFGErYtHVugYC6wxHULHkcufQ==
 
-"@box/blueprint-web-assets@^5.21.2":
-  version "5.21.2"
-  resolved "https://registry.yarnpkg.com/@box/blueprint-web-assets/-/blueprint-web-assets-5.21.2.tgz#5a157a77e93e85fb00a4a4fb8aa6edca46bb5c2c"
-  integrity sha512-07oX/UVc80zOrOukoaKE6eZULbwx5Tbaeloztn1O5FWVQvQIzVnk8XmFvZpTHblQ1+qHrot953RLwhpqhmOinw==
+"@box/blueprint-web-assets@^5.22.5":
+  version "5.22.5"
+  resolved "https://registry.yarnpkg.com/@box/blueprint-web-assets/-/blueprint-web-assets-5.22.5.tgz#c96344d4038783e45f5a460f5af05a199205ceeb"
+  integrity sha512-PxHZ151fnxJYQedLqr5TyfJgX5wo8+Fwq+mul9Y0Lg+7rDqiLyA2z0lgHpNVcyLlW7BA8GkuScg+xC9oFOBkFA==
 
-"@box/blueprint-web@^20.11.3":
-  version "20.11.3"
-  resolved "https://registry.yarnpkg.com/@box/blueprint-web/-/blueprint-web-20.11.3.tgz#1259b54b684261c25357a2ee7439546883e9f174"
-  integrity sha512-vfYxoXdG3QvftDoFMIijJIo6tALyudOVb+wjrXcFEAEeGkDptbrhp/z/wUGmBjwRlHc3sWxhnMA5EbKNrENzcg==
+"@box/blueprint-web@^20.13.4":
+  version "20.13.4"
+  resolved "https://registry.yarnpkg.com/@box/blueprint-web/-/blueprint-web-20.13.4.tgz#512cdd39f18425c41a64fe79ff3aeaab0f93e386"
+  integrity sha512-fEm3K0vYFfqoA8gAfKQwvieItK6vC+1GOpBpZM4KqNxLU1iBaH6L5SDK3L6ehuoM01TaRA3omEL8I8eFLfGjvQ==
   dependencies:
     "@ariakit/react" "0.4.21"
     "@ariakit/react-core" "0.4.21"
-    "@box/blueprint-web-assets" "^5.21.2"
+    "@box/blueprint-web-assets" "^5.22.5"
     "@floating-ui/dom" "^1.6.0"
     "@internationalized/date" "^3.12.4"
     "@radix-ui/react-slider" "1.6.1"
@@ -1153,10 +1153,10 @@
     rimraf "^3.0.0"
     semver "^7.4.0"
 
-"@box/i18n-utils@^4.3.6":
-  version "4.3.6"
-  resolved "https://registry.yarnpkg.com/@box/i18n-utils/-/i18n-utils-4.3.6.tgz#dcaa3b1c2f452beae782b51cf509eca189322df8"
-  integrity sha512-4ZBfImcckd6yN3RRPYIPyLvi+awJQG4DUr1ojAEz0xk/+wMupfCuaZK+q4LU+vuRSjhrNpdqmV/UdVO5DEEBqw==
+"@box/i18n-utils@^4.3.11":
+  version "4.3.11"
+  resolved "https://registry.yarnpkg.com/@box/i18n-utils/-/i18n-utils-4.3.11.tgz#786569c7e3322c66f5424793839f84b33b2e2b40"
+  integrity sha512-cK8yT3+cvDGbDuk2jJ9mBY0oYLsDJSIAdJ+zvkNM+ThaO13VZnxn+RAbp9yDhqItMy7b/VLC0lci8JAiON1xRA==
   dependencies:
     "@box/languages" "^1.1.2"
     filesize "^10.1.1"
@@ -1215,10 +1215,10 @@
     prop-types "^15.7.2"
     react-lifecycles-compat "^3.0.4"
 
-"@box/readable-time@^2.3.82":
-  version "2.3.82"
-  resolved "https://registry.yarnpkg.com/@box/readable-time/-/readable-time-2.3.82.tgz#3c29b791acd90c191225a5710c77c6e255a7fe8e"
-  integrity sha512-hV0Xwgb6FeB9fPCwPFI3OmTQ0khR+Jt1SlcqIUl495mNCwmm3aPK0MEM/OwUI75JKmOIDF+MjWrB0f7WJV+nPA==
+"@box/readable-time@^2.3.90":
+  version "2.3.90"
+  resolved "https://registry.yarnpkg.com/@box/readable-time/-/readable-time-2.3.90.tgz#b141f0e8a1008116737b40e18549673a6daab7c5"
+  integrity sha512-Gjd+HwdnnFBctJPGxMNK4N2XWOKzth7BA9iCGnegLh21qUl9xsePzHCbADoyyvBQhzBflwkkaPR37Yzqm3ep1A==
 
 "@box/threaded-annotations@^4.16.34":
   version "4.16.34"
@@ -1268,10 +1268,10 @@
   resolved "https://registry.yarnpkg.com/@box/user-selector/-/user-selector-3.1.81.tgz#34db1df54c90418de7a8fb25bdf3e6e5958e2ef0"
   integrity sha512-f7ftIThNYKHfZW+LcUh56bwdbVwc/sk4HQDBh75GEylm6zanWBVDaoSmZGXQFQVUYh1yPNiaNAEQGir/otiJjg==
 
-"@box/version-history@^1.6.0":
-  version "1.6.0"
-  resolved "https://registry.yarnpkg.com/@box/version-history/-/version-history-1.6.0.tgz#cadb57f9c4155f0fd797cb096ed9eb1b5f2f06df"
-  integrity sha512-TpxT41QTvFfL79TE+2/j/o8tVMV+IB3fNlwgI0v2VNjQcA5W9hq/AgK24WlYUQReBIhj00NWNixaui68cC5Lbg==
+"@box/version-history@^1.10.1":
+  version "1.10.1"
+  resolved "https://registry.yarnpkg.com/@box/version-history/-/version-history-1.10.1.tgz#098c18822bcee145170fb79735eece62ff430e88"
+  integrity sha512-7MotfnIquK2gCWnOiQaFay9lAMlAub60/rlg09O+uz3jiREGkmC3fDKYn6utqSHaerDp2SQkGOxg1bv+zW2J5Q==
 
 "@cacheable/memory@^2.0.8":
   version "2.0.8"
