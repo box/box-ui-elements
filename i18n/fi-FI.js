@@ -292,6 +292,7 @@ export default {
     "be.shareDialogText": "Jaettu linkki:",
     "be.sidebarAccessStats": "Käyttötilastot",
     "be.sidebarActivityTitle": "Toiminta",
+    "be.sidebarActivityTitleWithCount": "Toiminta ({count, number})",
     "be.sidebarBoxAIContent": "sisältö",
     "be.sidebarBoxAISwitchToModalView": "Vaihda modaalinäkymään",
     "be.sidebarContentInsights": "Sisällön tarkemmat tiedot",

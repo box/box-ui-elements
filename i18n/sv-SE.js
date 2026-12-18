@@ -293,6 +293,7 @@ export default {
     "be.shareDialogText": "Delad länk:",
     "be.sidebarAccessStats": "Åtkomststatistik",
     "be.sidebarActivityTitle": "Aktivitet",
+    "be.sidebarActivityTitleWithCount": "Aktivitet ({count, number})",
     "be.sidebarBoxAIContent": "innehåll",
     "be.sidebarBoxAISwitchToModalView": "Byt till modal view",
     "be.sidebarContentInsights": "Innehållsinsikter",

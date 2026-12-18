@@ -294,6 +294,7 @@ export default {
     "be.shareDialogText": "共用的連結：",
     "be.sidebarAccessStats": "存取統計資料",
     "be.sidebarActivityTitle": "活動",
+    "be.sidebarActivityTitleWithCount": "活動 ({count, number})",
     "be.sidebarBoxAIContent": "內容",
     "be.sidebarBoxAISwitchToModalView": "切換至模式檢視",
     "be.sidebarContentInsights": "內容深入探索",
