@@ -165,6 +165,16 @@ class Metadata extends File {
     }
 
     /**
+     * Creates a key for the metadata template instances cache (redesign payload)
+     *
+     * @param {string} id - File id
+     * @return {string} key
+     */
+    getMetadataTemplateInstancesCacheKey(id: string): string {
+        return `${this.getMetadataCacheKey(id)}_template_instances`;
+    }
+
+    /**
      * Creates a key for the skills cache
      *
      * @param {string} id - Folder id
@@ -1162,7 +1172,7 @@ class Metadata extends File {
         }
 
         const cache: APICache = this.getCache();
-        const key = this.getMetadataCacheKey(id);
+        const key = isMetadataRedesign ? this.getMetadataTemplateInstancesCacheKey(id) : this.getMetadataCacheKey(id);
 
         const { metadataNamespaceMode } = this;
 
@@ -1239,9 +1249,8 @@ class Metadata extends File {
                 ),
             };
 
-            cache.set(key, metadata);
-
             if (!this.isDestroyed()) {
+                cache.set(key, metadata);
                 this.successHandler(metadata);
             }
         } catch (e) {
@@ -1429,6 +1438,7 @@ class Metadata extends File {
                 const key = this.getMetadataCacheKey(id);
                 const cachedMetadata = cache.get(key);
                 const editor = this.createEditor(metadata.data, template, canEdit);
+                cache.unset(this.getMetadataTemplateInstancesCacheKey(id));
                 if (cachedMetadata && cachedMetadata.editors) {
                     cachedMetadata.editors.splice(
                         cachedMetadata.editors.findIndex(({ instance }) => instance.id === editor.instance.id),
@@ -1542,8 +1552,9 @@ class Metadata extends File {
             });
             if (!this.isDestroyed()) {
                 const cache: APICache = this.getCache();
-                const key = this.getMetadataCacheKey(id);
+                const key = this.getMetadataTemplateInstancesCacheKey(id);
                 const cachedMetadata = cache.get(key);
+                cache.unset(this.getMetadataCacheKey(id));
                 if (cachedMetadata && cachedMetadata.templateInstances) {
                     cachedMetadata.templateInstances.splice(
                         cachedMetadata.templateInstances.findIndex(
@@ -1621,7 +1632,10 @@ class Metadata extends File {
                 const key = this.getMetadataCacheKey(id);
                 const cachedMetadata = cache.get(key);
                 const editor = this.createEditor(metadata.data, template, canEdit);
-                cachedMetadata.editors.push(editor);
+                cache.unset(this.getMetadataTemplateInstancesCacheKey(id));
+                if (cachedMetadata && cachedMetadata.editors) {
+                    cachedMetadata.editors.push(editor);
+                }
                 this.successHandler(editor);
             }
         } catch (e) {
@@ -1748,11 +1762,14 @@ class Metadata extends File {
 
             if (!this.isDestroyed()) {
                 const cache: APICache = this.getCache();
-                const key = this.getMetadataCacheKey(id);
+                const key = this.getMetadataTemplateInstancesCacheKey(id);
                 const cachedMetadata = cache.get(key);
+                cache.unset(this.getMetadataCacheKey(id));
 
                 const templateInstance = { ...template, type: metadata.data.$type };
-                cachedMetadata.templateInstances.push(templateInstance);
+                if (cachedMetadata && cachedMetadata.templateInstances) {
+                    cachedMetadata.templateInstances.push(templateInstance);
+                }
                 this.successHandler(templateInstance);
             }
         } catch (e) {
@@ -1808,18 +1825,26 @@ class Metadata extends File {
             });
             if (!this.isDestroyed()) {
                 const cache: APICache = this.getCache();
-                const key = this.getMetadataCacheKey(id);
+                const key = isMetadataRedesign
+                    ? this.getMetadataTemplateInstancesCacheKey(id)
+                    : this.getMetadataCacheKey(id);
+                const otherKey = isMetadataRedesign
+                    ? this.getMetadataCacheKey(id)
+                    : this.getMetadataTemplateInstancesCacheKey(id);
                 const metadata = cache.get(key);
+                cache.unset(otherKey);
                 if (isMetadataRedesign) {
-                    metadata.templateInstances.splice(
-                        metadata.templateInstances.findIndex(
-                            instance =>
-                                instance.templateKey === templateKey &&
-                                (scope ? instance.scope === scope : instance.namespace === namespace),
-                        ),
-                        1,
-                    );
-                } else {
+                    if (metadata && metadata.templateInstances) {
+                        metadata.templateInstances.splice(
+                            metadata.templateInstances.findIndex(
+                                instance =>
+                                    instance.templateKey === templateKey &&
+                                    (scope ? instance.scope === scope : instance.namespace === namespace),
+                            ),
+                            1,
+                        );
+                    }
+                } else if (metadata && metadata.editors) {
                     metadata.editors.splice(
                         metadata.editors.findIndex(
                             editor =>

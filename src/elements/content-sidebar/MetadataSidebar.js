@@ -391,7 +391,7 @@ class MetadataSidebar extends React.PureComponent<Props, State> {
      */
     fetchFile(): void {
         const { api, fileId }: Props = this.props;
-        api.getFileAPI().getFile(fileId, this.fetchFileSuccessCallback, this.fetchFileErrorCallback, {
+        api.getFileAPI(false).getFile(fileId, this.fetchFileSuccessCallback, this.fetchFileErrorCallback, {
             fields: [FIELD_IS_EXTERNALLY_OWNED, FIELD_PERMISSIONS],
             refreshCache: true, // see implications in file success callback
         });
