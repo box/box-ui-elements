@@ -293,6 +293,7 @@ export default {
     "be.shareDialogText": "Paylaşılmış Bağlantı:",
     "be.sidebarAccessStats": "Erişim İstatistikleri",
     "be.sidebarActivityTitle": "Etkinlik",
+    "be.sidebarActivityTitleWithCount": "Etkinlik ({count, number})",
     "be.sidebarBoxAIContent": "içerik",
     "be.sidebarBoxAISwitchToModalView": "Kalıcı görünüme geçin",
     "be.sidebarBoxAITitle": "Box IA",

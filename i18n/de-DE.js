@@ -285,6 +285,7 @@ export default {
     "be.shareDialogText": "Freigabe-Link:",
     "be.sidebarAccessStats": "Zugriffsstatistik",
     "be.sidebarActivityTitle": "Aktivität",
+    "be.sidebarActivityTitleWithCount": "Aktivität ({count, number})",
     "be.sidebarBoxAIContent": "Inhalt",
     "be.sidebarBoxAISwitchToModalView": "Wechsel zur Dialogfensteransicht",
     "be.sidebarBoxAITitle": "Box-KI",

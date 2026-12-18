@@ -288,6 +288,7 @@ export default {
     "be.shareDialogText": "Gedeelde link:",
     "be.sidebarAccessStats": "Toegangsstatistieken",
     "be.sidebarActivityTitle": "Activiteit",
+    "be.sidebarActivityTitleWithCount": "Activiteit ({count, number})",
     "be.sidebarBoxAIContent": "inhoud",
     "be.sidebarBoxAISwitchToModalView": "Overschakelen naar modale weergave",
     "be.sidebarContentInsights": "Inzichten over de inhoud",
