@@ -20,6 +20,7 @@ import BoxToolsInstallMessage from './BoxToolsInstallMessage';
 import OpenWithButton from './OpenWithButton';
 import OpenWithFallbackButton from './OpenWithFallbackButton';
 import ExecuteForm from './ExecuteForm';
+import '../common/fonts.scss';
 import '../common/base.scss';
 import './ContentOpenWith.scss';
 import {
