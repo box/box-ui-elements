@@ -93,6 +93,35 @@ describe('elements/content-sidebar/versions/VersionsMenu', () => {
             });
         });
 
+        test('should group versions from the current week by weekday when today is Sunday', () => {
+            const sundayDate = '2019-06-23T20:00:00.000Z';
+            global.Date = jest.fn(date => new GlobalDate(date || sundayDate));
+            global.Date.now = () => new GlobalDate(sundayDate).valueOf();
+
+            const versions = [
+                getVersion({ created_at: '2019-06-23T18:00:00.000Z', id: '8' }),
+                getVersion({ created_at: '2019-06-22T20:00:00.000Z', id: '7' }),
+                getVersion({ created_at: '2019-06-21T20:00:00.000Z', id: '6' }),
+                getVersion({ created_at: '2019-06-17T20:00:00.000Z', id: '5' }),
+                getVersion({ created_at: '2019-06-16T20:00:00.000Z', id: '4' }),
+                getVersion({ created_at: '2019-06-10T20:00:00.000Z', id: '3' }),
+                getVersion({ created_at: '2019-06-09T20:00:00.000Z', id: '2' }),
+                getVersion({ created_at: '2019-06-01T20:00:00.000Z', id: '1' }),
+            ];
+            renderComponent({ versions });
+
+            expect(screen.getAllByRole('heading', { level: 1 }).map(heading => heading.textContent)).toEqual([
+                'Today',
+                'Yesterday',
+                'Friday',
+                'Monday',
+                'Last Week',
+                'This Month',
+            ]);
+            expect(screen.getByText('Last Week').parentElement).toHaveTextContent('2 versions');
+            expect(screen.getByText('This Month').parentElement).toHaveTextContent('2 versions');
+        });
+
         test('should pass down other props to VersionsGroup', () => {
             const versions = [getVersion({ id: '10' })];
             const props = {
