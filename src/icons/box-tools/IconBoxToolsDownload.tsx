@@ -49,7 +49,7 @@ class IconBoxToolsDownload extends React.Component<TwoTonedIcon> {
                     />
                     <text
                         fill="#FFF"
-                        fontFamily="Lato-Regular, Lato"
+                        fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
                         fontSize="23.077"
                         transform="translate(23.77 36.385)"
                     >

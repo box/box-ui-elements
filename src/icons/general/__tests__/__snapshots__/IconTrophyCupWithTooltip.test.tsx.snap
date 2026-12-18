@@ -101,7 +101,7 @@ exports[`icons/general/IconTrophyCupWithTooltip should correctly render default 
     />
     <text
       fill="#FFF"
-      fontFamily="Lato-Bold, Lato"
+      fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
       fontSize="11"
       fontWeight="bold"
       letterSpacing=".6"
@@ -217,7 +217,7 @@ exports[`icons/general/IconTrophyCupWithTooltip should correctly render icon wit
     />
     <text
       fill="#FFF"
-      fontFamily="Lato-Bold, Lato"
+      fontFamily="'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif"
       fontSize="11"
       fontWeight="bold"
       letterSpacing=".6"

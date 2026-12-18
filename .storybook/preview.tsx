@@ -7,6 +7,7 @@ import type { Decorator, Preview } from '@storybook/react-webpack5';
 
 import '../src/styles/variables';
 import '../src/styles/base.scss';
+import '../src/elements/common/fonts.scss';
 
 import { reactIntl } from './reactIntl';
 
