@@ -289,6 +289,7 @@ export default {
     "be.shareDialogText": "Collegamento condiviso:",
     "be.sidebarAccessStats": "Statistiche accesso",
     "be.sidebarActivityTitle": "Attività",
+    "be.sidebarActivityTitleWithCount": "Attività ({count, number})",
     "be.sidebarBoxAIContent": "contenuto",
     "be.sidebarBoxAISwitchToModalView": "Passa alla visualizzazione modale",
     "be.sidebarContentInsights": "Approfondimenti sui contenuti",

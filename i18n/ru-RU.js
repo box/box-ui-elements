@@ -294,6 +294,7 @@ export default {
     "be.shareDialogText": "Общая ссылка:",
     "be.sidebarAccessStats": "Статистика доступа",
     "be.sidebarActivityTitle": "Действия",
+    "be.sidebarActivityTitleWithCount": "Действие ({count, number})",
     "be.sidebarBoxAIContent": "контент",
     "be.sidebarBoxAISwitchToModalView": "Переключиться на модальный вид",
     "be.sidebarBoxAITitle": "ИИ Box",

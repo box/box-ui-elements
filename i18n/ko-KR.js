@@ -294,6 +294,7 @@ export default {
     "be.shareDialogText": "공유 링크:",
     "be.sidebarAccessStats": "액세스 통계",
     "be.sidebarActivityTitle": "활동",
+    "be.sidebarActivityTitleWithCount": "활동({count, number})",
     "be.sidebarBoxAIContent": "콘텐츠",
     "be.sidebarBoxAISwitchToModalView": "모달 보기로 전환",
     "be.sidebarContentInsights": "콘텐츠 인사이트",

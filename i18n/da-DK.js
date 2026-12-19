@@ -289,6 +289,7 @@ export default {
     "be.shareDialogText": "Delt link:",
     "be.sidebarAccessStats": "Adgangsstatistik",
     "be.sidebarActivityTitle": "Aktivitet",
+    "be.sidebarActivityTitleWithCount": "Aktivitet ({count, number})",
     "be.sidebarBoxAIContent": "Indhold",
     "be.sidebarBoxAISwitchToModalView": "Skift til modal visning",
     "be.sidebarContentInsights": "Indblik i indhold",
