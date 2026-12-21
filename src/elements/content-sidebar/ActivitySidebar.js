@@ -14,6 +14,8 @@ import { generatePath, type ContextRouter } from 'react-router-dom';
 // $FlowFixMe
 import ActivityFeedV2 from './activity-feed-v2';
 import API from '../../api';
+// $FlowFixMe TypeScript file
+import { createCollaboratorSearch } from './utils/collaboratorSearch';
 import messages from '../common/messages';
 import { EVENT_DATA_READY, EVENT_JS_READY } from '../common/logger/constants';
 import { getBadUserError } from '../../utils/error';
@@ -194,6 +196,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
     }
 
     componentDidMount() {
+        this.isUnmounted = false;
         const { shouldFetchSidebarData = true } = this.props;
         if (shouldFetchSidebarData) {
             this.fetchFeedItems(true);
@@ -202,7 +205,7 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
     }
 
     componentDidUpdate(prevProps: Props) {
-        const { shouldFetchSidebarData = true, showResolved } = this.props;
+        const { file, shouldFetchSidebarData = true, showResolved } = this.props;
         const { shouldFetchSidebarData: prevShouldFetchSidebarData = true } = prevProps;
 
         // Fetch when fetch is enabled
@@ -212,6 +215,10 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
 
         if (prevProps.showResolved !== showResolved) {
             this.syncResolvedAnnotationVisibility();
+        }
+
+        if (prevProps.file?.id !== file?.id) {
+            this.resetCollaboratorSearchState();
         }
     }
 
@@ -224,28 +231,16 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
     };
 
     componentWillUnmount() {
-        // Cancel pending debounces and bump the generations so any in-flight
-        // response from getCollaboratorsWithQuery is ignored after unmount.
-        [this.getMention, this.debouncedFetchMentionCollaborators, this.debouncedFetchApproverCollaborators].forEach(
-            fn => {
-                if (typeof fn?.cancel === 'function') fn.cancel();
-            },
-        );
-        this.mentionGeneration += 1;
-        this.approverGeneration += 1;
-        // Resolve any pending promises with an empty result so awaiters
-        // (e.g. ActivityFeedV2's fetchUsers) don't hang forever.
-        if (this.pendingMentionResolve) {
-            this.pendingMentionResolve([]);
-        }
-        this.pendingMentionResolve = null;
-        this.pendingMentionReject = null;
-        if (this.pendingApproverResolve) {
-            this.pendingApproverResolve([]);
-        }
-        this.pendingApproverResolve = null;
-        this.pendingApproverReject = null;
+        this.isUnmounted = true;
+        this.resetCollaboratorSearchState();
     }
+
+    resetCollaboratorSearchState = (): void => {
+        if (typeof this.getMention?.cancel === 'function') this.getMention.cancel();
+        if (typeof this.getApprover?.cancel === 'function') this.getApprover.cancel();
+        this.mentionSearch.resetSearchState();
+        this.approverSearch.resetSearchState();
+    };
 
     handleAnnotationDelete = ({ id, permissions }: { id: string, permissions: AnnotationPermission }) => {
         const { api, emitAnnotationRemoveEvent, file } = this.props;
@@ -962,105 +957,31 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
         );
     }, DEFAULT_COLLAB_DEBOUNCE);
 
-    pendingMentionResolve: ?(entries: SelectorItems<>) => void = null;
+    isUnmounted: boolean = false;
 
-    pendingMentionReject: ?(error: ElementsXhrError) => void = null;
+    mentionSearch = createCollaboratorSearch({
+        getCollaboratorsApi: () => this.props.api.getFileCollaboratorsAPI(false),
+        getFileId: () => this.props.file?.id,
+        isUnmounted: () => this.isUnmounted,
+        onError: this.errorCallback,
+    });
 
-    mentionGeneration: number = 0;
+    approverSearch = createCollaboratorSearch({
+        getCollaboratorsApi: () => this.props.api.getFileCollaboratorsAPI(false),
+        getFileId: () => this.props.file?.id,
+        isUnmounted: () => this.isUnmounted,
+        onError: this.errorCallback,
+        queryOptions: {
+            includeGroups: true,
+            respectHiddenCollabs: true,
+        },
+    });
 
-    // Debounced inner fetch. The generation arg guards against in-flight
-    // responses from superseded requests resolving/rejecting the current
-    // promise with stale data.
-    debouncedFetchMentionCollaborators = debounce((searchStr: string, generation: number) => {
-        const { api, file } = this.props;
-        api.getFileCollaboratorsAPI(false).getCollaboratorsWithQuery(
-            file.id,
-            (collaborators: { entries: SelectorItems<> }) => {
-                if (generation === this.mentionGeneration && this.pendingMentionResolve) {
-                    this.pendingMentionResolve(collaborators.entries);
-                    this.pendingMentionResolve = null;
-                    this.pendingMentionReject = null;
-                }
-            },
-            (error, code, contextInfo) => {
-                if (generation !== this.mentionGeneration) {
-                    return;
-                }
-                this.errorCallback(error, code, contextInfo);
-                if (this.pendingMentionReject) {
-                    this.pendingMentionReject(error);
-                    this.pendingMentionResolve = null;
-                    this.pendingMentionReject = null;
-                }
-            },
-            searchStr,
-        );
-    }, DEFAULT_COLLAB_DEBOUNCE);
+    getMentionAsync = (searchTerm: string): Promise<SelectorItems<UserMini | GroupMini>> =>
+        this.mentionSearch.fetchCollaborators(searchTerm);
 
-    getMentionAsync = (searchStr: string): Promise<Array<Object>> => {
-        if (this.pendingMentionResolve) {
-            this.pendingMentionResolve([]);
-        }
-        this.mentionGeneration += 1;
-        const generation = this.mentionGeneration;
-        return new Promise((resolve, reject) => {
-            this.pendingMentionResolve = resolve;
-            this.pendingMentionReject = reject;
-            this.debouncedFetchMentionCollaborators(searchStr, generation);
-        });
-    };
-
-    pendingApproverResolve: ?(entries: SelectorItems<>) => void = null;
-
-    pendingApproverReject: ?(error: ElementsXhrError) => void = null;
-
-    approverGeneration: number = 0;
-
-    // Debounced inner fetch. The generation arg guards against in-flight
-    // responses from superseded requests resolving/rejecting the current
-    // promise with stale data.
-    debouncedFetchApproverCollaborators = debounce((searchStr: string, generation: number) => {
-        const { api, file } = this.props;
-        api.getFileCollaboratorsAPI(false).getCollaboratorsWithQuery(
-            file.id,
-            (collaborators: { entries: SelectorItems<> }) => {
-                if (generation === this.approverGeneration && this.pendingApproverResolve) {
-                    this.pendingApproverResolve(collaborators.entries);
-                    this.pendingApproverResolve = null;
-                    this.pendingApproverReject = null;
-                }
-            },
-            (error, code, contextInfo) => {
-                if (generation !== this.approverGeneration) {
-                    return;
-                }
-                this.errorCallback(error, code, contextInfo);
-                if (this.pendingApproverReject) {
-                    this.pendingApproverReject(error);
-                    this.pendingApproverResolve = null;
-                    this.pendingApproverReject = null;
-                }
-            },
-            searchStr,
-            {
-                includeGroups: true,
-                respectHiddenCollabs: true,
-            },
-        );
-    }, DEFAULT_COLLAB_DEBOUNCE);
-
-    getApproverAsync = (searchStr: string): Promise<SelectorItems<>> => {
-        if (this.pendingApproverResolve) {
-            this.pendingApproverResolve([]);
-        }
-        this.approverGeneration += 1;
-        const generation = this.approverGeneration;
-        return new Promise((resolve, reject) => {
-            this.pendingApproverResolve = resolve;
-            this.pendingApproverReject = reject;
-            this.debouncedFetchApproverCollaborators(searchStr, generation);
-        });
-    };
+    getApproverAsync = (searchTerm: string): Promise<SelectorItems<UserMini | GroupMini>> =>
+        this.approverSearch.fetchCollaborators(searchTerm);
 
     /**
      * Returns feed item based on the item id
@@ -1305,6 +1226,8 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
     };
 
     refresh(shouldRefreshCache: boolean = true): void {
+        this.mentionSearch.clearEmptyMentionQuery();
+        this.approverSearch.clearEmptyMentionQuery();
         this.fetchFeedItems(shouldRefreshCache);
     }
 

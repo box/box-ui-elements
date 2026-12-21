@@ -1126,6 +1126,10 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
     });
 
     describe('getApproverAsync()', () => {
+        beforeEach(() => {
+            fileCollaboratorsAPI.getCollaboratorsWithQuery.mockReset();
+        });
+
         test('should get collaborators with groups and respect hidden collaborators and resolve with the entries', async () => {
             const wrapper = getWrapper();
             const instance = wrapper.instance();
@@ -1173,6 +1177,108 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
 
             await expect(instance.getApproverAsync('query')).rejects.toEqual(error);
         });
+    });
+
+    describe('getMentionAsync()', () => {
+        test('should get collaborators without query options and resolve with the entries', async () => {
+            fileCollaboratorsAPI.getCollaboratorsWithQuery.mockReset();
+            fileCollaboratorsAPI.getCollaboratorsWithQuery.mockImplementation((id, successCallback) => {
+                successCallback(collaborators);
+            });
+            const instance = getWrapper().instance();
+
+            await expect(instance.getMentionAsync('Santa Claus')).resolves.toEqual(collaborators.entries);
+            expect(fileCollaboratorsAPI.getCollaboratorsWithQuery.mock.calls).toEqual([
+                [file.id, expect.any(Function), expect.any(Function), 'Santa Claus'],
+            ]);
+        });
+    });
+
+    describe('collaborator search lifecycle', () => {
+        const searchMethods = ['getApproverAsync', 'getMentionAsync'];
+
+        beforeEach(() => {
+            fileCollaboratorsAPI.getCollaboratorsWithQuery.mockReset();
+            fileCollaboratorsAPI.getCollaboratorsWithQuery.mockImplementation((id, successCallback) => {
+                successCallback({ entries: [] });
+            });
+        });
+
+        test('should track empty mention and approver searches independently', async () => {
+            const instance = getWrapper().instance();
+
+            await instance.getMentionAsync('design');
+            await instance.getApproverAsync('design team');
+            expect(fileCollaboratorsAPI.getCollaboratorsWithQuery).toHaveBeenCalledTimes(2);
+
+            await instance.getApproverAsync('marketing');
+            await instance.getMentionAsync('marketing lead');
+            expect(fileCollaboratorsAPI.getCollaboratorsWithQuery).toHaveBeenCalledTimes(4);
+        });
+
+        test.each(searchMethods)('should report a failed %s call to onError and reject', async searchMethod => {
+            const fetchError = new Error('fetch failed');
+            const handleError = jest.fn();
+            fileCollaboratorsAPI.getCollaboratorsWithQuery.mockImplementation((id, successCallback, errorCallback) => {
+                errorCallback(fetchError, 'error_code', {});
+            });
+            const instance = getWrapper({ onError: handleError }).instance();
+
+            await expect(instance[searchMethod]('alice')).rejects.toBe(fetchError);
+            expect(handleError).toHaveBeenCalledWith(fetchError, 'error_code', {});
+        });
+
+        test.each(searchMethods)('should reset %s when the file id changes', async searchMethod => {
+            const wrapper = getWrapper();
+            const instance = wrapper.instance();
+
+            await instance[searchMethod]('unknown');
+            wrapper.setProps({ file: { id: 'DIFFERENT_FILE', file_version: { id: '999' } } });
+            await instance[searchMethod]('unknown user');
+
+            expect(fileCollaboratorsAPI.getCollaboratorsWithQuery).toHaveBeenCalledTimes(2);
+            expect(fileCollaboratorsAPI.getCollaboratorsWithQuery.mock.calls[1][0]).toBe('DIFFERENT_FILE');
+        });
+
+        test.each(searchMethods)('should clear the empty query for %s on refresh', async searchMethod => {
+            const instance = getWrapper().instance();
+            instance.fetchFeedItems = jest.fn();
+
+            await instance[searchMethod]('jane');
+            instance.refresh();
+            await instance[searchMethod]('jane doe');
+
+            expect(fileCollaboratorsAPI.getCollaboratorsWithQuery).toHaveBeenCalledTimes(2);
+        });
+
+        test.each(searchMethods)(
+            'should resolve a pending %s call to an empty result on unmount',
+            async searchMethod => {
+                fileCollaboratorsAPI.getCollaboratorsWithQuery.mockImplementation(jest.fn());
+                const wrapper = getWrapper();
+                const pendingSearch = wrapper.instance()[searchMethod]('alice');
+
+                wrapper.unmount();
+
+                await expect(pendingSearch).resolves.toEqual([]);
+            },
+        );
+
+        test.each(searchMethods)(
+            'should only fetch for %s while mounted, including after a remount',
+            async searchMethod => {
+                const instance = getWrapper().instance();
+                instance.fetchFeedItems = jest.fn();
+
+                instance.componentWillUnmount();
+                await expect(instance[searchMethod]('alice')).resolves.toEqual([]);
+                expect(fileCollaboratorsAPI.getCollaboratorsWithQuery).not.toHaveBeenCalled();
+
+                instance.componentDidMount();
+                await instance[searchMethod]('alice');
+                expect(fileCollaboratorsAPI.getCollaboratorsWithQuery).toHaveBeenCalledTimes(1);
+            },
+        );
     });
 
     describe('getApproverContactsSuccessCallback()', () => {

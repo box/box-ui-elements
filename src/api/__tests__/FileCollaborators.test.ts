@@ -1,4 +1,9 @@
-import FileCollaborators from '../FileCollaborators';
+import FileCollaborators, {
+    isCollaboratorFilterTooLong,
+    MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH,
+    MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH,
+} from '../FileCollaborators';
+
 import type { APIOptions } from '../../common/types/api';
 
 let fileCollaborators: FileCollaborators;
@@ -115,6 +120,119 @@ describe('api/FileCollaborators', () => {
                 include_uploader_collabs: false,
                 respect_hidden_collabs: true,
             });
+        });
+
+        test('should allow a 100-character search term when includeGroups is false', () => {
+            const searchTerm = 'a'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH);
+            const successCallback = jest.fn();
+            const errorCallback = jest.fn();
+
+            fileCollaborators.getCollaboratorsWithQuery('file_id', successCallback, errorCallback, searchTerm);
+
+            expect(fileCollaborators.getFileCollaborators).toHaveBeenCalledWith(
+                'file_id',
+                successCallback,
+                errorCallback,
+                {
+                    filter_term: searchTerm,
+                    include_groups: false,
+                    include_uploader_collabs: false,
+                    respect_hidden_collabs: false,
+                },
+            );
+            expect(successCallback).not.toHaveBeenCalled();
+        });
+
+        test('should resolve with empty entries without fetching when search term exceeds 100 characters and includeGroups is false', () => {
+            const searchTerm = 'a'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH + 1);
+            const successCallback = jest.fn();
+            const errorCallback = jest.fn();
+
+            fileCollaborators.getCollaboratorsWithQuery('file_id', successCallback, errorCallback, searchTerm);
+
+            expect(fileCollaborators.getFileCollaborators).not.toHaveBeenCalled();
+            expect(successCallback).toHaveBeenCalledWith({ entries: [], next_marker: null });
+            expect(errorCallback).not.toHaveBeenCalled();
+        });
+
+        test('should allow a 255-character search term when includeGroups is true', () => {
+            const searchTerm = 'a'.repeat(MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH);
+            const successCallback = jest.fn();
+            const errorCallback = jest.fn();
+
+            fileCollaborators.getCollaboratorsWithQuery('file_id', successCallback, errorCallback, searchTerm, {
+                includeGroups: true,
+            });
+
+            expect(fileCollaborators.getFileCollaborators).toHaveBeenCalledWith(
+                'file_id',
+                successCallback,
+                errorCallback,
+                {
+                    filter_term: searchTerm,
+                    include_groups: true,
+                    include_uploader_collabs: false,
+                    respect_hidden_collabs: false,
+                },
+            );
+            expect(successCallback).not.toHaveBeenCalled();
+        });
+
+        test('should resolve with empty entries without fetching when search term exceeds 255 characters and includeGroups is true', () => {
+            const searchTerm = 'a'.repeat(MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH + 1);
+            const successCallback = jest.fn();
+            const errorCallback = jest.fn();
+
+            fileCollaborators.getCollaboratorsWithQuery('file_id', successCallback, errorCallback, searchTerm, {
+                includeGroups: true,
+            });
+
+            expect(fileCollaborators.getFileCollaborators).not.toHaveBeenCalled();
+            expect(successCallback).toHaveBeenCalledWith({ entries: [], next_marker: null });
+            expect(errorCallback).not.toHaveBeenCalled();
+        });
+
+        test('should count Unicode code points rather than UTF-16 code units against the length limit', () => {
+            const maximumLengthEmojiSearchTerm = '😀'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH);
+            const overLimitEmojiSearchTerm = '😀'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH + 1);
+            const successCallback = jest.fn();
+
+            fileCollaborators.getCollaboratorsWithQuery(
+                'file_id',
+                successCallback,
+                jest.fn(),
+                maximumLengthEmojiSearchTerm,
+            );
+            expect(fileCollaborators.getFileCollaborators).toHaveBeenCalledTimes(1);
+
+            fileCollaborators.getCollaboratorsWithQuery(
+                'file_id',
+                successCallback,
+                jest.fn(),
+                overLimitEmojiSearchTerm,
+            );
+            expect(fileCollaborators.getFileCollaborators).toHaveBeenCalledTimes(1);
+            expect(successCallback).toHaveBeenCalledWith({ entries: [], next_marker: null });
+        });
+    });
+
+    describe('isCollaboratorFilterTooLong()', () => {
+        test('should enforce user and group code-point limits', () => {
+            expect(isCollaboratorFilterTooLong('a'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH))).toBe(false);
+            expect(isCollaboratorFilterTooLong('a'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH + 1))).toBe(true);
+            expect(isCollaboratorFilterTooLong('a'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH * 3))).toBe(true);
+            expect(
+                isCollaboratorFilterTooLong('a'.repeat(MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH), {
+                    isGroupSearchEnabled: true,
+                }),
+            ).toBe(false);
+            expect(
+                isCollaboratorFilterTooLong('a'.repeat(MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH + 1), {
+                    isGroupSearchEnabled: true,
+                }),
+            ).toBe(true);
+            expect(isCollaboratorFilterTooLong('😀'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH))).toBe(false);
+            expect(isCollaboratorFilterTooLong('😀'.repeat(MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH + 1))).toBe(true);
         });
     });
 });

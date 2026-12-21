@@ -9,10 +9,40 @@ import { DEFAULT_MAX_COLLABORATORS } from '../constants';
 import type { ElementsErrorCallback } from '../common/types/api';
 import type { SelectorItem, SelectorItems, UserMini, GroupMini } from '../common/types/core';
 
+export const MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH: 100 = 100;
+export const MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH: 255 = 255;
+
+export type CollaboratorQueryOptions = {|
+    includeGroups?: boolean,
+    respectHiddenCollabs?: boolean,
+|};
+
+export const isCollaboratorFilterTooLong = (
+    searchTerm: string,
+    { isGroupSearchEnabled = false }: {| isGroupSearchEnabled?: boolean |} = {},
+): boolean => {
+    const maximumFilterLength = isGroupSearchEnabled
+        ? MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH
+        : MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH;
+
+    if (searchTerm.length <= maximumFilterLength) {
+        return false;
+    }
+    if (searchTerm.length > maximumFilterLength * 2) {
+        return true;
+    }
+    return Array.from(searchTerm).length > maximumFilterLength;
+};
+
 type CollaboratorsAPIResponse = {
     entries: Array<GroupMini | UserMini>,
     next_marker: ?string,
 };
+
+type CollaboratorsSuccessCallback = (collaboratorsResponse: {
+    entries: Array<SelectorItem<UserMini | GroupMini>>,
+    next_marker: ?string,
+}) => void;
 
 class FileCollaborators extends MarkerBasedAPI {
     /**
@@ -72,7 +102,7 @@ class FileCollaborators extends MarkerBasedAPI {
      */
     getFileCollaborators(
         id: string,
-        successCallback: ({ entries: Array<SelectorItem<UserMini | GroupMini>>, next_marker: ?string }) => void,
+        successCallback: CollaboratorsSuccessCallback,
         errorCallback: ElementsErrorCallback,
         requestData: Object = {},
         limit: number = DEFAULT_MAX_COLLABORATORS,
@@ -89,28 +119,34 @@ class FileCollaborators extends MarkerBasedAPI {
     }
 
     /**
-     * Fetches file @mention's
+     * Fetches file collaborators matching `searchStr`, ignoring empty or blank queries.
+     * Calls `successCallback` synchronously with an empty result when `searchStr` exceeds the filter limit.
      *
-     * @oaram {string} fileId
+     * @param {string} fileId
      * @param {Function} successCallback
      * @param {Function} errorCallback
      * @param {string} searchStr - Search string to filter file collaborators by
      * @param {Object} [options]
      * @param {boolean} [options.includeGroups] - return groups as well as users
+     * @param {boolean} [options.respectHiddenCollabs] - sent as respect_hidden_collabs
      * @return {void}
      */
     getCollaboratorsWithQuery = (
         fileId: string,
-        successCallback: ({ entries: Array<SelectorItem<UserMini | GroupMini>>, next_marker: ?string }) => void,
+        successCallback: CollaboratorsSuccessCallback,
         errorCallback: ElementsErrorCallback,
         searchStr: string,
-        {
-            includeGroups = false,
-            respectHiddenCollabs = false,
-        }: { includeGroups: boolean, respectHiddenCollabs: boolean } = {},
-    ) => {
+        { includeGroups = false, respectHiddenCollabs = false }: CollaboratorQueryOptions = {},
+    ): void => {
         // Do not fetch without filter
         if (!searchStr || searchStr.trim() === '') {
+            return;
+        }
+
+        if (isCollaboratorFilterTooLong(searchStr, { isGroupSearchEnabled: includeGroups })) {
+            if (!this.isDestroyed() && typeof successCallback === 'function') {
+                successCallback({ entries: [], next_marker: null });
+            }
             return;
         }
 
