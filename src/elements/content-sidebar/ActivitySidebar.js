@@ -1226,8 +1226,8 @@ class ActivitySidebar extends React.PureComponent<Props, State> {
     };
 
     refresh(shouldRefreshCache: boolean = true): void {
-        this.mentionSearch.clearEmptyMentionQuery();
-        this.approverSearch.clearEmptyMentionQuery();
+        this.mentionSearch.clearUnmatchedMentionSearch();
+        this.approverSearch.clearUnmatchedMentionSearch();
         this.fetchFeedItems(shouldRefreshCache);
     }
 

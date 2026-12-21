@@ -1204,7 +1204,7 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             });
         });
 
-        test('should track empty mention and approver searches independently', async () => {
+        test('should track unmatched mention and approver searches independently', async () => {
             const instance = getWrapper().instance();
 
             await instance.getMentionAsync('design');
@@ -1240,7 +1240,7 @@ describe('elements/content-sidebar/ActivitySidebar', () => {
             expect(fileCollaboratorsAPI.getCollaboratorsWithQuery.mock.calls[1][0]).toBe('DIFFERENT_FILE');
         });
 
-        test.each(searchMethods)('should clear the empty query for %s on refresh', async searchMethod => {
+        test.each(searchMethods)('should clear the unmatched search for %s on refresh', async searchMethod => {
             const instance = getWrapper().instance();
             instance.fetchFeedItems = jest.fn();
 

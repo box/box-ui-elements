@@ -1,4 +1,4 @@
-import { createCollaboratorSearch, EMPTY_MENTION_QUERY_EXPIRY_MILLISECONDS } from '../collaboratorSearch';
+import { createCollaboratorSearch, UNMATCHED_MENTION_SEARCH_EXPIRY_MILLISECONDS } from '../collaboratorSearch';
 
 import type { CollaboratorSearchOptions } from '../collaboratorSearch';
 
@@ -126,7 +126,7 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
         });
     });
 
-    describe('empty mention queries', () => {
+    describe('unmatched searches', () => {
         test('should skip longer search terms case-insensitively after an empty response', async () => {
             const { getCollaboratorsWithQuery, respondToRequest, startSearch } = createTestSearch();
 
@@ -138,7 +138,7 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
             expect(getCollaboratorsWithQuery).toHaveBeenCalledTimes(1);
         });
 
-        test('should fetch a shorter search term and forget the empty query once it matches', async () => {
+        test('should fetch a shorter search term and forget the unmatched search once it matches', async () => {
             const { getCollaboratorsWithQuery, respondToRequest, startSearch } = createTestSearch();
 
             startSearch('alexz');
@@ -151,7 +151,7 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
             expect(getCollaboratorsWithQuery).toHaveBeenCalledTimes(3);
         });
 
-        test('should widen the empty query when a shorter search term also returns empty', async () => {
+        test('should widen the unmatched search when a shorter search term also returns empty', async () => {
             const { getCollaboratorsWithQuery, respondToRequest, startSearch } = createTestSearch();
 
             startSearch('xyz');
@@ -175,7 +175,7 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
             expect(getCollaboratorsWithQuery).toHaveBeenCalledTimes(1);
         });
 
-        test('should fetch again once the empty query expires', async () => {
+        test('should fetch again once the unmatched search expires', async () => {
             const { getCollaboratorsWithQuery, respondToRequest, startSearch } = createTestSearch();
 
             startSearch('ghost');
@@ -183,7 +183,7 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
             expect(await startSearch('ghost user')).toEqual([]);
             expect(getCollaboratorsWithQuery).toHaveBeenCalledTimes(1);
 
-            jest.advanceTimersByTime(EMPTY_MENTION_QUERY_EXPIRY_MILLISECONDS);
+            jest.advanceTimersByTime(UNMATCHED_MENTION_SEARCH_EXPIRY_MILLISECONDS);
             startSearch('ghost user');
 
             expect(getCollaboratorsWithQuery).toHaveBeenCalledTimes(2);
@@ -214,7 +214,7 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
             expect(await currentSearch).toEqual(matchingEntries);
         });
 
-        test('should keep an empty query from an earlier request when an older request matches late', async () => {
+        test('should keep an unmatched search from an earlier request when an older request matches late', async () => {
             const { getCollaboratorsWithQuery, respondToRequest, startSearch } = createTestSearch();
 
             startSearch('ab');
@@ -296,11 +296,11 @@ describe('elements/content-sidebar/utils/collaboratorSearch', () => {
     });
 
     describe('clearing, resetting, and unmounting', () => {
-        test('should ignore empty responses requested before clearEmptyMentionQuery', async () => {
+        test('should ignore empty responses requested before clearUnmatchedMentionSearch', async () => {
             const { collaboratorSearch, getCollaboratorsWithQuery, respondToRequest, startSearch } = createTestSearch();
 
             const searchBeforeClear = startSearch('nobody');
-            collaboratorSearch.clearEmptyMentionQuery();
+            collaboratorSearch.clearUnmatchedMentionSearch();
             respondToRequest(0, []);
             expect(await searchBeforeClear).toEqual([]);
 

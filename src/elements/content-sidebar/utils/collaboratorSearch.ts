@@ -11,9 +11,9 @@ import { DEFAULT_COLLAB_DEBOUNCE } from '../../../constants';
 
 export type { CollaboratorQueryOptions };
 
-export const EMPTY_MENTION_QUERY_EXPIRY_MILLISECONDS = 60000;
+export const UNMATCHED_MENTION_SEARCH_EXPIRY_MILLISECONDS = 60000;
 
-type EmptyMentionQuery = {
+type UnmatchedMentionSearch = {
     normalizedSearchTerm: string;
     recordedAtMilliseconds: number;
 };
@@ -33,69 +33,73 @@ export type CollaboratorSearchOptions = {
 };
 
 export type CollaboratorSearch = {
-    clearEmptyMentionQuery: () => void;
+    clearUnmatchedMentionSearch: () => void;
     fetchCollaborators: (searchTerm: string) => Promise<SelectorItems<UserMini | GroupMini>>;
     resetSearchState: () => void;
 };
 
-const getActiveEmptyMentionQuery = (
-    emptyMentionQuery: EmptyMentionQuery | null,
+const getActiveUnmatchedSearchTerm = (
+    unmatchedMentionSearch: UnmatchedMentionSearch | null,
     currentTimeMilliseconds: number,
 ): string | null => {
     if (
-        !emptyMentionQuery ||
-        currentTimeMilliseconds - emptyMentionQuery.recordedAtMilliseconds >= EMPTY_MENTION_QUERY_EXPIRY_MILLISECONDS
+        !unmatchedMentionSearch ||
+        currentTimeMilliseconds - unmatchedMentionSearch.recordedAtMilliseconds >=
+            UNMATCHED_MENTION_SEARCH_EXPIRY_MILLISECONDS
     ) {
         return null;
     }
-    return emptyMentionQuery.normalizedSearchTerm;
+    return unmatchedMentionSearch.normalizedSearchTerm;
 };
 
 const shouldSkipCollaboratorSearch = (
     searchTerm: string,
     isGroupSearchEnabled: boolean,
-    emptyMentionQuery: EmptyMentionQuery | null,
+    unmatchedMentionSearch: UnmatchedMentionSearch | null,
     currentTimeMilliseconds: number,
 ): boolean => {
     const trimmedSearchTerm = searchTerm.trim();
     if (!trimmedSearchTerm || isCollaboratorFilterTooLong(trimmedSearchTerm, { isGroupSearchEnabled })) {
         return true;
     }
-    const activeEmptyMentionQuery = getActiveEmptyMentionQuery(emptyMentionQuery, currentTimeMilliseconds);
-    return Boolean(activeEmptyMentionQuery && trimmedSearchTerm.toLowerCase().startsWith(activeEmptyMentionQuery));
+    const activeUnmatchedSearchTerm = getActiveUnmatchedSearchTerm(unmatchedMentionSearch, currentTimeMilliseconds);
+    return Boolean(activeUnmatchedSearchTerm && trimmedSearchTerm.toLowerCase().startsWith(activeUnmatchedSearchTerm));
 };
 
-const getNextEmptyMentionQuery = (
-    currentEmptyMentionQuery: EmptyMentionQuery | null,
+const getNextUnmatchedMentionSearch = (
+    currentUnmatchedMentionSearch: UnmatchedMentionSearch | null,
     normalizedSearchTerm: string,
     hasCollaboratorEntries: boolean,
     isCurrentGeneration: boolean,
     currentTimeMilliseconds: number,
-): EmptyMentionQuery | null => {
-    const activeEmptyMentionQuery = getActiveEmptyMentionQuery(currentEmptyMentionQuery, currentTimeMilliseconds);
+): UnmatchedMentionSearch | null => {
+    const activeUnmatchedSearchTerm = getActiveUnmatchedSearchTerm(
+        currentUnmatchedMentionSearch,
+        currentTimeMilliseconds,
+    );
     if (!hasCollaboratorEntries) {
         if (!normalizedSearchTerm) {
-            return activeEmptyMentionQuery ? currentEmptyMentionQuery : null;
+            return activeUnmatchedSearchTerm ? currentUnmatchedMentionSearch : null;
         }
-        if (!activeEmptyMentionQuery) {
+        if (!activeUnmatchedSearchTerm) {
             return { normalizedSearchTerm, recordedAtMilliseconds: currentTimeMilliseconds };
         }
         if (isCurrentGeneration) {
-            return normalizedSearchTerm.startsWith(activeEmptyMentionQuery)
-                ? currentEmptyMentionQuery
+            return normalizedSearchTerm.startsWith(activeUnmatchedSearchTerm)
+                ? currentUnmatchedMentionSearch
                 : { normalizedSearchTerm, recordedAtMilliseconds: currentTimeMilliseconds };
         }
-        return activeEmptyMentionQuery.startsWith(normalizedSearchTerm)
+        return activeUnmatchedSearchTerm.startsWith(normalizedSearchTerm)
             ? { normalizedSearchTerm, recordedAtMilliseconds: currentTimeMilliseconds }
-            : currentEmptyMentionQuery;
+            : currentUnmatchedMentionSearch;
     }
-    if (isCurrentGeneration || !activeEmptyMentionQuery) {
+    if (isCurrentGeneration || !activeUnmatchedSearchTerm) {
         return null;
     }
-    return currentEmptyMentionQuery;
+    return currentUnmatchedMentionSearch;
 };
 
-/** Creates a debounced collaborator search that resolves superseded searches to [] and skips terms extending a recent empty search. */
+/** Creates a debounced collaborator search that resolves superseded searches to [] and skips terms extending a recent unmatched search. */
 export const createCollaboratorSearch = ({
     debounceWaitMilliseconds = DEFAULT_COLLAB_DEBOUNCE,
     getCollaboratorsApi,
@@ -106,9 +110,9 @@ export const createCollaboratorSearch = ({
 }: CollaboratorSearchOptions): CollaboratorSearch => {
     const resolvedQueryOptions: CollaboratorQueryOptions | undefined = queryOptions ? { ...queryOptions } : undefined;
     const isGroupSearchEnabled = Boolean(resolvedQueryOptions?.includeGroups);
-    let emptyMentionQuery: EmptyMentionQuery | null = null;
+    let unmatchedMentionSearch: UnmatchedMentionSearch | null = null;
     let generation = 0;
-    let minimumEmptyQueryGeneration = 0;
+    let minimumUnmatchedSearchGeneration = 0;
     let pendingSearch: PendingCollaboratorSearch | null = null;
 
     const resolvePendingSearch = (collaboratorEntries: SelectorItems<UserMini | GroupMini>): void => {
@@ -119,9 +123,9 @@ export const createCollaboratorSearch = ({
         }
     };
 
-    // Only the latest request's response settles pendingSearch or clears an unexpired emptyMentionQuery.
+    // Only the latest request's response settles pendingSearch or clears an unexpired unmatchedMentionSearch.
     // A superseded empty response can still be recorded, unless a newer match, a clear, or a reset
-    // has raised minimumEmptyQueryGeneration past it.
+    // has raised minimumUnmatchedSearchGeneration past it.
     const fetchCollaboratorsDebounced = debounce((searchTerm: string, requestGeneration: number) => {
         const fileId = getFileId();
         if (requestGeneration !== generation) {
@@ -130,7 +134,7 @@ export const createCollaboratorSearch = ({
         if (
             isUnmounted() ||
             !fileId ||
-            shouldSkipCollaboratorSearch(searchTerm, isGroupSearchEnabled, emptyMentionQuery, Date.now())
+            shouldSkipCollaboratorSearch(searchTerm, isGroupSearchEnabled, unmatchedMentionSearch, Date.now())
         ) {
             resolvePendingSearch([]);
             return;
@@ -150,11 +154,11 @@ export const createCollaboratorSearch = ({
             if (hasValidCollaboratorEntries) {
                 const hasCollaboratorEntries = collaboratorEntries.length > 0;
                 if (hasCollaboratorEntries) {
-                    minimumEmptyQueryGeneration = Math.max(minimumEmptyQueryGeneration, requestGeneration);
+                    minimumUnmatchedSearchGeneration = Math.max(minimumUnmatchedSearchGeneration, requestGeneration);
                 }
-                if (requestGeneration >= minimumEmptyQueryGeneration) {
-                    emptyMentionQuery = getNextEmptyMentionQuery(
-                        emptyMentionQuery,
+                if (requestGeneration >= minimumUnmatchedSearchGeneration) {
+                    unmatchedMentionSearch = getNextUnmatchedMentionSearch(
+                        unmatchedMentionSearch,
                         normalizedSearchTerm,
                         hasCollaboratorEntries,
                         isCurrentGeneration,
@@ -219,9 +223,9 @@ export const createCollaboratorSearch = ({
         }
     }, debounceWaitMilliseconds);
 
-    const clearEmptyMentionQuery = (): void => {
-        emptyMentionQuery = null;
-        minimumEmptyQueryGeneration = Math.max(minimumEmptyQueryGeneration, generation + 1);
+    const clearUnmatchedMentionSearch = (): void => {
+        unmatchedMentionSearch = null;
+        minimumUnmatchedSearchGeneration = Math.max(minimumUnmatchedSearchGeneration, generation + 1);
     };
 
     const resetSearchState = (): void => {
@@ -229,8 +233,8 @@ export const createCollaboratorSearch = ({
             fetchCollaboratorsDebounced.cancel();
         }
         generation += 1;
-        minimumEmptyQueryGeneration = generation + 1;
-        emptyMentionQuery = null;
+        minimumUnmatchedSearchGeneration = generation + 1;
+        unmatchedMentionSearch = null;
         resolvePendingSearch([]);
     };
 
@@ -245,7 +249,7 @@ export const createCollaboratorSearch = ({
         const trimmedSearchTerm = typeof searchTerm === 'string' ? searchTerm.trim() : '';
         if (
             !getFileId() ||
-            shouldSkipCollaboratorSearch(trimmedSearchTerm, isGroupSearchEnabled, emptyMentionQuery, Date.now())
+            shouldSkipCollaboratorSearch(trimmedSearchTerm, isGroupSearchEnabled, unmatchedMentionSearch, Date.now())
         ) {
             if (typeof fetchCollaboratorsDebounced.cancel === 'function') {
                 fetchCollaboratorsDebounced.cancel();
@@ -261,7 +265,7 @@ export const createCollaboratorSearch = ({
     };
 
     return {
-        clearEmptyMentionQuery,
+        clearUnmatchedMentionSearch,
         fetchCollaborators,
         resetSearchState,
     };
