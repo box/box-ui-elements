@@ -3,6 +3,32 @@ import { DEFAULT_MAX_COLLABORATORS } from '../constants';
 import type { ElementsErrorCallback } from '../common/types/api';
 import type { SelectorItem, SelectorItems, UserMini, GroupMini } from '../common/types/core';
 
+export const MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH = 100;
+export const MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH = 255;
+
+export type CollaboratorQueryOptions = {
+    includeGroups?: boolean;
+    respectHiddenCollabs?: boolean;
+};
+
+/** Checks whether `searchTerm` exceeds the filter limit in Unicode code points. */
+export const isCollaboratorFilterTooLong = (
+    searchTerm: string,
+    { isGroupSearchEnabled = false }: { isGroupSearchEnabled?: boolean } = {},
+): boolean => {
+    const maximumFilterLength = isGroupSearchEnabled
+        ? MAXIMUM_GROUP_COLLABORATOR_FILTER_LENGTH
+        : MAXIMUM_USER_COLLABORATOR_FILTER_LENGTH;
+
+    if (searchTerm.length <= maximumFilterLength) {
+        return false;
+    }
+    if (searchTerm.length > maximumFilterLength * 2) {
+        return true;
+    }
+    return Array.from(searchTerm).length > maximumFilterLength;
+};
+
 type CollaboratorsAPIResponse = {
     entries: Array<GroupMini | UserMini>;
     next_marker: string | null | undefined;
@@ -72,21 +98,25 @@ class FileCollaborators extends MarkerBasedAPI {
     }
 
     /**
-     * Fetches file @mention's filtered by `searchStr`; does nothing when `searchStr` is empty or blank.
-     * `includeGroups` also returns groups; `respectHiddenCollabs` is sent as `respect_hidden_collabs`.
+     * Fetches file collaborators matching `searchStr`, ignoring empty or blank queries.
+     * Calls `successCallback` synchronously with an empty result when `searchStr` exceeds the filter limit.
      */
     getCollaboratorsWithQuery = (
         fileId: string,
         successCallback: CollaboratorsSuccessCallback,
         errorCallback: ElementsErrorCallback,
         searchStr: string,
-        {
-            includeGroups = false,
-            respectHiddenCollabs = false,
-        }: { includeGroups?: boolean; respectHiddenCollabs?: boolean } = {},
+        { includeGroups = false, respectHiddenCollabs = false }: CollaboratorQueryOptions = {},
     ): void => {
         // Do not fetch without filter
         if (!searchStr || searchStr.trim() === '') {
+            return;
+        }
+
+        if (isCollaboratorFilterTooLong(searchStr, { isGroupSearchEnabled: includeGroups })) {
+            if (!this.isDestroyed() && typeof successCallback === 'function') {
+                successCallback({ entries: [], next_marker: null });
+            }
             return;
         }
 
