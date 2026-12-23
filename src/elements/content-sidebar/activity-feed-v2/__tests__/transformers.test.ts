@@ -25,6 +25,25 @@ jest.mock('@box/threaded-annotations', () => ({
 const mockedParseMessageMarkdown = jest.mocked(parseMessageMarkdown);
 
 describe('elements/content-sidebar/activity-feed-v2/transformers', () => {
+    test('carries local comment identity separately from the saved API ID', () => {
+        const comment = {
+            id: 'saved-comment',
+            clientId: 'pending-comment',
+            type: 'comment',
+            tagged_message: 'Hello',
+            replies: [{ id: 'saved-reply', clientId: 'pending-reply', tagged_message: 'Reply' }],
+        } as unknown as Comment;
+        const result = transformFeedItem(comment);
+        expect(result).toMatchObject({
+            id: 'saved-comment',
+            renderKey: 'pending-comment',
+            messages: [
+                { id: 'saved-comment', renderKey: 'pending-comment' },
+                { id: 'saved-reply', renderKey: 'pending-reply' },
+            ],
+        });
+    });
+
     describe('textToDocumentNode()', () => {
         test('should convert single-line text to a document node', () => {
             const result = textToDocumentNode('Hello world', '');

@@ -180,6 +180,7 @@ const commentToTextMessage = (
         author: toUserAuthor(comment.created_by, avatarUrls),
         createdAt: toUnixMs(comment.created_at) ?? 0,
         id: comment.id,
+        ...(comment.clientId ? { renderKey: comment.clientId } : {}),
         message: isRichTextEnabled
             ? parseRichText(cleanText, comment.created_by?.id ?? '')
             : textToDocumentNode(cleanText, comment.created_by?.id ?? ''),
@@ -230,6 +231,7 @@ export const transformAnnotationToMessages = (
         author: toUserAuthor(annotation.created_by, avatarUrls),
         createdAt: toUnixMs(annotation.created_at) ?? 0,
         id: annotation.id,
+        ...(annotation.clientId ? { renderKey: annotation.clientId } : {}),
         message: isRichTextEnabled
             ? parseRichText(messageText, annotation.created_by?.id ?? '')
             : textToDocumentNode(messageText, annotation.created_by?.id ?? ''),
@@ -367,6 +369,7 @@ export const transformFeedItem = (
                 annotationTimestampMs: timestampMs,
                 annotationTimestampVersionId: timestampVersionId,
                 id: comment.id,
+                ...(comment.clientId ? { renderKey: comment.clientId } : {}),
                 isResolved: commentIsResolved,
                 messages: [root, ...replies],
                 originalText: rawText,
@@ -383,6 +386,7 @@ export const transformFeedItem = (
             return {
                 annotation,
                 id: annotation.id,
+                ...(annotation.clientId ? { renderKey: annotation.clientId } : {}),
                 isResolved: annotationIsResolved,
                 messages: transformAnnotationToMessages(annotation, avatarUrls, isRichTextEnabled),
                 permissions: annotation.permissions ?? {},
