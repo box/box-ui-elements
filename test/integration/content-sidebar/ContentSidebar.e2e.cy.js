@@ -100,36 +100,4 @@ describe('ContentSidebar', () => {
             cy.get('@versionHistory').contains('Restored by');
         });
     });
-
-    // Skip reason - Activity feed doesn't exit loading state on local
-    // Issue not reproducible on opensource.box.com
-    describe.skip('activity feed comments', () => {
-        const getDraftJSEditor = () => cy.getByTestId('bcs-CommentForm-body').find('[contenteditable]');
-        const getTooltip = () => cy.get('[data-testid="bdl-Tooltip"]');
-        const getCancelButton = () => cy.contains('Cancel');
-
-        beforeEach(() => {
-            cy.visitStorybook('elements-contentsidebar-tests-e2e--basic');
-
-            cy.getByTestId('bcs-content').should('exist');
-            cy.getByTestId('sidebaractivity').should('have.class', 'bcs-is-selected');
-        });
-
-        it('Comment form validation', () => {
-            // should not show validation error if focused and then blurred
-            getDraftJSEditor().click();
-            getCancelButton();
-            getTooltip().should('not.exist');
-
-            // should show required error if type and then delete text
-            getDraftJSEditor().click().type('qwerty').clear();
-
-            getTooltip().contains('Required Field');
-
-            // should reset validation state after clicking "Cancel" and focusing again
-            getCancelButton().click();
-            getDraftJSEditor().click();
-            getTooltip().should('not.exist');
-        });
-    });
 });

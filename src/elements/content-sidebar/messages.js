@@ -77,6 +77,16 @@ const messages = defineMessages({
         description: 'Accessibility role description for the mention user selector input',
         id: 'be.contentSidebar.mentionUserSelectorRoleDescription',
     },
+    noUsersFound: {
+        defaultMessage: 'No users found',
+        description: 'Message to display when a user tries to mention someone but there are no matches',
+        id: 'be.contentSidebar.noUsersFound',
+    },
+    startMention: {
+        defaultMessage: 'Mention someone to notify them',
+        description: 'Message to display when a user triggers a mention',
+        id: 'be.contentSidebar.startMention',
+    },
 });
 
 export default messages;
