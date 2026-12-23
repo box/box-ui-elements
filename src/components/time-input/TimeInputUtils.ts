@@ -64,7 +64,7 @@ export const parseTimeFromString = (input?: string, isRequired?: boolean): { hou
     }
 
     // Throw an error if the hours or minutes are out of range
-    if (numericHours > TWELVE_HOURS * 2 || numericMinutes >= SIXTY_MINUTES) {
+    if (numericHours >= TWELVE_HOURS * 2 || numericMinutes >= SIXTY_MINUTES) {
         throw new SyntaxError();
     }
 

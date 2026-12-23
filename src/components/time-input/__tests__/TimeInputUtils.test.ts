@@ -90,7 +90,7 @@ const VALID_TIME_INPUTS = [
     ['下午4:32', { hours: 16, minutes: 32 }],
 ];
 
-const OUT_OF_RANGE_INPUTS = ['154309', '4449292 p.m.', '4444', '3:66 p.m.', '55:55'];
+const OUT_OF_RANGE_INPUTS = ['154309', '4449292 p.m.', '4444', '3:66 p.m.', '55:55', '24:00', '24:30', '2400', '24 pm'];
 
 describe('src/components/time-input/TimeInputUtils', () => {
     test.each(VALID_TIME_INPUTS)('should return true for valid input %s', input => {
