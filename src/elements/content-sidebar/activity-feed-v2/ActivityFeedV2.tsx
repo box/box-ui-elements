@@ -39,7 +39,6 @@ import { FILE_EXTENSIONS } from '../../common/item/constants';
 import { FEED_ITEM_TYPE_VERSION, TASK_TYPE_APPROVAL } from '../../../constants';
 
 import commonMessages from '../../common/messages';
-import draftJsMentionSelectorMessages from '../../../components/form-elements/draft-js-mention-selector/messages';
 import messages from '../messages';
 
 import './ActivityFeedV2.scss';
@@ -181,11 +180,7 @@ const ActivityFeedV2 = ({
             loadingAriaLabel: intl.formatMessage(messages.mentionUserSelectorLoading),
             renderEmpty: (value: string) => (
                 <div className="bcs-NewActivityFeed-mentionEmpty">
-                    <FormattedMessage
-                        {...(value.trim()
-                            ? draftJsMentionSelectorMessages.noUsersFound
-                            : draftJsMentionSelectorMessages.startMention)}
-                    />
+                    <FormattedMessage {...(value.trim() ? messages.noUsersFound : messages.startMention)} />
                 </div>
             ),
         }),

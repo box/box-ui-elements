@@ -9,7 +9,6 @@
 <PROJECT_ROOT>/node_modules/npm-shrinkwrap.*
 <PROJECT_ROOT>/node_modules/stylelint.*
 <PROJECT_ROOT>/node_modules/webpack*
-<PROJECT_ROOT>/node_modules/draft-js*
 <PROJECT_ROOT>/node_modules/findup*
 <PROJECT_ROOT>/node_modules/config-chain*
 <PROJECT_ROOT>/node_modules/immer*
@@ -39,10 +38,6 @@ module.name_mapper='@box/react-virtualized/dist/es/Table' -> '<PROJECT_ROOT>/flo
 module.name_mapper='@box/react-virtualized/dist/es/AutoSizer' -> '<PROJECT_ROOT>/flow/ReactVirtualizedStub.js.flow'
 module.name_mapper='@box/react-virtualized/dist/es/ArrowKeyStepper' -> '<PROJECT_ROOT>/flow/ReactVirtualizedStub.js.flow'
 module.name_mapper='@box/react-virtualized/dist/es/CellMeasurer' -> '<PROJECT_ROOT>/flow/ReactVirtualizedStub.js.flow'
-module.name_mapper='draft-js' -> '<PROJECT_ROOT>/flow/DraftJSFlowStub.js.flow'
-module.name_mapper='draft-js/EditorState' -> '<PROJECT_ROOT>/flow/DraftJSFlowStub.js.flow'
-module.name_mapper='draft-js/CompositeDecorator' -> '<PROJECT_ROOT>/flow/DraftJSFlowStub.js.flow'
-module.name_mapper='draft-js/Modifier' -> '<PROJECT_ROOT>/flow/DraftJSFlowStub.js.flow'
 module.name_mapper='react-measure' -> '<PROJECT_ROOT>/flow/ReactMeasure.js.flow'
 server.max_workers=1
 suppress_comment= \\(.\\|\n\\)*\\$FlowFixMe
