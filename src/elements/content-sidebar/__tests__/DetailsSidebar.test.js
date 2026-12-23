@@ -208,6 +208,16 @@ describe('elements/content-sidebar/DetailsSidebar', () => {
         });
     });
 
+    describe('fetchFile()', () => {
+        test('should get the file api without destroying in-flight requests', () => {
+            const wrapper = getWrapper({}, { disableLifecycleMethods: true });
+            wrapper.instance().fetchFile();
+
+            expect(api.getFileAPI).toHaveBeenCalledWith(false);
+            expect(getFile).toHaveBeenCalled();
+        });
+    });
+
     describe('fetchAccessStatsSuccessCallback()', () => {
         let wrapper;
         let instance;
