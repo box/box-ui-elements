@@ -1,5 +1,0 @@
-// @flow
-import type { IntlShape } from 'react-intl';
-
-declare export function convertTimestampToSeconds(timestamp: number): number;
-declare export function convertMillisecondsToTimestamp(timestampInMilliseconds: number): string;
