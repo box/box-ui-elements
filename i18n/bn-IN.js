@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "ব্যবহারকারী লোড হচ্ছে",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "একজন ব্যবহারকারীকে উল্লেখ করুন",
     "be.contentSidebar.noUsersFound": "কোনও ব্যবহারকারী খুঁজে পাওয়া যায়নি",
-    "be.contentSidebar.startMention": "তাদের জানাতে কেউ একজনকে উল্লেখ করুন",
+    "be.contentSidebar.startMention": "কাউকে বিজ্ঞপ্তি পাঠাতে তাঁকে উল্লেখ করুন",
     "be.contentUploader.cancelAllUploads.body": "যে ফাইল এখনও আপলোড করা হচ্ছে তা বাতিল করা হবে। সম্পূর্ণ হওয়া আপলোডগুলো প্রভাবিত হবে না।",
     "be.contentUploader.cancelAllUploads.closeLabel": "আপলোড বাতিল করার ডায়লগ বন্ধ করুন",
     "be.contentUploader.cancelAllUploads.confirmButton": "সব বাতিল করুন",
