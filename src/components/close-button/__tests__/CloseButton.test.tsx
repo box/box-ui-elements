@@ -29,6 +29,18 @@ describe('components/close-button/CloseButton', () => {
             const closeButton = screen.getByRole('button');
             expect(closeButton).toHaveAttribute('aria-label');
         });
+
+        test('should forward data-target-id to the button', () => {
+            render(<CloseButton data-target-id="CloseButton-close" />);
+            const closeButton = screen.getByRole('button');
+            expect(closeButton).toHaveAttribute('data-target-id', 'CloseButton-close');
+        });
+
+        test('should not render data-target-id when it is not provided', () => {
+            render(<CloseButton />);
+            const closeButton = screen.getByRole('button');
+            expect(closeButton).not.toHaveAttribute('data-target-id');
+        });
     });
 
     describe('onClick()', () => {
