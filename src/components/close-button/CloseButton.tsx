@@ -15,17 +15,20 @@ import './CloseButton.scss';
 export interface CloseButtonProps {
     /** Custom class for the close button */
     className?: string;
+    /** Optional attribute used for targeting */
+    'data-target-id'?: string;
     /** Intl object */
     intl: IntlShape;
     /** onClick handler for the close button */
     onClick?: Function;
 }
 
-const CloseButton = ({ className, intl, onClick }: CloseButtonProps) => {
+const CloseButton = ({ className, 'data-target-id': dataTargetId, intl, onClick }: CloseButtonProps) => {
     return (
         <Button
             aria-label={intl.formatMessage(messages.close)}
             className={classNames('bdl-CloseButton', className)}
+            data-target-id={dataTargetId}
             data-testid="bdl-CloseButton"
             onClick={onClick}
             type={ButtonType.BUTTON}
