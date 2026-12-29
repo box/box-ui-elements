@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "Laster inn brukere",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "Nevne en bruker",
     "be.contentSidebar.noUsersFound": "Fant ingen brukere",
-    "be.contentSidebar.startMention": "Nevn noen for å varsle vedkommende",
+    "be.contentSidebar.startMention": "Nevn noen for å varsle dem",
     "be.contentUploader.cancelAllUploads.body": "Filer som fortsatt lastes opp, avbrytes. Fullførte opplastinger påvirkes ikke.",
     "be.contentUploader.cancelAllUploads.closeLabel": "Lukk dialogboksen for å avbryte opplasting",
     "be.contentUploader.cancelAllUploads.confirmButton": "Avbryt alle",

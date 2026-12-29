@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "Trwa wczytywanie użytkowników",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "Wspomnij o użytkowniku",
     "be.contentSidebar.noUsersFound": "Nie znaleziono użytkowników",
-    "be.contentSidebar.startMention": "Wspomnij kogoś, aby go powiadomić",
+    "be.contentSidebar.startMention": "Wspomnij kogoś, aby wysłać powiadomienie",
     "be.contentUploader.cancelAllUploads.body": "Pliki, które są nadal przekazywane, zostaną anulowane. Zakończone przekazywania pozostaną bez zmian.",
     "be.contentUploader.cancelAllUploads.closeLabel": "Zamknij okno dialogowe anulowania przekazywania",
     "be.contentUploader.cancelAllUploads.confirmButton": "Anuluj wszystko",

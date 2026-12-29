@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "正在加载用户",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "提及用户",
     "be.contentSidebar.noUsersFound": "未找到用户",
-    "be.contentSidebar.startMention": "提及某人去通知他们",
+    "be.contentSidebar.startMention": "让某人去通知他们",
     "be.contentUploader.cancelAllUploads.body": "正在上传的文件将被取消。已完成的上传将不受影响。",
     "be.contentUploader.cancelAllUploads.closeLabel": "关闭“取消上传”对话框",
     "be.contentUploader.cancelAllUploads.confirmButton": "取消全部",
