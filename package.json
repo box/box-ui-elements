@@ -224,7 +224,7 @@
         "filesize": "^4.1.2",
         "flow-bin": "^0.95.1",
         "flow-copy-source": "^2.0.9",
-        "flow-typed": "^4.1.0",
+        "flow-typed": "^4.2.0",
         "form-serialize": "^0.7.2",
         "formik": "^2.4.9",
         "highlight.js": "^11.10.0",
@@ -380,7 +380,6 @@
         "@sigstore/core": "3.2.1",
         "css-what": "^8.1.0",
         "eslint-plugin-formatjs/**/minimatch": "^9.0.9",
-        "simple-git": "^4.0.1",
         "tar": "^8.0.2",
         "webpack-dev-middleware": "^7.4.6"
     },
