@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "Läser in användare",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "Nämn en användare",
     "be.contentSidebar.noUsersFound": "Inga användare hittades",
-    "be.contentSidebar.startMention": "Nämn någon som ska meddela dem",
+    "be.contentSidebar.startMention": "Nämn någon för att meddela dem",
     "be.contentUploader.cancelAllUploads.body": "Filer som fortfarande laddas upp kommer att avbrytas. Slutförda uppladdningar kommer inte att påverkas.",
     "be.contentUploader.cancelAllUploads.closeLabel": "Stäng dialogrutan för att avbryta uppladdningar",
     "be.contentUploader.cancelAllUploads.confirmButton": "Avbryt alla",

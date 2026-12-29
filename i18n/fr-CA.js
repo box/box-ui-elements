@@ -114,7 +114,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "Chargement des utilisateurs",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "Mentionner un utilisateur",
     "be.contentSidebar.noUsersFound": "Aucun utilisateur trouvé",
-    "be.contentSidebar.startMention": "Mentionnez un utilisateur pour l'avertir",
+    "be.contentSidebar.startMention": "Mentionnez un utilisateur pour l’avertir",
     "be.contentUploader.cancelAllUploads.body": "Les fichiers en cours de chargement seront annulés. Les chargements terminés ne seront pas affectés.",
     "be.contentUploader.cancelAllUploads.closeLabel": "Fermer la boîte de dialogue d’annulation des chargements",
     "be.contentUploader.cancelAllUploads.confirmButton": "Tout annuler",
