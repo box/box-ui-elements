@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "Caricamento utenti",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "Menziona un utente",
     "be.contentSidebar.noUsersFound": "Nessun utente trovato",
-    "be.contentSidebar.startMention": "Menziona un utente per inviargli una notifica",
+    "be.contentSidebar.startMention": "Menziona qualcuno per inviargli una notifica",
     "be.contentUploader.cancelAllUploads.body": "I file in corso di caricamento saranno annullati. Gli upload completati non saranno interessati.",
     "be.contentUploader.cancelAllUploads.closeLabel": "Chiudi la finestra di dialogo di annullamento degli upload",
     "be.contentUploader.cancelAllUploads.confirmButton": "Annulla tutto",

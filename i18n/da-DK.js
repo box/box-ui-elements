@@ -114,7 +114,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "Indlæser brugere",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "Omtal en bruger",
     "be.contentSidebar.noUsersFound": "Ingen brugere fundet",
-    "be.contentSidebar.startMention": "Nævn en person for at give vedkommende besked",
+    "be.contentSidebar.startMention": "Omtal nogen for at give vedkommende besked",
     "be.contentUploader.cancelAllUploads.body": "Filer, der stadig er ved at blive uploadet, vil blive annulleret. Fuldførte uploads vil ikke blive påvirket.",
     "be.contentUploader.cancelAllUploads.closeLabel": "Luk dialogboksen Annuller uploads",
     "be.contentUploader.cancelAllUploads.confirmButton": "Annuller alle",
