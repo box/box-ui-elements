@@ -115,7 +115,7 @@ export default {
     "be.contentSidebar.mentionUserSelectorLoading": "ユーザーを読み込み中",
     "be.contentSidebar.mentionUserSelectorRoleDescription": "ユーザーにメンションします",
     "be.contentSidebar.noUsersFound": "ユーザーが見つかりません",
-    "be.contentSidebar.startMention": "ユーザーにメンションして知らせます",
+    "be.contentSidebar.startMention": "ユーザーをメンションすると通知できます",
     "be.contentUploader.cancelAllUploads.body": "アップロード中のファイルはキャンセルされます。完了したアップロードに影響はありません。",
     "be.contentUploader.cancelAllUploads.closeLabel": "[アップロードのキャンセル] ダイアログを閉じる",
     "be.contentUploader.cancelAllUploads.confirmButton": "すべてキャンセル",
