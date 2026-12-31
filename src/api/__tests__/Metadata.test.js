@@ -1992,7 +1992,7 @@ describe('api/Metadata', () => {
             metadata.successHandler = jest.fn();
             metadata.isDestroyed = jest.fn().mockReturnValueOnce(false);
             metadata.getCache = jest.fn().mockReturnValueOnce(cache);
-            metadata.getMetadataCacheKey = jest.fn().mockReturnValueOnce('cache_id_metadata');
+            metadata.getMetadataTemplateInstancesCacheKey = jest.fn().mockReturnValueOnce('cache_id_metadata');
             metadata.getInstances = jest.fn().mockResolvedValueOnce('instances');
             metadata.getEditors = jest.fn().mockResolvedValueOnce('editors');
             metadata.getTemplateInstances = jest.fn().mockResolvedValueOnce('templateInstances');
@@ -2005,7 +2005,7 @@ describe('api/Metadata', () => {
 
             expect(metadata.isDestroyed).toHaveBeenCalled();
             expect(metadata.getCache).toHaveBeenCalled();
-            expect(metadata.getMetadataCacheKey).toHaveBeenCalledWith(file.id);
+            expect(metadata.getMetadataTemplateInstancesCacheKey).toHaveBeenCalledWith(file.id);
             expect(metadata.getInstances).toHaveBeenCalledWith(file.id, true, false, false);
             expect(metadata.getTemplates).toHaveBeenCalledWith(file.id, 'global');
             expect(metadata.getTemplates).toHaveBeenCalledWith(file.id, 'enterprise');
@@ -2340,7 +2340,7 @@ describe('api/Metadata', () => {
             expect(metadata.errorHandler).toHaveBeenCalledWith('error');
             expect(cache.get('cache_id_metadata')).toBeUndefined();
         });
-        test('should not call any callback when destroyed but still update the cache', async () => {
+        test('should not call any callback or update the cache when destroyed', async () => {
             const file = {
                 id: 'id',
                 is_externally_owned: true,
@@ -2387,11 +2387,7 @@ describe('api/Metadata', () => {
             expect(metadata.getUserAddableTemplates).toHaveBeenCalled();
             expect(metadata.successHandler).not.toHaveBeenCalled();
             expect(metadata.errorHandler).not.toHaveBeenCalled();
-            expect(cache.get('cache_id_metadata')).toEqual({
-                editors: 'editors',
-                templateInstances: [],
-                templates: 'templates',
-            });
+            expect(cache.get('cache_id_metadata')).toBeUndefined();
         });
     });
 
@@ -3200,7 +3196,7 @@ describe('api/Metadata', () => {
                 ],
             };
 
-            cache.set('metadata_id', {
+            cache.set('template_instances_id', {
                 templateInstances: [existingMetadataInstance],
             });
 
@@ -3209,7 +3205,7 @@ describe('api/Metadata', () => {
             metadata.isDestroyed = jest.fn().mockReturnValueOnce(false);
             metadata.getCache = jest.fn().mockReturnValueOnce(cache);
             metadata.getCacheKey = jest.fn().mockReturnValueOnce('cache_id');
-            metadata.getMetadataCacheKey = jest.fn().mockReturnValueOnce('metadata_id');
+            metadata.getMetadataTemplateInstancesCacheKey = jest.fn().mockReturnValueOnce('template_instances_id');
             metadata.merge = jest.fn().mockReturnValueOnce('file');
             metadata.successHandler = jest.fn();
             metadata.errorHandler = jest.fn();
@@ -3227,10 +3223,10 @@ describe('api/Metadata', () => {
             });
             expect(metadata.isDestroyed).toHaveBeenCalledTimes(1);
             expect(metadata.getCache).toHaveBeenCalledTimes(1);
-            expect(metadata.getMetadataCacheKey).toHaveBeenCalledWith(file.id);
+            expect(metadata.getMetadataTemplateInstancesCacheKey).toHaveBeenCalledWith(file.id);
             expect(metadata.successHandler).toHaveBeenCalledTimes(1);
             expect(metadata.errorHandler).not.toHaveBeenCalled();
-            expect(cache.get('metadata_id')).toEqual({
+            expect(cache.get('template_instances_id')).toEqual({
                 templateInstances: [updatedMetadata],
             });
         });
@@ -3263,7 +3259,7 @@ describe('api/Metadata', () => {
                 fields: [{ key: 'field1', value: 'updated' }],
             };
 
-            cache.set('metadata_id', {
+            cache.set('template_instances_id', {
                 templateInstances: [otherNamespaceInstance, existingMetadataInstance],
             });
 
@@ -3271,14 +3267,14 @@ describe('api/Metadata', () => {
             metadata.xhr.put = jest.fn().mockReturnValueOnce({ data: 'foo' });
             metadata.isDestroyed = jest.fn().mockReturnValueOnce(false);
             metadata.getCache = jest.fn().mockReturnValueOnce(cache);
-            metadata.getMetadataCacheKey = jest.fn().mockReturnValueOnce('metadata_id');
+            metadata.getMetadataTemplateInstancesCacheKey = jest.fn().mockReturnValueOnce('template_instances_id');
             metadata.successHandler = jest.fn();
             metadata.errorHandler = jest.fn();
 
             await metadata.updateMetadataRedesign(file, updatedMetadata, ops, success, error);
 
             expect(metadata.getMetadataUrl).toHaveBeenCalledWith(file.id, 'enterprise_123.legal', 'templateKey');
-            expect(cache.get('metadata_id')).toEqual({
+            expect(cache.get('template_instances_id')).toEqual({
                 templateInstances: [otherNamespaceInstance, updatedMetadata],
             });
         });
@@ -3699,7 +3695,7 @@ describe('api/Metadata', () => {
                 type: undefined,
             };
 
-            cache.set('metadata_id', {
+            cache.set('template_instances_id', {
                 templateInstances: [priorMetadata],
             });
 
@@ -3708,7 +3704,7 @@ describe('api/Metadata', () => {
             metadata.isDestroyed = jest.fn().mockReturnValueOnce(false);
             metadata.getCache = jest.fn().mockReturnValueOnce(cache);
             metadata.getCacheKey = jest.fn().mockReturnValueOnce('cache_id');
-            metadata.getMetadataCacheKey = jest.fn().mockReturnValueOnce('metadata_id');
+            metadata.getMetadataTemplateInstancesCacheKey = jest.fn().mockReturnValueOnce('template_instances_id');
             metadata.merge = jest.fn().mockReturnValueOnce('file');
             metadata.successHandler = jest.fn();
             metadata.errorHandler = jest.fn();
@@ -3724,10 +3720,10 @@ describe('api/Metadata', () => {
             });
             expect(metadata.isDestroyed).toHaveBeenCalled();
             expect(metadata.getCache).toHaveBeenCalled();
-            expect(metadata.getMetadataCacheKey).toHaveBeenCalledWith(file.id);
+            expect(metadata.getMetadataTemplateInstancesCacheKey).toHaveBeenCalledWith(file.id);
             expect(metadata.successHandler).toHaveBeenCalledWith(updatedMetadata);
             expect(metadata.errorHandler).not.toHaveBeenCalled();
-            expect(cache.get('metadata_id')).toEqual({
+            expect(cache.get('template_instances_id')).toEqual({
                 templateInstances: [priorMetadata, updatedMetadata],
             });
         });
@@ -4637,7 +4633,7 @@ describe('api/Metadata', () => {
             const cache = new Cache();
             const template = { id: '123', scope: 'scope', templateKey: 'templateKey' };
 
-            cache.set('metadata_id', {
+            cache.set('template_instances_id', {
                 templateInstances: [{ ...template, templateId: '123' }],
             });
 
@@ -4646,7 +4642,7 @@ describe('api/Metadata', () => {
             metadata.isDestroyed = jest.fn().mockReturnValueOnce(false);
             metadata.getCache = jest.fn().mockReturnValueOnce(cache);
             metadata.getCacheKey = jest.fn().mockReturnValueOnce('cache_id');
-            metadata.getMetadataCacheKey = jest.fn().mockReturnValueOnce('metadata_id');
+            metadata.getMetadataTemplateInstancesCacheKey = jest.fn().mockReturnValueOnce('template_instances_id');
             metadata.merge = jest.fn().mockReturnValueOnce('file');
             metadata.successHandler = jest.fn();
             metadata.errorHandler = jest.fn();
@@ -4662,10 +4658,10 @@ describe('api/Metadata', () => {
             });
             expect(metadata.isDestroyed).toHaveBeenCalled();
             expect(metadata.getCache).toHaveBeenCalled();
-            expect(metadata.getMetadataCacheKey).toHaveBeenCalledWith(file.id);
+            expect(metadata.getMetadataTemplateInstancesCacheKey).toHaveBeenCalledWith(file.id);
             expect(metadata.successHandler).toHaveBeenCalled();
             expect(metadata.errorHandler).not.toHaveBeenCalled();
-            expect(cache.get('metadata_id')).toEqual({
+            expect(cache.get('template_instances_id')).toEqual({
                 templateInstances: [],
             });
         });
@@ -5503,6 +5499,95 @@ describe('api/Metadata', () => {
                     'Content-Type': 'application/json-patch+json',
                 });
             });
+        });
+    });
+    describe('metadata cache separation', () => {
+        const file = { id: 'id', is_externally_owned: false, permissions: { can_upload: true } };
+        const template = { id: '123', scope: 'scope', templateKey: 'templateKey', fields: [] };
+        const legacyKey = 'metadata_id';
+        const instancesKey = 'metadata_id_template_instances';
+        let cache;
+
+        beforeEach(() => {
+            cache = new Cache();
+            metadata.getCache = jest.fn().mockReturnValue(cache);
+            metadata.successHandler = jest.fn();
+            metadata.errorHandler = jest.fn();
+            metadata.xhr = {
+                put: jest.fn().mockResolvedValue({ data: {} }),
+                post: jest.fn().mockResolvedValue({ data: { $type: 'type' } }),
+                delete: jest.fn().mockResolvedValue({ data: {} }),
+            };
+        });
+
+        const mockFetches = () => {
+            metadata.getInstances = jest.fn().mockResolvedValue([]);
+            metadata.getTemplates = jest.fn().mockResolvedValue([]);
+            metadata.getEditors = jest.fn().mockResolvedValue(['editor']);
+            metadata.getTemplateInstances = jest.fn().mockResolvedValue(['instance']);
+            metadata.getCustomPropertiesTemplate = jest.fn().mockReturnValue('custom');
+            metadata.getUserAddableTemplates = jest.fn().mockReturnValue([]);
+            metadata.extractClassification = jest.fn().mockReturnValue([]);
+        };
+
+        test('getMetadata should not cache or call callbacks when destroyed during the fetch', async () => {
+            mockFetches();
+            metadata.isDestroyed = jest.fn().mockReturnValue(true);
+
+            await metadata.getMetadata(file, jest.fn(), jest.fn(), true);
+
+            expect(cache.has(legacyKey)).toBe(false);
+            expect(metadata.successHandler).not.toHaveBeenCalled();
+            expect(metadata.errorHandler).not.toHaveBeenCalled();
+        });
+
+        test('getMetadata should keep the legacy and template instances payloads in separate cache entries', async () => {
+            mockFetches();
+
+            await metadata.getMetadata(file, jest.fn(), jest.fn(), true);
+            expect(cache.get(legacyKey).editors).toEqual(['editor']);
+            expect(cache.has(instancesKey)).toBe(false);
+
+            await metadata.getMetadata(file, jest.fn(), jest.fn(), true, {}, true);
+            expect(cache.get(instancesKey).templateInstances).toEqual(['instance']);
+            expect(cache.get(legacyKey).editors).toEqual(['editor']);
+        });
+
+        test('redesign mutations should update the template instances entry and unset the legacy entry', async () => {
+            const ops = [{ op: 'add', path: '/field1', value: 'v' }];
+            const seed = () => {
+                cache.set(legacyKey, { editors: ['editor'], templateInstances: [] });
+                cache.set(instancesKey, { editors: [], templateInstances: [] });
+            };
+
+            seed();
+            await metadata.createMetadataRedesign(file, template, jest.fn(), jest.fn());
+            expect(cache.get(instancesKey).templateInstances).toHaveLength(1);
+            expect(cache.has(legacyKey)).toBe(false);
+
+            seed();
+            cache.set(instancesKey, { templateInstances: [{ ...template }] });
+            await metadata.updateMetadataRedesign(file, { ...template, fields: [] }, ops, jest.fn(), jest.fn());
+            expect(cache.has(legacyKey)).toBe(false);
+            expect(cache.has(instancesKey)).toBe(true);
+
+            seed();
+            cache.set(instancesKey, { templateInstances: [{ ...template }] });
+            await metadata.deleteMetadata(file, template, jest.fn(), jest.fn(), true);
+            expect(cache.get(instancesKey).templateInstances).toEqual([]);
+            expect(cache.has(legacyKey)).toBe(false);
+
+            expect(metadata.errorHandler).not.toHaveBeenCalled();
+        });
+
+        test('mutations should succeed without throwing when the cache entry is missing', async () => {
+            await metadata.createMetadata(file, template, jest.fn(), jest.fn());
+            await metadata.createMetadataRedesign(file, template, jest.fn(), jest.fn());
+            await metadata.deleteMetadata(file, template, jest.fn(), jest.fn());
+            await metadata.deleteMetadata(file, template, jest.fn(), jest.fn(), true);
+
+            expect(metadata.successHandler).toHaveBeenCalledTimes(4);
+            expect(metadata.errorHandler).not.toHaveBeenCalled();
         });
     });
 });

@@ -171,7 +171,7 @@ class DetailsSidebar extends React.PureComponent<Props, State> {
         // TODO: replace this with DETAILS_SIDEBAR_FIELDS_TO_FETCH as we do not need all the sidebar fields
         const fields = archiveEnabled ? SIDEBAR_FIELDS_TO_FETCH_ARCHIVE : SIDEBAR_FIELDS_TO_FETCH;
 
-        api.getFileAPI().getFile(fileId, successCallback, errorCallback, {
+        api.getFileAPI(false).getFile(fileId, successCallback, errorCallback, {
             fields,
         });
     }
@@ -247,7 +247,7 @@ class DetailsSidebar extends React.PureComponent<Props, State> {
             return;
         }
 
-        api.getFileAPI().setFileDescription(
+        api.getFileAPI(false).setFileDescription(
             file,
             newDescription,
             this.descriptionChangeSuccessCallback,
